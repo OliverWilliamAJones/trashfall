@@ -1,0 +1,211 @@
+package org.binfinite.trashfall.fx;
+
+import javafx.application.Platform;
+import javafx.event.Event;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.image.WritableImage;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.stage.Stage;
+import org.binfinite.trashfall.engine.*;
+import org.binfinite.trashfall.model.GameState;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Random;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Opt-in real JavaFX toolkit test. Does not use sleeps or ship test shortcuts in the game. */
+@EnabledIfSystemProperty(named = "trashfall.guiTests", matches = "true")
+class GuiSmokeTest {
+    private GameEngine game;
+    private GameScreen screen;
+    private Scene scene;
+    private Stage stage;
+    private GameController controller;
+    private Stage focusWindow;
+    private final TrashCatalog catalog = new TrashCatalog();
+
+    @Test void rendersAllScreensAndRoutesFreshKeyEvents() throws Exception {
+        Platform.startup(() -> { });
+        onFx(() -> {
+            game = new GameEngine(StandardLevels.all(), catalog, new Random(42));
+            screen = new GameScreen(game, new AssetManager());
+            scene = new Scene(screen, 1040, 780);
+            scene.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());
+            stage = new Stage(); stage.setTitle("TrashFall GUI verification"); stage.setScene(scene);
+            controller = new GameController(game, screen, scene, stage);
+            stage.show(); stage.requestFocus(); screen.render();
+        });
+        try {
+            onFx(() -> {
+                click("Start Game"); click("Level 1 · Hospital\nAvailable"); game.update(1);
+                focusWindow = new Stage(); focusWindow.setTitle("TrashFall focus test");
+                focusWindow.setScene(new Scene(new javafx.scene.layout.StackPane(), 200, 100));
+                focusWindow.show(); focusWindow.requestFocus();
+            });
+            onFx(() -> {
+                assertEquals(GameState.PAUSED, game.getState(), "Losing window focus must pause");
+                var frozen = game.getActiveItem(); game.update(100); assertEquals(frozen, game.getActiveItem());
+                focusWindow.close(); stage.requestFocus();
+            });
+            onFx(() -> {
+                assertEquals(GameState.PAUSED, game.getState(), "Regaining focus must not auto-resume");
+                game.returnToMenu(); screen.render();
+            });
+            onFx(() -> {
+                capture("01-menu");
+                click("How to Play"); capture("02-help"); click("Back to menu");
+                click("Start Game");
+                assertEquals(GameState.LEVEL_SELECTION, game.getState());
+                assertTrue(game.getActiveItem().isEmpty());
+                Button locked = findButton("Level 2 · School\nLocked\nComplete Level 1 to unlock");
+                assertTrue(locked.isDisabled()); locked.fire(); assertTrue(game.getActiveItem().isEmpty());
+                assertTrue(findButton("Infinite Mode\nComing soon").isDisabled());
+                capture("selection-normal"); click("Back");
+                stage.setWidth(900); stage.setHeight(700); screen.resize(884, 661);
+                capture("menu-minimum"); click("Start Game"); capture("selection-minimum");
+                stage.setWidth(1040); stage.setHeight(819); screen.resize(1040, 780);
+                Button levelButton = findButton("Level 1 · Hospital\nAvailable");
+                levelButton.requestFocus();
+                Event.fireEvent(levelButton, new KeyEvent(KeyEvent.KEY_PRESSED, " ", " ", KeyCode.SPACE, false, false, false, false));
+                Event.fireEvent(levelButton, new KeyEvent(KeyEvent.KEY_RELEASED, " ", " ", KeyCode.SPACE, false, false, false, false));
+                assertEquals(GameState.RUNNING, game.getState());
+                assertEquals(0, game.getScore()); assertEquals(3, game.getHp()); assertEquals(0, game.getActiveItem().orElseThrow().y());
+                assertTrue(stage.isFocused(), "Keyboard smoke test needs the test window focused");
+                route(true);
+                key(KeyEvent.KEY_PRESSED, KeyCode.SPACE);
+                for (int i = 0; i < 30; i++) key(KeyEvent.KEY_PRESSED, KeyCode.SPACE);
+                assertEquals(1, game.getScore()); assertEquals(3, game.getHp());
+                key(KeyEvent.KEY_RELEASED, KeyCode.SPACE);
+                for (KeyCode drop : new KeyCode[]{KeyCode.DOWN, KeyCode.S}) {
+                    route(true); int score = game.getScore();
+                    key(KeyEvent.KEY_PRESSED, drop); key(KeyEvent.KEY_PRESSED, drop);
+                    key(KeyEvent.KEY_PRESSED, KeyCode.SPACE);
+                    assertEquals(score + 1, game.getScore());
+                    key(KeyEvent.KEY_RELEASED, drop); key(KeyEvent.KEY_RELEASED, KeyCode.SPACE);
+                }
+                int before = game.getActiveItem().orElseThrow().column();
+                key(KeyEvent.KEY_PRESSED, KeyCode.RIGHT); key(KeyEvent.KEY_PRESSED, KeyCode.RIGHT);
+                assertEquals(Math.min(3, before + 1), game.getActiveItem().orElseThrow().column());
+                key(KeyEvent.KEY_RELEASED, KeyCode.RIGHT);
+                key(KeyEvent.KEY_PRESSED, KeyCode.ESCAPE); key(KeyEvent.KEY_RELEASED, KeyCode.ESCAPE);
+                var frozen = game.getActiveItem(); game.update(500); assertEquals(frozen, game.getActiveItem());
+                Node preservedBoard = screen.lookup(".board");
+                capture("03-pause");
+                screen.resize(884,661); capture("pause-minimum"); screen.resize(1040,780); stage.setMaximized(true); screen.resize(1870,1000); capture("pause-maximized"); stage.setMaximized(false); screen.resize(1040,780);
+                Button resumeButton = findButton("Resume"); resumeButton.requestFocus();
+                int pausedScore = game.getScore();
+                Event.fireEvent(resumeButton, new KeyEvent(KeyEvent.KEY_PRESSED, " ", " ", KeyCode.SPACE, false, false, false, false));
+                Event.fireEvent(resumeButton, new KeyEvent(KeyEvent.KEY_RELEASED, " ", " ", KeyCode.SPACE, false, false, false, false));
+                screen.render(); assertEquals(GameState.RUNNING, game.getState());
+                assertEquals(pausedScore, game.getScore()); assertEquals(frozen, game.getActiveItem());
+                assertSame(preservedBoard, screen.lookup(".board"));
+                sort(false); capture("04-incorrect"); game.update(GameTiming.WRONG_TRANSITION_SECONDS); screen.render();
+                sort(false); game.update(GameTiming.WRONG_TRANSITION_SECONDS); screen.render(); sort(false); capture("05-game-over");
+                screen.resize(884,661); capture("gameover-minimum"); screen.resize(1040,780);
+                assertSame(preservedBoard, screen.lookup(".board"));
+                click("Review Mistakes"); capture("review-failed"); click("Back");
+                assertEquals(GameState.GAME_OVER, game.getState());
+                click("Retry"); assertEquals(0, game.getScore()); assertEquals(3, game.getHp());
+                sort(false); game.update(GameTiming.WRONG_TRANSITION_SECONDS); screen.render();
+                int expectedCampaignScore = 0;
+                for (int level = 1; level <= 5; level++) {
+                    capture("level-" + level + "-play");
+                    if (level == 1) {
+                        stage.setWidth(900); stage.setHeight(700);
+                        screen.resize(884, 661); capture("06-minimum-size");
+                        stage.setWidth(1300); stage.setHeight(900);
+                        screen.resize(1284, 861); capture("07-large-size");
+                    }
+                    while (game.getState() == GameState.RUNNING) {
+                        sort(true); expectedCampaignScore += game.getLastResult().orElseThrow().awardedPoints();
+                        if (game.getRewardNotice().isPresent() && game.getCombo() % game.getLevel().powerUpComboInterval() == 0)
+                            capture("effects-level-" + level);
+                    }
+                    assertEquals(GameState.LEVEL_COMPLETE, game.getState());
+                    capture("level-" + level + "-cards");
+                    if (level == 1) { click("Review Mistakes"); capture("review-completed"); click("Back"); assertEquals(GameState.LEVEL_COMPLETE, game.getState()); }
+                    click(level == 5 ? "Continue to final results" : "Continue to next level");
+                }
+                assertEquals(GameState.CAMPAIGN_COMPLETE, game.getState()); assertEquals(expectedCampaignScore, game.getScore());
+                capture("08-campaign-complete"); click("Return to menu");
+                assertEquals(GameState.READY, game.getState());
+                assertTrue(new AssetManager().image("/assets/missing.png").isEmpty());
+                // Test-only in-memory fixture: exercise all indicators and Shield feedback together.
+                controller.stop();
+                var sample = StandardLevels.all().getFirst();
+                game = new GameEngine(java.util.List.of(new org.binfinite.trashfall.model.LevelConfig(1,"Hospital","hospital",100,100,1,
+                    java.util.List.of("banana-peel"),sample.facts())),catalog,new Random(42),new Random() {
+                        @Override public int nextInt(int bound) { return 0; }
+                    });
+                screen = new GameScreen(game,new AssetManager());scene = new Scene(screen,1040,780);
+                scene.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());
+                stage.setScene(scene);controller = new GameController(game,screen,scene,stage);screen.render();
+                game.startCampaign();sort(true);sort(true);sort(true);
+                assertEquals(3,game.getActiveEffects().size());
+                stage.setWidth(1056);stage.setHeight(819);screen.resize(1040,780);capture("all-effects-normal");
+                stage.setMaximized(true);screen.resize(1870,1000);capture("all-effects-maximized");stage.setMaximized(false);
+                stage.setWidth(900);stage.setHeight(700);screen.resize(884,661);capture("all-effects-minimum");
+                sort(false);assertTrue(game.getLastResult().orElseThrow().damagePrevented());
+                assertTrue(screen.lookupAll(".feedback").stream().anyMatch(node -> node instanceof javafx.scene.control.Label label && label.getText().contains("Shield used")));
+                capture("shield-correction-minimum");
+                game.update(.5);screen.render();assertEquals(2,game.getActiveEffects().size());
+                for (int mistake = 0; mistake < 3; mistake++) { sort(false); game.update(.5); screen.render(); }
+                assertEquals(GameState.GAME_OVER, game.getState());click("Retry");
+                assertTrue(game.getActiveEffects().isEmpty());assertTrue(game.getRewardNotice().isEmpty());
+                assertTrue(((javafx.scene.control.Label)screen.lookup(".reward-announcement")).getText().isEmpty());
+                capture("retry-hud-clear");sort(true);
+                game.returnToMenu();screen.render();assertTrue(game.getRewardNotice().isEmpty());
+                game.startCampaign();screen.render();assertTrue(game.getActiveEffects().isEmpty());capture("new-run-hud-clear");
+            });
+        } finally {
+            onFx(() -> { controller.stop(); stage.close(); });
+            Platform.exit();
+        }
+    }
+    private void route(boolean correct) {
+        int column = catalog.create(game.getActiveItem().orElseThrow().id(), 0, 6).getCorrectBinType().ordinal();
+        if (!correct) column = (column + 1) % 4;
+        while (game.getActiveItem().orElseThrow().column() < column) game.moveRight();
+        while (game.getActiveItem().orElseThrow().column() > column) game.moveLeft();
+    }
+    private void sort(boolean correct) { route(correct); game.hardDrop(); screen.render(); }
+    private void key(javafx.event.EventType<KeyEvent> type, KeyCode code) {
+        Event.fireEvent(scene, new KeyEvent(type, "", "", code, false, false, false, false));
+    }
+    private void click(String text) {
+        screen.applyCss(); screen.layout();
+        Button button = findButton(text);
+        button.fire(); screen.render();
+    }
+    private Button findButton(String text) {
+        return screen.lookupAll(".button").stream().filter(node -> node instanceof Button b && b.getText().equals(text))
+            .map(node -> (Button) node).findFirst().orElseThrow(() -> new AssertionError("Missing button: " + text));
+    }
+    private void capture(String name) {
+        screen.applyCss(); screen.layout();
+        for (Node node : screen.lookupAll(".bin")) {
+            assertTrue(node.getBoundsInParent().getWidth() > 150, "Bins must remain readable");
+        }
+        WritableImage image = screen.snapshot(null, null);
+        BufferedImage png = new BufferedImage((int) image.getWidth(), (int) image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < png.getHeight(); y++) for (int x = 0; x < png.getWidth(); x++)
+            png.setRGB(x, y, image.getPixelReader().getArgb(x, y));
+        try {
+            Path folder = Path.of("target", "gui-smoke"); Files.createDirectories(folder);
+            ImageIO.write(png, "png", folder.resolve(name + ".png").toFile());
+        } catch (Exception ex) { throw new AssertionError(ex); }
+    }
+    private void onFx(Runnable action) throws Exception {
+        FutureTask<Void> task = new FutureTask<>(action, null);
+        Platform.runLater(task); task.get(45, TimeUnit.SECONDS);
+    }
+}

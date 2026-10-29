@@ -1,0 +1,80 @@
+# Verification record
+
+## Automatic power-ups — 30 October 2026
+
+`mvnw.cmd test -Dtrashfall.guiTests=true` passed **53 tests**, with no failures, errors or skips. This includes the retained gameplay/progression/input suite, 15 controlled-randomness effect tests and a console-output test. Fixed-score campaign assertions now total actual SortResult awards; exact correct-sort thresholds, cumulative-score preservation and retry checkpoints remain checked.
+
+Coverage includes intervals 5/6/8/10/12, streak resets, no zero/clearing-item awards, inactive-only selection, all-active skip without random draws, reproducible rewards independent of trash selection, Slow Motion integration across expiry, unscaled clocks, instant drop, one-use Shield, actual Double Points, exact-expiry scoring, transition/pause freezing, end-of-attempt cleanup and bonus rollback. Existing temporary-profile tests still cover normal/developer isolation and unlock persistence. No normal profile was cleared or artificially completed.
+
+The real-window GUI test retains full five-level play, controls, overlays, review and card assertions. An additional test-only in-memory fixture earns all three effects through normal correct sorts; it is not shipped as a runtime cheat. Its combined HUD, independent announcement, doubled feedback, Shield correction and cleared navigation state were captured. Normal 1040×780, minimum content 884×661 and maximized effect layouts were visually inspected without observed clipping or obscured controls.
+
+Power-up operation was tested with simulated time and automated JavaFX events, not a physical keyboard hold or a human playthrough of all effects. School-PC compatibility and student balancing remain pending. Source classes, effects and developer launch settings use no new frameworks, artwork or runtime network access.
+
+The standard Windows packaging script completed clean verification and generated `dist/TrashFall`. The actual packaged executable launched with an isolated progress override; its menu and new How to Play explanation were inspected through Windows UI tools. The copied developer launcher had the same SHA-256 as its source. Effect behavior and the combined HUD were verified through the automated real-window fixture rather than a manual packaged streak playthrough. The final package is rebuilt after committing so `build-info.txt` names the clean source revision.
+
+## Gameplay-flow revision — 30 October 2026
+
+All **37 tests** passed with `mvnw.cmd test -Dtrashfall.guiTests=true`. Existing rule, progression, full-campaign and fresh-key assertions remain. New tests cover developer access without false completions, separate normal/developer saves, sparse clear persistence, timed feedback, pause/resume during transitions, discarded excess time, immutable mistake history, zero-HP no-spawn and review navigation. Updated GUI checks exercise Space/Down/S and overlapping drop keys, preserve the board node through overlays, and review both failed and completed attempts.
+
+Inspected normal/minimum pause and game-over captures, the correction area, top-right Pause placement and both review screens. The real-window test also captured a maximized pause layout. Physical prolonged key holding was not tested on hardware; repeat suppression was tested with repeated key events.
+
+The standard package at `dist/TrashFall` built successfully. Its packaged developer launcher was run with an isolated progress override: all five levels displayed Available, none falsely displayed Completed, the Developer Mode indicator was present, and Infinite Mode remained disabled. Level 5 started at zero score and reached its retained-board Game Over overlay through natural misses. The manual Escape attempt occurred after failure, so pause behavior is counted from the automated real-window tests. The source developer launcher also opened a real window and logged both the isolated save override and `trashfall.dev=true`.
+
+No normal progress was cleared or artificially completed. Console commands were exercised using an isolated profile. School-PC testing and physical held-key testing remain pending. Older packages under `dist/menu-level-selection` are stale; only `dist/TrashFall` is the current standard distribution. `build-info.txt` identifies revision, dirty-source status, build time and JAR hash.
+
+Date: 29 October 2026. Development host: Windows x64, Temurin JDK 26.0.1, Java release target 25, OpenJFX 25.0.2, Maven Wrapper 3.3.4 / Maven 3.9.11.
+
+## Completed automated checks
+
+- Direct `javac --release 25` compilation of graphics-free model, engine and console.
+- Scripted console commands verified boundary movement, elapsed-time advancement, pause freezing, correct drop and return to menu.
+- Deterministic five-level engine simulation completed with checkpoints 15, 40, 70, 110 and 160.
+- Maven `test`: 23 engine/item checks and 2 held-key checks passed; the desktop-only test was intentionally skipped.
+- Maven `test -Dtrashfall.guiTests=true`: all **26** checks passed, with no failures, errors or skips.
+- The GUI test used a real JavaFX toolkit and routed key events. Thirty repeated Space presses resolved only one item; repeated Right moved one lane. It exercised incorrect feedback, game over, retry rollback, all levels/cards, final result and menu actions.
+- The expanded GUI test also opened a second real window: loss of focus paused gameplay, simulated time stayed frozen, and regaining focus did not auto-resume. All 26 checks passed again after adding these assertions.
+- Tests use seeded randomness and simulated time; there are no timing sleeps.
+- Source checks enforce zero JavaFX/AWT/Swing imports in model and engine.
+
+## Visual inspection
+
+Inspected rendered menu, help, pause, wrong feedback, game over, all five background themes, learning cards, minimum 900 × 700 outer-window layout and a larger layout. Controls and full item names remained readable; no clipping was observed in those captures. The optional art paths were absent, so these checks exercised working fallbacks and stylesheet loading.
+
+The GUI smoke test runs on the classpath and may print JavaFX's unnamed-module warning; the regular GUI launcher and packaged runtime use JavaFX modules. Maven's dependency-injection library emits deprecation warnings on JDK 26. These warnings did not fail the checks.
+
+## Interactive development launch
+
+The documented `mvnw.cmd javafx:run` opened the actual game. Windows UI controls started a campaign and continued after an explanation. Natural landing updated HP and showed the correct category, and a real Escape key event displayed the pause screen. The documented Maven console command also completed successfully with piped start/pause/tick/menu/quit commands.
+
+Physical prolonged key holding was covered with repeated JavaFX key events and unit tests, not a hardware keyboard hold. Focus behavior was verified in the automated real-window check; the manual window-switch attempt occurred after a result screen and therefore is not counted as an independent focus test.
+
+## Windows package verification
+
+`scripts/package-windows.ps1` completed its clean verification, dependency collection, `jlink` runtime creation and `jpackage --type app-image` build. Output is `dist/TrashFall/TrashFall.exe` with adjacent `app` and `runtime` folders. The runtime includes Java 26.0.1 and the three JavaFX 25.0.2 modules.
+
+The packaged executable launched with `JAVA_HOME` cleared and PATH containing only Windows System32, from a working directory outside its application folder. Windows inspection identified the actual `dist/TrashFall/TrashFall.exe` process. Its menu, stylesheet, themed playfield, labeled fallback tiles and bins displayed correctly. Starting a campaign and a real Space key press produced sorting progress and CORRECT feedback.
+
+This confirms a local packaged launch without using Java from PATH; it does not replace testing on another computer. No installed JDK was removed, and network connectivity was not disabled for this check. The game code itself performs no network access.
+
+A second full packaging run successfully replaced the existing generated folder. The packaged application JAR and the freshly built target JAR had identical SHA-256 hashes. The application folder is approximately 95 MiB before compression. Generated outputs remain outside Git.
+
+## School-computer checklist
+
+- Copy the whole generated folder to a Windows x64 school PC, with no Java installed, and open its executable.
+- Check the school's screen size/scaling, keyboard, graphics driver and security policy.
+- Play the full campaign at natural falling speed; automated completion does not establish that the difficulty is comfortable.
+- Ask the school/local collection provider to confirm relevant real disposal rules. Source-backed examples are not a local collection policy.
+
+Dependency retrieval initially stalled. Recovery downloaded official JavaFX artifacts and one Maven packaging-plugin dependency and verified their published SHA-1 checksums before building. An account usage limit temporarily prevented automatic approval review of a download; the authorized retry later succeeded. No machine paths or dependency caches are part of the committed game.
+
+## Menu and level-selection revision
+
+All 33 tests passed with `mvnw.cmd test -Dtrashfall.guiTests=true`. The existing gameplay suite and full five-level GUI completion remain intact. New temporary-directory tests verify unlock persistence before Continue, idempotent replay, invalid/locked selection, zero-score selected starts, corrupt/truncated/future saves, failed writes retaining session unlocks, and preservation of higher completion during earlier replay.
+
+GUI checks verify Start Game leaves no active item, Back/help navigation, disabled locked and Infinite entries, and actual Space press/release activation of the level button without dropping the first item. Normal 1040×780 and minimum-size menu/selection captures were inspected and fit without clipping. Tests did not access the normal user profile.
+
+Existing running TrashFall instances are preserved. This revision uses the packaging script's optional BuildFolder to create a separate output under dist/menu-level-selection/TrashFall. School-computer verification remains pending.
+
+The revision package built successfully with `-BuildFolder menu-level-selection`. Its actual executable was launched with an isolated `trashfall.progressFile` under target. The new menu and Start Game → level selection were inspected in the packaged window; only Hospital was available and Infinite Mode was disabled. A manual packaged Space-key attempt stopped when the computer-use tool detected user input, so keyboard activation is counted from the passing real-JavaFX event test rather than that manual attempt. The verification instance uses the isolated profile; reopening the executable normally uses the normal save location.
+
+An isolated console run also verified `levels`, rejection of locked Level 2 and invalid Level 6, fresh Level 1 statistics, pause and menu. No normal progress file was cleared, artificially completed or used by these checks.
