@@ -1,0 +1,31 @@
+.root { -fx-font-family: "Segoe UI", sans-serif; -fx-font-size: 15px; }
+.game-root { -fx-background-color: #101d2a; }
+.label { -fx-text-fill: #edf4f7; }
+.hero { -fx-font-size: 48px; -fx-font-weight: bold; }
+.title { -fx-font-size: 28px; -fx-font-weight: bold; }
+.subtitle { -fx-font-size: 21px; -fx-font-weight: bold; }
+.eyebrow { -fx-text-fill: #80dac6; -fx-font-size: 14px; -fx-font-weight: bold; }
+.paragraph { -fx-font-size: 17px; -fx-line-spacing: 4; -fx-text-fill: #d0dfe7; }
+.muted { -fx-font-size: 12px; -fx-text-fill: #aec2cf; }
+.stats { -fx-font-weight: bold; -fx-font-size: 16px; }
+.current-item { -fx-font-size: 19px; -fx-text-fill: #ffffff; }
+.button { -fx-padding: 12 20; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-size: 15px; -fx-font-weight: bold; }
+.button.primary { -fx-background-color: #8ee0c8; -fx-text-fill: #112d29; }
+.button.secondary { -fx-background-color: #293e50; -fx-text-fill: #edf4f7; }
+.button:hover { -fx-opacity: 0.86; }
+.button:focused { -fx-border-color: white; -fx-border-width: 2; -fx-border-radius: 8; -fx-padding: 10 18; }
+.progress-bar { -fx-pref-height: 8; }
+.progress-bar > .track { -fx-background-color: #293e50; -fx-background-radius: 5; }
+.progress-bar > .bar { -fx-background-color: #8ee0c8; -fx-padding: 4; -fx-background-radius: 5; }
+.feedback { -fx-text-fill: #a5ead5; -fx-font-size: 15px; -fx-min-height: 24; }
+.incorrect { -fx-text-fill: #ffb5ab; -fx-font-size: 32px; -fx-font-weight: bold; }
+.learning-card { -fx-background-color: #213647; -fx-background-radius: 10; -fx-padding: 18; }
+.card-title { -fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #a5ead5; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
+.item-tile { -fx-background-color: #f2eee4; -fx-text-fill: #1c2835; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 9; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #ffffff; -fx-border-width: 2; -fx-effect: dropshadow(gaussian, #00000055, 10, 0, 0, 3); }
+.bin { -fx-font-size: 15px; -fx-font-weight: bold; -fx-padding: 8; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 3; -fx-border-color: transparent; }
+.bin-0 { -fx-background-color: #246148; }
+.bin-1 { -fx-background-color: #245d88; }
+.bin-2 { -fx-background-color: #5b5365; }
+.bin-3 { -fx-background-color: #83532d; }
+.bin:selected { -fx-border-color: #ffffff; -fx-effect: dropshadow(gaussian, #ffffff55, 12, 0, 0, 0); }

@@ -1,0 +1,124 @@
+package org.binfinite.trashfall.fx;
+
+import javafx.application.Platform;
+import javafx.event.Event;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.image.WritableImage;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.stage.Stage;
+import org.binfinite.trashfall.engine.*;
+import org.binfinite.trashfall.model.GameState;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Random;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Opt-in real JavaFX toolkit test. Does not use sleeps or ship test shortcuts in the game. */
+@EnabledIfSystemProperty(named = "trashfall.guiTests", matches = "true")
+class GuiSmokeTest {
+    private GameEngine game;
+    private GameScreen screen;
+    private Scene scene;
+    private Stage stage;
+    private GameController controller;
+    private final TrashCatalog catalog = new TrashCatalog();
+
+    @Test void rendersAllScreensAndRoutesFreshKeyEvents() throws Exception {
+        Platform.startup(() -> { });
+        onFx(() -> {
+            game = new GameEngine(StandardLevels.all(), catalog, new Random(42));
+            screen = new GameScreen(game, new AssetManager());
+            scene = new Scene(screen, 1040, 780);
+            scene.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());
+            stage = new Stage(); stage.setTitle("TrashFall GUI verification"); stage.setScene(scene);
+            controller = new GameController(game, screen, scene, stage);
+            stage.show(); stage.requestFocus(); screen.render();
+        });
+        try {
+            onFx(() -> {
+                capture("01-menu");
+                click("How to play & sorting guide"); capture("02-help"); click("Back to menu");
+                click("Start five-level campaign");
+                assertTrue(stage.isFocused(), "Keyboard smoke test needs the test window focused");
+                route(true);
+                key(KeyEvent.KEY_PRESSED, KeyCode.SPACE);
+                for (int i = 0; i < 30; i++) key(KeyEvent.KEY_PRESSED, KeyCode.SPACE);
+                assertEquals(1, game.getScore()); assertEquals(3, game.getHp());
+                key(KeyEvent.KEY_RELEASED, KeyCode.SPACE);
+                int before = game.getActiveItem().orElseThrow().column();
+                key(KeyEvent.KEY_PRESSED, KeyCode.RIGHT); key(KeyEvent.KEY_PRESSED, KeyCode.RIGHT);
+                assertEquals(Math.min(3, before + 1), game.getActiveItem().orElseThrow().column());
+                key(KeyEvent.KEY_RELEASED, KeyCode.RIGHT);
+                key(KeyEvent.KEY_PRESSED, KeyCode.ESCAPE); key(KeyEvent.KEY_RELEASED, KeyCode.ESCAPE);
+                var frozen = game.getActiveItem(); game.update(500); assertEquals(frozen, game.getActiveItem());
+                capture("03-pause"); click("Resume"); assertEquals(GameState.RUNNING, game.getState());
+                sort(false); capture("04-incorrect"); click("Continue sorting");
+                sort(false); click("Continue sorting"); sort(false); capture("05-game-over");
+                click("Retry level"); assertEquals(0, game.getScore()); assertEquals(3, game.getHp());
+                for (int level = 1; level <= 5; level++) {
+                    capture("level-" + level + "-play");
+                    if (level == 1) {
+                        stage.setWidth(900); stage.setHeight(700);
+                        screen.resize(884, 661); capture("06-minimum-size");
+                        stage.setWidth(1300); stage.setHeight(900);
+                        screen.resize(1284, 861); capture("07-large-size");
+                    }
+                    while (game.getState() == GameState.RUNNING) sort(true);
+                    assertEquals(GameState.LEVEL_COMPLETE, game.getState());
+                    capture("level-" + level + "-cards");
+                    click(level == 5 ? "Continue to final results" : "Continue to next level");
+                }
+                assertEquals(GameState.CAMPAIGN_COMPLETE, game.getState()); assertEquals(160, game.getScore());
+                capture("08-campaign-complete"); click("Return to menu");
+                assertEquals(GameState.READY, game.getState());
+                assertTrue(new AssetManager().image("/assets/missing.png").isEmpty());
+            });
+        } finally {
+            onFx(() -> { controller.stop(); stage.close(); });
+            Platform.exit();
+        }
+    }
+    private void route(boolean correct) {
+        int column = catalog.create(game.getActiveItem().orElseThrow().id(), 0, 6).getCorrectBinType().ordinal();
+        if (!correct) column = (column + 1) % 4;
+        while (game.getActiveItem().orElseThrow().column() < column) game.moveRight();
+        while (game.getActiveItem().orElseThrow().column() > column) game.moveLeft();
+    }
+    private void sort(boolean correct) { route(correct); game.hardDrop(); screen.render(); }
+    private void key(javafx.event.EventType<KeyEvent> type, KeyCode code) {
+        Event.fireEvent(scene, new KeyEvent(type, "", "", code, false, false, false, false));
+    }
+    private void click(String text) {
+        screen.applyCss(); screen.layout();
+        Button button = screen.lookupAll(".button").stream().filter(node -> node instanceof Button b && b.getText().equals(text))
+            .map(node -> (Button) node).findFirst().orElseThrow(() -> new AssertionError("Missing button: " + text));
+        button.fire(); screen.render();
+    }
+    private void capture(String name) {
+        screen.applyCss(); screen.layout();
+        for (Node node : screen.lookupAll(".bin")) {
+            assertTrue(node.getBoundsInParent().getWidth() > 150, "Bins must remain readable");
+        }
+        WritableImage image = screen.snapshot(null, null);
+        BufferedImage png = new BufferedImage((int) image.getWidth(), (int) image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < png.getHeight(); y++) for (int x = 0; x < png.getWidth(); x++)
+            png.setRGB(x, y, image.getPixelReader().getArgb(x, y));
+        try {
+            Path folder = Path.of("target", "gui-smoke"); Files.createDirectories(folder);
+            ImageIO.write(png, "png", folder.resolve(name + ".png").toFile());
+        } catch (Exception ex) { throw new AssertionError(ex); }
+    }
+    private void onFx(Runnable action) throws Exception {
+        FutureTask<Void> task = new FutureTask<>(action, null);
+        Platform.runLater(task); task.get(45, TimeUnit.SECONDS);
+    }
+}
