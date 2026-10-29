@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
+import java.io.IOException;
+import org.binfinite.trashfall.storage.ProgressRepository;
 
 /** The sole owner of gameplay rules. Commands outside their valid state are harmless no-ops. */
 public final class GameEngine {
@@ -25,6 +27,10 @@ public final class GameEngine {
     private int levelIndex;
     private int progress;
     private int levelStartScore;
+    private ProgressProfile profile = new ProgressProfile(0);
+    private ProgressRepository repository;
+    private String progressWarning;
+    private boolean warned;
 
     public GameEngine() { this(StandardLevels.all(), new TrashCatalog(), new Random()); }
     public GameEngine(List<LevelConfig> levels, TrashCatalog catalog, Random random) {
@@ -39,10 +45,41 @@ public final class GameEngine {
         }
     }
 
+    public GameEngine(ProgressRepository repository) {
+        this();
+        this.repository = Objects.requireNonNull(repository);
+        try { profile = repository.load(); }
+        catch (IOException | SecurityException ex) { warn("Saved progress could not be loaded. Using a fresh session."); }
+    }
+    private void warn(String message) {
+        if (!warned) { progressWarning = message; warned = true; }
+    }
+    public Optional<String> takeProgressWarning() {
+        String message = progressWarning; progressWarning = null; return Optional.ofNullable(message);
+    }
+    public ProgressProfile getProfile() { return profile; }
+    public List<LevelConfig> getLevels() { return levels; }
+    public void showLevelSelection() { if (state == GameState.READY) state = GameState.LEVEL_SELECTION; }
+    public void showHelp() { if (state == GameState.READY) state = GameState.HELP; }
+    public boolean startLevel(int number) {
+        if (number < 1 || number > levels.size() || number > 5) throw new IllegalArgumentException("Invalid level number");
+        if ((state != GameState.READY && state != GameState.LEVEL_SELECTION) || !profile.isAvailable(number)) return false;
+        levelIndex = number - 1;
+        beginAttempt(0);
+        return true;
+    }
+    private void recordCompletion() {
+        ProgressProfile next = profile.complete(getLevel().number());
+        if (next.equals(profile)) return;
+        profile = next; // A failed disk write never loses this session's unlock.
+        if (repository != null) {
+            try { repository.save(profile); }
+            catch (IOException | SecurityException ex) { warn("Progress could not be saved. Unlocks remain available this session."); }
+        }
+    }
     public void startCampaign() {
         if (state != GameState.READY) return;
-        levelIndex = 0;
-        beginAttempt(0);
+        startLevel(1);
     }
     private void beginAttempt(int startScore) {
         levelStartScore = startScore;
@@ -89,7 +126,10 @@ public final class GameEngine {
         if (correct) { player.correctSort(); progress++; }
         else player.wrongSort();
         if (player.getHp() == 0) state = GameState.GAME_OVER;
-        else if (progress == getLevel().target()) state = GameState.LEVEL_COMPLETE;
+        else if (progress == getLevel().target()) {
+            recordCompletion();
+            state = GameState.LEVEL_COMPLETE;
+        }
         else if (!correct) state = GameState.FEEDBACK;
         else spawn(); // Correct feedback is nonblocking; the front end briefly shows lastResult.
     }

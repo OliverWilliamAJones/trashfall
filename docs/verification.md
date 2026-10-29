@@ -44,3 +44,15 @@ A second full packaging run successfully replaced the existing generated folder.
 - Ask the school/local collection provider to confirm relevant real disposal rules. Source-backed examples are not a local collection policy.
 
 Dependency retrieval initially stalled. Recovery downloaded official JavaFX artifacts and one Maven packaging-plugin dependency and verified their published SHA-1 checksums before building. An account usage limit temporarily prevented automatic approval review of a download; the authorized retry later succeeded. No machine paths or dependency caches are part of the committed game.
+
+## Menu and level-selection revision
+
+All 33 tests passed with `mvnw.cmd test -Dtrashfall.guiTests=true`. The existing gameplay suite and full five-level GUI completion remain intact. New temporary-directory tests verify unlock persistence before Continue, idempotent replay, invalid/locked selection, zero-score selected starts, corrupt/truncated/future saves, failed writes retaining session unlocks, and preservation of higher completion during earlier replay.
+
+GUI checks verify Start Game leaves no active item, Back/help navigation, disabled locked and Infinite entries, and actual Space press/release activation of the level button without dropping the first item. Normal 1040×780 and minimum-size menu/selection captures were inspected and fit without clipping. Tests did not access the normal user profile.
+
+Existing running TrashFall instances are preserved. This revision uses the packaging script's optional BuildFolder to create a separate output under dist/menu-level-selection/TrashFall. School-computer verification remains pending.
+
+The revision package built successfully with `-BuildFolder menu-level-selection`. Its actual executable was launched with an isolated `trashfall.progressFile` under target. The new menu and Start Game → level selection were inspected in the packaged window; only Hospital was available and Infinite Mode was disabled. A manual packaged Space-key attempt stopped when the computer-use tool detected user input, so keyboard activation is counted from the passing real-JavaFX event test rather than that manual attempt. The verification instance uses the isolated profile; reopening the executable normally uses the normal save location.
+
+An isolated console run also verified `levels`, rejection of locked Level 2 and invalid Level 6, fresh Level 1 statistics, pause and menu. No normal progress file was cleared, artificially completed or used by these checks.

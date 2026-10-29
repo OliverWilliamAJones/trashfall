@@ -16,7 +16,7 @@ The same `GameEngine` serves the console and JavaFX. Front ends translate user a
 | LearningFact | Immutable topic and message |
 | SortResult | Immutable outcome, selected/correct categories, explanation and points |
 | ItemView | Immutable item snapshot without movement methods or a revealed answer |
-| GameState | READY, RUNNING, PAUSED, FEEDBACK, LEVEL_COMPLETE, GAME_OVER, CAMPAIGN_COMPLETE |
+| GameState | READY, HELP, LEVEL_SELECTION, RUNNING, FEEDBACK, LEVEL_COMPLETE, GAME_OVER, CAMPAIGN_COMPLETE |
 
 Neither model nor engine imports JavaFX, Swing or AWT. Java records provide immutable values; collection inputs are defensively copied.
 
@@ -49,7 +49,11 @@ On landing, the engine calls `TrashBin.accepts(active)` and the overridden categ
 ```mermaid
 stateDiagram-v2
     [*] --> READY
-    READY --> RUNNING: start campaign
+    READY --> LEVEL_SELECTION: Start Game
+    READY --> HELP: How to Play
+    HELP --> READY: Back
+    LEVEL_SELECTION --> READY: Back
+    LEVEL_SELECTION --> RUNNING: choose available level
     RUNNING --> RUNNING: correct below target / spawn
     RUNNING --> FEEDBACK: wrong with HP remaining
     FEEDBACK --> RUNNING: acknowledge
@@ -64,3 +68,9 @@ stateDiagram-v2
 ```
 
 Return-to-menu also works from pause, wrong feedback, game over and learning cards. Commands in inappropriate states are harmless no-ops. Invalid programmer inputs, such as NaN time or an unknown item ID, are rejected with standard `IllegalArgumentException`.
+
+## Progress ownership
+
+GameEngine owns an immutable ProgressProfile snapshot and controls locked-level access. A clear updates the profile inside resolveLanding, before exposing LEVEL_COMPLETE. Only a changed completion count triggers one save; rendering never performs file I/O. Runs started through startLevel reset statistics; continueLevel retains the score checkpoint behavior.
+
+ProgressRepository lives in the storage package and uses java.nio.file and Properties. Application assembly injects the normal repository for both GUI and console. Constructors without a repository deliberately keep tests in memory. Repository tests inject temporary paths. No Player or Trash mutability is exposed, and storage has no graphics dependency.

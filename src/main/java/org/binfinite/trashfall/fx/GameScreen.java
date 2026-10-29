@@ -39,6 +39,8 @@ public final class GameScreen extends BorderPane {
             setTop(null); setCenter(null); setBottom(null);
             switch (displayedState) {
                 case READY -> showMenu();
+                case HELP -> showHelp();
+                case LEVEL_SELECTION -> showSelection();
                 case RUNNING -> showPlayfield();
                 case PAUSED -> showPause();
                 case FEEDBACK -> showIncorrect(false);
@@ -46,6 +48,7 @@ public final class GameScreen extends BorderPane {
                 case LEVEL_COMPLETE -> showLearning();
                 case CAMPAIGN_COMPLETE -> showCompletion();
             }
+            game.takeProgressWarning().ifPresent(message -> setBottom(label(message, "muted")));
         }
         if (displayedState == GameState.RUNNING) {
             stats.setText("HP  " + game.getHp() + " / 3       SCORE  " + game.getScore()
@@ -63,17 +66,38 @@ public final class GameScreen extends BorderPane {
         }
     }
     private void showMenu() {
-        VBox content = new VBox(20,
-            label("BINFINITE  /  JAVA OOP PROJECT", "eyebrow"),
-            label("TrashFall", "hero"),
-            label("One item. Four bins. A cleaner habit.", "subtitle"),
-            paragraph("Sort your way through a hospital, school, shopping mall, beach and city streets. Read each item's condition, choose a lane and drop."),
-            button("Start five-level campaign", game::startCampaign, true),
-            button("How to play & sorting guide", this::showHelp, false),
-            paragraph("13 item types  •  5 settings  •  15 learning cards\nWorks offline. No account or artwork downloads."));
-        content.setMaxWidth(660); content.setAlignment(Pos.CENTER_LEFT);
+        Label title = label("TrashFall", "menu-title");
+        Button start = button("Start Game", game::showLevelSelection, true);
+        Button help = button("How to Play", game::showHelp, false);
+        start.getStyleClass().add("menu-button"); help.getStyleClass().add("menu-button");
+        VBox content = new VBox(24, title, start, help);
+        content.setAlignment(Pos.CENTER);
         setCenter(centered(content));
-        setBottom(label("LEFT / A     RIGHT / D     SPACE to drop     ESC to pause", "muted"));
+        start.requestFocus();
+    }
+    private void showSelection() {
+        GridPane grid = new GridPane(); grid.setHgap(18); grid.setVgap(18);
+        for (int column = 0; column < 2; column++) {
+            ColumnConstraints constraints = new ColumnConstraints(); constraints.setPercentWidth(50);
+            constraints.setHgrow(Priority.ALWAYS); grid.getColumnConstraints().add(constraints);
+        }
+        int index = 0;
+        for (var level : game.getLevels()) {
+            int number = level.number();
+            boolean available = game.getProfile().isAvailable(number);
+            String status = game.getProfile().isCompleted(number) ? "Completed" : available ? "Available" : "Locked";
+            Button entry = button("Level " + number + " · " + level.setting() + "\n" + status
+                + (available ? "" : "\nComplete Level " + (number - 1) + " to unlock"), () -> game.startLevel(number), available);
+            entry.getStyleClass().add("level-entry"); entry.setDisable(!available);
+            entry.setMaxWidth(Double.MAX_VALUE); entry.setWrapText(true);
+            grid.add(entry, index % 2, index / 2); index++;
+        }
+        Button infinite = button("Infinite Mode\nComing soon", () -> { }, false);
+        infinite.getStyleClass().add("level-entry"); infinite.setDisable(true); infinite.setMaxWidth(Double.MAX_VALUE);
+        grid.add(infinite, 1, 2);
+        VBox content = new VBox(22, label("Select Level", "title"), grid, button("Back", game::returnToMenu, false));
+        content.setAlignment(Pos.CENTER); content.setMaxWidth(780);
+        setCenter(centered(content));
     }
     private void showHelp() {
         VBox content = new VBox(16, label("How to play", "title"),
@@ -82,7 +106,7 @@ public final class GameScreen extends BorderPane {
             paragraph("This game uses simplified categories. Actual disposal depends on material, condition, contamination and local or facility rules. Our recycling program accepts the named clean containers; your local program may differ."),
             paragraph("Hazardous means special collection in this game. Batteries, electronics and infectious clinical waste need different real collection systems. Do not mix them in a real bin. Ordinary hospital packaging here comes from non-clinical areas."),
             paragraph("Read the learning cards after each level, then choose Continue. Switching windows pauses play. If a key was held while switching, release it before playing again."),
-            button("Back to menu", this::showMenu, false));
+            button("Back to menu", game::returnToMenu, false));
         setCenter(scroll(content));
     }
     private void showPlayfield() {

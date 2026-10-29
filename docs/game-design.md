@@ -22,7 +22,7 @@ Each attempt starts with 3 HP, zero combo and zero level progress. Score carries
 
 These initial playtesting values are centralized in `StandardLevels`. Each immutable `LevelConfig` contains its facts and allowed item IDs. A shuffled bag shows every allowed item before refilling, and avoids repeating the final item immediately across bag boundaries. Items always start at the top; the shortest travel time is 2.7 seconds for at most three key presses.
 
-Each completed level displays three cards. Continue explicitly advances; even Level 5 shows its cards before the campaign result. A perfect standard campaign scores 160. There is no time limit on cards or wrong-sort explanations.
+Each completed level displays three cards. Continue explicitly advances; even Level 5 shows its cards before the campaign result. A perfect standard campaign started from Level 1 scores 160. There is no time limit on cards or wrong-sort explanations.
 
 ## Time and focus
 
@@ -38,3 +38,11 @@ No bonus items, combo bonuses, soft drop, saves, power-ups, infinite mode or wit
 - Infinite mode would need its own progression policy and capped speed curve. Add this only when requested and after the five-level game is stable.
 
 No empty extension classes have been added.
+
+## Level selection and saved unlocks
+
+The centered main menu contains TrashFall, Start Game and How to Play. Start Game enters LEVEL_SELECTION with no active item. HELP is also a separate non-playing state. Selection shows five standard entries with Available/Locked/Completed status, plus disabled Infinite Mode / Coming soon.
+
+ProgressProfile records the highest sequential completed level (0..5). Availability is derived, with Level 1 always available. GameEngine validates identifiers and locks even for commands issued outside JavaFX. Selecting an unlocked level starts a fresh zero-score run at that level; Continue still carries score, and retry uses the existing score checkpoint. Completion is recorded once at the target, before leaving the cards, and replay cannot reduce it.
+
+ProgressRepository reads once on application construction and writes only for a new clear. It uses standard local file APIs, validates version 1 and replaces saves through a temporary file. A failed load/save produces at most one warning per session; in-memory unlocks stay usable. See README for save paths and isolated test overrides.

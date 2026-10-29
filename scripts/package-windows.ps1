@@ -1,7 +1,10 @@
-param([switch]$Launch)
+param([switch]$Launch, [string]$BuildFolder = '')
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+if ($BuildFolder -and $BuildFolder -notmatch '^[a-zA-Z0-9-]+$') { throw 'BuildFolder must be a single folder name using letters, numbers or hyphens.' }
+$destinationRoot = if ($BuildFolder) { Join-Path $projectRoot "dist\$BuildFolder" } else { Join-Path $projectRoot 'dist' }
+$packageOutput = Join-Path $destinationRoot 'TrashFall'
 if ($env:OS -ne 'Windows_NT') { throw 'Build the Windows package on Windows.' }
 $jdkBin = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin' } else {
     $javaCommand = Get-Command javac.exe -ErrorAction SilentlyContinue
@@ -21,7 +24,7 @@ $env:JAVA_HOME = Split-Path $jdkBin
 # Only these named generated directories are ever removed. Check resolved boundaries first.
 function Remove-GeneratedDirectory([string]$path) {
     $absolute = [IO.Path]::GetFullPath($path)
-    $allowed = @((Join-Path $projectRoot 'target\package'), (Join-Path $projectRoot 'dist\TrashFall'))
+    $allowed = @((Join-Path $projectRoot 'target\package'), $packageOutput)
     if ($absolute -notin $allowed) { throw "Refusing to remove unexpected path: $absolute" }
     # Also reject redirected parents, such as a dist junction pointing outside this workspace.
     $ancestor = $absolute
@@ -45,8 +48,8 @@ Push-Location $projectRoot
 try {
     if (-not (Test-Path -LiteralPath '.\mvnw.cmd')) { throw 'Maven Wrapper is missing. Restore the repository wrapper files.' }
     $stage = Join-Path $projectRoot 'target\package'
-    $output = Join-Path $projectRoot 'dist\TrashFall'
-    if (Get-Process TrashFall -ErrorAction SilentlyContinue) { throw 'Close the running TrashFall application before rebuilding its folder.' }
+    $output = $packageOutput
+    if (Get-Process TrashFall -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq (Join-Path $output 'TrashFall.exe') }) { throw 'Close the running TrashFall application before rebuilding its folder.' }
     Remove-GeneratedDirectory $stage
     & .\mvnw.cmd -B -ntp clean verify
     if ($LASTEXITCODE -ne 0) { throw 'Maven verification failed. Packaging stopped.' }
@@ -66,7 +69,7 @@ try {
     & (Join-Path $jdkBin 'jlink.exe') --module-path "$modules;$env:JAVA_HOME\jmods" --add-modules javafx.controls --strip-debug --no-header-files --no-man-pages --output $runtime
     if ($LASTEXITCODE -ne 0) { throw 'jlink failed to build the bundled Java/JavaFX runtime.' }
     Remove-GeneratedDirectory $output
-    & (Join-Path $jdkBin 'jpackage.exe') --type app-image --name TrashFall --app-version 1.0.0 --vendor Binfinite --description 'Five-level waste sorting game' --input $inputFolder --main-jar trashfall-1.0.0.jar --main-class org.binfinite.trashfall.fx.Launcher --runtime-image $runtime --dest (Join-Path $projectRoot 'dist') --java-options '--add-modules=javafx.controls' --java-options '--enable-native-access=javafx.graphics'
+    & (Join-Path $jdkBin 'jpackage.exe') --type app-image --name TrashFall --app-version 1.0.0 --vendor Binfinite --description 'Five-level waste sorting game' --input $inputFolder --main-jar trashfall-1.0.0.jar --main-class org.binfinite.trashfall.fx.Launcher --runtime-image $runtime --dest $destinationRoot --java-options '--add-modules=javafx.controls' --java-options '--enable-native-access=javafx.graphics'
     if ($LASTEXITCODE -ne 0) { throw 'jpackage failed. Check the output above.' }
     Copy-Item -LiteralPath 'README.md' -Destination $output
     Copy-Item -LiteralPath 'docs' -Destination (Join-Path $output 'docs') -Recurse

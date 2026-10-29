@@ -94,6 +94,8 @@ classDiagram
     class GameState {
         <<enumeration>>
         READY
+        HELP
+        LEVEL_SELECTION
         RUNNING
         PAUSED
         FEEDBACK
@@ -115,6 +117,11 @@ classDiagram
         -int progress
         -int levelStartScore
         +startCampaign()
+        +startLevel(int number) boolean
+        +showLevelSelection()
+        +showHelp()
+        +getProfile() ProgressProfile
+        +takeProgressWarning() Optional~String~
         +moveLeft()
         +moveRight()
         +update(double deltaSeconds)
@@ -137,6 +144,22 @@ classDiagram
     GameEngine --> TrashCatalog
     GameEngine ..> ItemView
     GameEngine ..> StandardLevels
+    class ProgressProfile {
+        <<record>>
+        +completedLevels() int
+        +isAvailable(int level) boolean
+        +isCompleted(int level) boolean
+        +complete(int level) ProgressProfile
+    }
+    class ProgressRepository {
+        +ProgressRepository(Path file)
+        +defaultPath() Path
+        +load() ProgressProfile
+        +save(ProgressProfile profile)
+    }
+    GameEngine --> ProgressProfile : owns immutable snapshot
+    GameEngine --> ProgressRepository : loads once and saves new clears
+    ProgressRepository ..> ProgressProfile
     class ConsoleRunner {
         +main(String[] args)
     }

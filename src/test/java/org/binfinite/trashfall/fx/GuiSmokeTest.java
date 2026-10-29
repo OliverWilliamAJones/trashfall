@@ -46,7 +46,7 @@ class GuiSmokeTest {
         });
         try {
             onFx(() -> {
-                click("Start five-level campaign"); game.update(1);
+                click("Start Game"); click("Level 1 · Hospital\nAvailable"); game.update(1);
                 focusWindow = new Stage(); focusWindow.setTitle("TrashFall focus test");
                 focusWindow.setScene(new Scene(new javafx.scene.layout.StackPane(), 200, 100));
                 focusWindow.show(); focusWindow.requestFocus();
@@ -62,8 +62,23 @@ class GuiSmokeTest {
             });
             onFx(() -> {
                 capture("01-menu");
-                click("How to play & sorting guide"); capture("02-help"); click("Back to menu");
-                click("Start five-level campaign");
+                click("How to Play"); capture("02-help"); click("Back to menu");
+                click("Start Game");
+                assertEquals(GameState.LEVEL_SELECTION, game.getState());
+                assertTrue(game.getActiveItem().isEmpty());
+                Button locked = findButton("Level 2 · School\nLocked\nComplete Level 1 to unlock");
+                assertTrue(locked.isDisabled()); locked.fire(); assertTrue(game.getActiveItem().isEmpty());
+                assertTrue(findButton("Infinite Mode\nComing soon").isDisabled());
+                capture("selection-normal"); click("Back");
+                stage.setWidth(900); stage.setHeight(700); screen.resize(884, 661);
+                capture("menu-minimum"); click("Start Game"); capture("selection-minimum");
+                stage.setWidth(1040); stage.setHeight(819); screen.resize(1040, 780);
+                Button levelButton = findButton("Level 1 · Hospital\nAvailable");
+                levelButton.requestFocus();
+                Event.fireEvent(levelButton, new KeyEvent(KeyEvent.KEY_PRESSED, " ", " ", KeyCode.SPACE, false, false, false, false));
+                Event.fireEvent(levelButton, new KeyEvent(KeyEvent.KEY_RELEASED, " ", " ", KeyCode.SPACE, false, false, false, false));
+                assertEquals(GameState.RUNNING, game.getState());
+                assertEquals(0, game.getScore()); assertEquals(3, game.getHp()); assertEquals(0, game.getActiveItem().orElseThrow().y());
                 assertTrue(stage.isFocused(), "Keyboard smoke test needs the test window focused");
                 route(true);
                 key(KeyEvent.KEY_PRESSED, KeyCode.SPACE);
@@ -115,9 +130,12 @@ class GuiSmokeTest {
     }
     private void click(String text) {
         screen.applyCss(); screen.layout();
-        Button button = screen.lookupAll(".button").stream().filter(node -> node instanceof Button b && b.getText().equals(text))
-            .map(node -> (Button) node).findFirst().orElseThrow(() -> new AssertionError("Missing button: " + text));
+        Button button = findButton(text);
         button.fire(); screen.render();
+    }
+    private Button findButton(String text) {
+        return screen.lookupAll(".button").stream().filter(node -> node instanceof Button b && b.getText().equals(text))
+            .map(node -> (Button) node).findFirst().orElseThrow(() -> new AssertionError("Missing button: " + text));
     }
     private void capture(String name) {
         screen.applyCss(); screen.layout();

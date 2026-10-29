@@ -9,8 +9,9 @@ import java.util.Scanner;
 public final class ConsoleRunner {
     private ConsoleRunner() { }
     public static void main(String[] args) {
-        GameEngine game = new GameEngine();
-        System.out.println("TrashFall | start, left/a, right/d, drop, tick <seconds>, pause, continue, retry, menu, help, quit");
+        GameEngine game = new GameEngine(new org.binfinite.trashfall.storage.ProgressRepository(
+            org.binfinite.trashfall.storage.ProgressRepository.defaultPath()));
+        System.out.println("TrashFall | start [level], levels, left/a, right/d, drop, tick <seconds>, pause, continue, retry, menu, help, quit");
         System.out.println("Bins: 0 Biodegradable | 1 Recyclable | 2 Residual / Non-recyclable | 3 Hazardous");
         try (Scanner input = new Scanner(System.in)) {
             print(game);
@@ -18,7 +19,8 @@ public final class ConsoleRunner {
                 String[] command = input.nextLine().strip().toLowerCase(Locale.ROOT).split("\\s+");
                 try {
                     switch (command[0]) {
-                        case "start" -> game.startCampaign();
+                        case "start" -> { if (!game.startLevel(command.length > 1 ? Integer.parseInt(command[1]) : 1)) System.out.println("Level locked or run already active."); }
+                        case "levels" -> game.getLevels().forEach(level -> System.out.println(level.number() + " " + level.setting() + " " + (game.getProfile().isCompleted(level.number()) ? "Completed" : game.getProfile().isAvailable(level.number()) ? "Available" : "Locked")));
                         case "left", "a" -> game.moveLeft();
                         case "right", "d" -> game.moveRight();
                         case "drop" -> game.hardDrop();
@@ -28,7 +30,7 @@ public final class ConsoleRunner {
                         case "retry" -> game.retry();
                         case "menu" -> game.returnToMenu();
                         case "quit" -> { return; }
-                        case "help" -> System.out.println("Sort the named item. tick advances simulated seconds. Wrong sort costs 1 HP; continue dismisses explanations/cards. Simplified categories: follow local/facility rules in real life.");
+                        case "help" -> System.out.println("Use levels to see unlocks, start <1-5> for a fresh run; Infinite Mode is coming soon. Progress is saved locally. Sort the named item. tick advances simulated seconds. Wrong sort costs 1 HP; continue dismisses explanations/cards. Simplified categories: follow local/facility rules in real life.");
                         default -> System.out.println("Unknown command; use help.");
                     }
                 } catch (IllegalArgumentException ex) { System.out.println("Invalid input: " + ex.getMessage()); }
@@ -37,6 +39,7 @@ public final class ConsoleRunner {
         }
     }
     private static void print(GameEngine game) {
+        game.takeProgressWarning().ifPresent(System.out::println);
         System.out.printf("%s | L%d %s | HP %d | Score %d | Combo %d | Correct %d/%d%n",
             game.getState(), game.getLevel().number(), game.getLevel().setting(), game.getHp(),
             game.getScore(), game.getCombo(), game.getProgress(), game.getLevel().target());
