@@ -1,0 +1,49 @@
+# Build, storage, and testing reference
+
+Open PowerShell in the project root for these commands. The README covers the usual first run.
+
+## Tool versions and cached builds
+
+`pom.xml` targets Java 25 and pins JavaFX 25.0.2. Use a full JDK 25 or 26; the recorded development environment used Temurin 26.0.1. Maven Wrapper 3.3.4 selects Maven 3.9.11 through `.mvn/wrapper/maven-wrapper.properties`.
+
+The first build downloads Maven, JavaFX, and build/test dependencies. Once the required dependencies are cached, run offline tests with `./mvnw.cmd -o test`. An offline build can still fail if a newly used Maven goal needs an uncached plugin. Packaged gameplay performs no dependency downloads.
+
+## Console and test details
+
+After compilation, the graphics-free console can run directly without Maven or JavaFX on its runtime classpath:
+
+```powershell
+java -cp target/classes org.binfinite.trashfall.console.ConsoleRunner
+```
+
+Console columns are numbered 0–3; the GUI labels them 1–4. `tick 0.5` advances the automatic mistake transition. `continue` advances learning cards, and `review` prints attempt explanations. The console shares normal progress with the GUI unless an isolated path is supplied.
+
+JUnit checks use seeded randomness, simulated time, and temporary save locations. Reports are in `target/surefire-reports`. The opt-in real-window GUI test writes captures to `target/gui-smoke`; it is skipped by normal `test` and packaging runs. Its in-memory effect fixture exists only in test sources. Consult [verification history](verification.md) for checks actually run and remaining hardware limitations.
+
+For an isolated source launch, use the existing JVM property:
+
+```powershell
+java "-Dtrashfall.progressFile=target/test-profile/progress.properties" -cp target/classes org.binfinite.trashfall.console.ConsoleRunner
+```
+
+That example intentionally uses a generated test location. Normal saves belong outside the project; see [save locations and formats](game-design.md#save-locations-and-formats).
+
+## Developer launch details
+
+`scripts/run-dev.ps1` and `scripts/run-packaged-dev.ps1` enable `-Dtrashfall.dev=true`. The packaged launcher is copied beside `TrashFall.exe`; the repository launcher opens the standard package. Both restore their process environment after launching.
+
+With an injected progress path, developer mode prepends `dev-` to the filename. This keeps its writes separate from normal play even during isolated testing. Infinite Mode stays disabled.
+
+## Packaging details
+
+`scripts/package-windows.ps1` checks Windows x64 and a full JDK 25+, runs Maven clean verification, and collects the pinned JavaFX modules. It builds a runtime with `jlink` and an application folder with `jpackage --type app-image`. No WiX or installer-building tool is needed.
+
+The script derives paths from its location. It clears generated `target` outputs and replaces its designated package folder, rejecting redirected output paths and a running executable at that destination. It does not close applications. A separate output can be requested explicitly:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1 -BuildFolder testing
+```
+
+That creates `dist/testing/TrashFall`; standard output remains `dist/TrashFall`. To open a freshly built standard package automatically, use `-Launch` instead. Rebuild after code, styles, or assets change. A failed build does not make an older executable current.
+
+Distribute the whole folder and retain `runtime/legal` notices. `build-info.txt` records source revision, uncommitted-source status, UTC build time, and application hash. See [asset credits](asset-credits.md) for visual assets and runtime attribution, and test the complete folder on the actual school PC.
