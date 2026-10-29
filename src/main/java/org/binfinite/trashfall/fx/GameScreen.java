@@ -23,8 +23,9 @@ public final class GameScreen extends BorderPane {
     private Label feedback;
     private ProgressBar progress;
     private Board board;
-    private SortResult displayedResult;
-    private long feedbackUntil;
+    private BorderPane gameplay;
+    private StackPane gameplayLayer;
+    private int viewAttempt = -1;
 
     public GameScreen(GameEngine game, AssetManager assets) {
         this.game = game; this.assets = assets;
@@ -36,32 +37,52 @@ public final class GameScreen extends BorderPane {
     public void render() {
         if (displayedState != game.getState()) {
             displayedState = game.getState();
-            setTop(null); setCenter(null); setBottom(null);
-            switch (displayedState) {
-                case READY -> showMenu();
-                case HELP -> showHelp();
-                case LEVEL_SELECTION -> showSelection();
-                case RUNNING -> showPlayfield();
-                case PAUSED -> showPause();
-                case FEEDBACK -> showIncorrect(false);
-                case GAME_OVER -> showIncorrect(true);
-                case LEVEL_COMPLETE -> showLearning();
-                case CAMPAIGN_COMPLETE -> showCompletion();
+            boolean inPlay = displayedState == GameState.RUNNING || displayedState == GameState.FEEDBACK
+                || displayedState == GameState.PAUSED || displayedState == GameState.GAME_OVER;
+            if (inPlay) {
+                if (gameplay == null || viewAttempt != game.getAttemptId()) {
+                    viewAttempt = game.getAttemptId(); showPlayfield();
+                }
+                setTop(null); setBottom(null); setCenter(gameplayLayer);
+                if (gameplayLayer.getChildren().size() > 1) gameplayLayer.getChildren().remove(1);
+                gameplay.setDisable(displayedState == GameState.PAUSED || displayedState == GameState.GAME_OVER);
+                if (displayedState == GameState.PAUSED) gameplayLayer.getChildren().add(new GameplayOverlay("Paused", "",
+                    button("Resume", game::resume, true), button("Return to Menu", game::returnToMenu, false)));
+                if (displayedState == GameState.GAME_OVER) {
+                    Button retry = button("Retry", game::retry, true);
+                    Button select = button("Level Select", game::returnToLevelSelection, false);
+                    String details = "Score " + game.getScore() + " · Correct " + game.getProgress() + " / " + game.getLevel().target();
+                    gameplayLayer.getChildren().add(new GameplayOverlay("Game Over", details, retry, select,
+                        button("Review Mistakes", game::reviewMistakes, false)));
+                }
+            } else {
+                setTop(null); setCenter(null); setBottom(null);
+                switch (displayedState) {
+                    case READY -> showMenu();
+                    case HELP -> showHelp();
+                    case LEVEL_SELECTION -> showSelection();
+                    case LEVEL_COMPLETE -> showLearning();
+                    case REVIEW_MISTAKES -> showReview();
+                    case CAMPAIGN_COMPLETE -> showCompletion();
+                    default -> { }
+                }
             }
             game.takeProgressWarning().ifPresent(message -> setBottom(label(message, "muted")));
         }
-        if (displayedState == GameState.RUNNING) {
+        if (gameplay != null && (displayedState == GameState.RUNNING || displayedState == GameState.FEEDBACK
+                || displayedState == GameState.PAUSED || displayedState == GameState.GAME_OVER)) {
             stats.setText("HP  " + game.getHp() + " / 3       SCORE  " + game.getScore()
                 + "       COMBO  " + game.getCombo() + "       CORRECT  " + game.getProgress() + " / " + game.getLevel().target());
             progress.setProgress((double) game.getProgress() / game.getLevel().target());
-            game.getActiveItem().ifPresent(item -> itemName.setText(item.name()));
+            game.getDisplayItem().ifPresent(item -> itemName.setText(item.name()));
             var result = game.getLastResult().orElse(null);
-            if (result != displayedResult) {
-                displayedResult = result;
-                feedbackUntil = System.nanoTime() + 1_000_000_000L;
-            }
-            feedback.setText(result != null && result.correct() && System.nanoTime() < feedbackUntil
-                ? "CORRECT  +1  |  Good sorting!" : "Choose the bin that fits this item's condition.");
+            feedback.setText(result != null && game.isFeedbackVisible()
+                ? result.correct() ? "CORRECT  +1  |  Good sorting!"
+                : "Incorrect — " + game.getDisplayItem().map(ItemView::name).orElse("") + " belongs in " + result.correctCategory().getLabel() + "."
+                : "Choose the bin that fits this item's condition.");
+            // The feedback names the landed item, even after a new item has spawned.
+            if (result != null && !result.correct() && game.isFeedbackVisible() && !game.getMistakes().isEmpty())
+                feedback.setText("Incorrect — " + game.getMistakes().getLast().itemName() + " belongs in " + result.correctCategory().getLabel() + ".");
             board.draw();
         }
     }
@@ -84,7 +105,7 @@ public final class GameScreen extends BorderPane {
         int index = 0;
         for (var level : game.getLevels()) {
             int number = level.number();
-            boolean available = game.getProfile().isAvailable(number);
+            boolean available = game.canSelectLevel(number);
             String status = game.getProfile().isCompleted(number) ? "Completed" : available ? "Available" : "Locked";
             Button entry = button("Level " + number + " · " + level.setting() + "\n" + status
                 + (available ? "" : "\nComplete Level " + (number - 1) + " to unlock"), () -> game.startLevel(number), available);
@@ -96,12 +117,13 @@ public final class GameScreen extends BorderPane {
         infinite.getStyleClass().add("level-entry"); infinite.setDisable(true); infinite.setMaxWidth(Double.MAX_VALUE);
         grid.add(infinite, 1, 2);
         VBox content = new VBox(22, label("Select Level", "title"), grid, button("Back", game::returnToMenu, false));
+        if (game.isDeveloperMode()) content.getChildren().add(1, label("Developer Mode", "muted"));
         content.setAlignment(Pos.CENTER); content.setMaxWidth(780);
         setCenter(centered(content));
     }
     private void showHelp() {
         VBox content = new VBox(16, label("How to play", "title"),
-            paragraph("Left / A and Right / D move one lane per press. Release the key before pressing again. Space drops one item. Escape pauses or resumes. You can also use the on-screen controls."),
+            paragraph("Left / A and Right / D move one lane per press. Release the key before pressing again. Space, Down arrow or S instantly drops one item. Escape pauses or resumes. You can also use the on-screen controls."),
             paragraph("Correct: +1 point and +1 toward the level target. Incorrect: -1 HP and combo reset. Every level starts with 3 HP. Retry restores the score from the start of that level."),
             paragraph("This game uses simplified categories. Actual disposal depends on material, condition, contamination and local or facility rules. Our recycling program accepts the named clean containers; your local program may differ."),
             paragraph("Hazardous means special collection in this game. Batteries, electronics and infectious clinical waste need different real collection systems. Do not mix them in a real bin. Ordinary hospital packaging here comes from non-clinical areas."),
@@ -110,43 +132,39 @@ public final class GameScreen extends BorderPane {
         setCenter(scroll(content));
     }
     private void showPlayfield() {
+        gameplay = new BorderPane(); gameplay.getStyleClass().add("playfield"); gameplayLayer = new StackPane(gameplay);
         Label title = label("LEVEL " + game.getLevel().number() + " / 5   ·   " + game.getLevel().setting(), "title");
         stats = label("", "stats");
         progress = new ProgressBar(0); progress.setMaxWidth(Double.MAX_VALUE);
         itemName = label("", "current-item"); itemName.setWrapText(true);
-        VBox header = new VBox(8, title, stats, progress, itemName);
+        HBox heading = new HBox(16, title, button("Pause / Esc", game::pause, false));
+        HBox.setHgrow(title, Priority.ALWAYS); title.setMaxWidth(Double.MAX_VALUE);
+        heading.setAlignment(Pos.CENTER_LEFT);
+        VBox header = new VBox(8, heading, stats, progress, itemName);
         header.setPadding(new Insets(0, 0, 14, 0));
-        setTop(header);
-        board = new Board(); setCenter(board);
+        gameplay.setTop(header);
+        board = new Board(); gameplay.setCenter(board);
         feedback = label("", "feedback");
         HBox controls = new HBox(10,
             button("←  Left / A", game::moveLeft, false),
             button("Right / D  →", game::moveRight, false),
-            button("Drop / Space", game::hardDrop, true),
-            button("Pause / Esc", game::pause, false));
+            button("Drop / Space / Down / S", game::hardDrop, true));
         controls.setAlignment(Pos.CENTER);
         VBox footer = new VBox(8, feedback, controls, label("One fresh press per move or drop.  •  Release held keys after switching windows.", "muted"));
         footer.setAlignment(Pos.CENTER); footer.setPadding(new Insets(14, 0, 0, 0));
-        setBottom(footer);
+        feedback.setMaxWidth(Double.MAX_VALUE); feedback.setAlignment(Pos.CENTER); feedback.setMinHeight(42);
+        gameplay.setBottom(footer);
     }
-    private void showPause() {
-        setCenter(centered(new VBox(20, label("Paused", "hero"),
-            paragraph("Take your time. Falling, HP and progress are frozen.\nPress Escape or choose Resume when you are ready."),
-            button("Resume", game::resume, true), button("Return to menu", game::returnToMenu, false))));
-    }
-    private void showIncorrect(boolean gameOver) {
-        SortResult result = game.getLastResult().orElseThrow();
-        VBox content = new VBox(18,
-            label(gameOver ? "Attempt over" : "Let's learn from this one", "title"),
-            label("INCORRECT", "incorrect"),
-            paragraph("Selected: " + result.selectedCategory().getLabel()),
-            label("Correct: " + result.correctCategory().getLabel(), "subtitle"),
-            paragraph(result.explanation()),
-            paragraph("HP " + game.getHp() + " / 3   ·   Score " + game.getScore() + "   ·   Correct " + game.getProgress() + " / " + game.getLevel().target()),
-            button(gameOver ? "Retry level" : "Continue sorting", gameOver ? game::retry : game::acknowledgeFeedback, true));
-        if (gameOver) content.getChildren().add(paragraph("Retry restores your score from the start of this level and resets HP, combo and progress."));
-        content.getChildren().add(button("Return to menu", game::returnToMenu, false));
-        content.setMaxWidth(720); setCenter(scroll(content));
+    private void showReview() {
+        VBox content = new VBox(16, label("Review Mistakes", "title"));
+        for (Mistake mistake : game.getMistakes()) {
+            VBox card = new VBox(6, label(mistake.itemName(), "card-title"),
+                paragraph("Selected: " + mistake.selectedCategory().getLabel() + " · Correct: " + mistake.correctCategory().getLabel()),
+                paragraph(mistake.explanation()));
+            card.getStyleClass().add("learning-card"); content.getChildren().add(card);
+        }
+        content.getChildren().add(button("Back", game::closeReview, false));
+        setCenter(scroll(content));
     }
     private void showLearning() {
         VBox content = new VBox(16,
@@ -157,6 +175,7 @@ public final class GameScreen extends BorderPane {
             VBox card = new VBox(6, label(fact.topic(), "card-title"), paragraph(fact.message()));
             card.getStyleClass().add("learning-card"); content.getChildren().add(card);
         }
+        if (!game.getMistakes().isEmpty()) content.getChildren().add(button("Review Mistakes", game::reviewMistakes, false));
         content.getChildren().add(button(game.getLevel().number() == 5 ? "Continue to final results" : "Continue to next level", game::continueLevel, true));
         content.getChildren().add(button("Return to menu", game::returnToMenu, false));
         setCenter(scroll(content));
@@ -220,7 +239,13 @@ public final class GameScreen extends BorderPane {
             g.setStroke(Color.web("#ffffff", .28)); g.setLineWidth(1);
             for (int i = 1; i < 4; i++) g.strokeLine(i * laneWidth, 0, i * laneWidth, height - 85);
             bins.resizeRelocate(8, height - 85, width - 16, 77);
-            var item = game.getActiveItem().orElse(null);
+            var item = game.getDisplayItem().orElse(null);
+            for (int i = 0; i < 4; i++) {
+                var result = game.getLastResult().orElse(null);
+                boolean wrong = result != null && !result.correct() && game.isFeedbackVisible();
+                binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("incorrect"), wrong && result.selectedCategory().ordinal() == i);
+                binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("answer"), wrong && result.correctCategory().ordinal() == i);
+            }
             if (item == null) return;
             if (!item.id().equals(tileId)) {
                 if (tile != null) getChildren().remove(tile);

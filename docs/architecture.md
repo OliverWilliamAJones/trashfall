@@ -16,7 +16,7 @@ The same `GameEngine` serves the console and JavaFX. Front ends translate user a
 | LearningFact | Immutable topic and message |
 | SortResult | Immutable outcome, selected/correct categories, explanation and points |
 | ItemView | Immutable item snapshot without movement methods or a revealed answer |
-| GameState | READY, HELP, LEVEL_SELECTION, RUNNING, FEEDBACK, LEVEL_COMPLETE, GAME_OVER, CAMPAIGN_COMPLETE |
+| GameState | READY, HELP, LEVEL_SELECTION, RUNNING, PAUSED, FEEDBACK, LEVEL_COMPLETE, REVIEW_MISTAKES, GAME_OVER, CAMPAIGN_COMPLETE |
 
 Neither model nor engine imports JavaFX, Swing or AWT. Java records provide immutable values; collection inputs are defensively copied.
 
@@ -56,11 +56,16 @@ stateDiagram-v2
     LEVEL_SELECTION --> RUNNING: choose available level
     RUNNING --> RUNNING: correct below target / spawn
     RUNNING --> FEEDBACK: wrong with HP remaining
-    FEEDBACK --> RUNNING: acknowledge
+    FEEDBACK --> RUNNING: 0.5 simulated seconds
     RUNNING --> PAUSED: Escape or lost focus
-    PAUSED --> RUNNING: explicit resume
+    PAUSED --> RUNNING: resume from falling
+    PAUSED --> FEEDBACK: resume from transition
     RUNNING --> GAME_OVER: wrong leaves zero HP
     GAME_OVER --> RUNNING: retry / restore checkpoint
+    GAME_OVER --> REVIEW_MISTAKES: Review
+    LEVEL_COMPLETE --> REVIEW_MISTAKES: Review
+    REVIEW_MISTAKES --> GAME_OVER: Back after failure
+    REVIEW_MISTAKES --> LEVEL_COMPLETE: Back after clear
     RUNNING --> LEVEL_COMPLETE: correct target reached
     LEVEL_COMPLETE --> RUNNING: Continue / next level
     LEVEL_COMPLETE --> CAMPAIGN_COMPLETE: Continue after level 5 cards
@@ -74,3 +79,9 @@ Return-to-menu also works from pause, wrong feedback, game over and learning car
 GameEngine owns an immutable ProgressProfile snapshot and controls locked-level access. A clear updates the profile inside resolveLanding, before exposing LEVEL_COMPLETE. Only a changed completion count triggers one save; rendering never performs file I/O. Runs started through startLevel reset statistics; continueLevel retains the score checkpoint behavior.
 
 ProgressRepository lives in the storage package and uses java.nio.file and Properties. Application assembly injects the normal repository for both GUI and console. Constructors without a repository deliberately keep tests in memory. Repository tests inject temporary paths. No Player or Trash mutability is exposed, and storage has no graphics dependency.
+
+## Gameplay-flow types
+
+LaunchConfig selects normal/developer access and derives distinct save paths. ProgressProfile now stores immutable actual clear IDs; its count accessor returns the contiguous prefix for backward compatibility. ProgressRepository reads version 1 counts and version 2 sparse clears. GameEngine canSelectLevel owns access policy.
+
+GameTiming centralizes the transition and feedback durations. GameEngine owns their countdowns, the prior pause state, landing snapshot, attempt ID and immutable Mistake snapshots. GameplayOverlay is a small JavaFX-only modal panel. GameScreen retains a single gameplay view across RUNNING, FEEDBACK, PAUSED and GAME_OVER. Review is a separate view and returns to the stored result state.

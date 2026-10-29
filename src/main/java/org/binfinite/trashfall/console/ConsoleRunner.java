@@ -9,7 +9,7 @@ import java.util.Scanner;
 public final class ConsoleRunner {
     private ConsoleRunner() { }
     public static void main(String[] args) {
-        GameEngine game = new GameEngine(new org.binfinite.trashfall.storage.ProgressRepository(
+        GameEngine game = new GameEngine(org.binfinite.trashfall.model.LaunchConfig.fromSystemProperties(
             org.binfinite.trashfall.storage.ProgressRepository.defaultPath()));
         System.out.println("TrashFall | start [level], levels, left/a, right/d, drop, tick <seconds>, pause, continue, retry, menu, help, quit");
         System.out.println("Bins: 0 Biodegradable | 1 Recyclable | 2 Residual / Non-recyclable | 3 Hazardous");
@@ -26,11 +26,12 @@ public final class ConsoleRunner {
                         case "drop" -> game.hardDrop();
                         case "tick" -> game.update(command.length > 1 ? Double.parseDouble(command[1]) : 1);
                         case "pause" -> game.togglePause();
-                        case "continue" -> { game.acknowledgeFeedback(); game.continueLevel(); }
+                        case "continue" -> { game.continueLevel(); }
+                        case "review" -> game.getMistakes().forEach(System.out::println);
                         case "retry" -> game.retry();
                         case "menu" -> game.returnToMenu();
                         case "quit" -> { return; }
-                        case "help" -> System.out.println("Use levels to see unlocks, start <1-5> for a fresh run; Infinite Mode is coming soon. Progress is saved locally. Sort the named item. tick advances simulated seconds. Wrong sort costs 1 HP; continue dismisses explanations/cards. Simplified categories: follow local/facility rules in real life.");
+                        case "help" -> System.out.println("Use levels to see unlocks, start <1-5> for a fresh run; Infinite Mode is coming soon. Progress is saved locally. Sort the named item. tick advances simulated seconds. Wrong sort costs 1 HP; tick 0.5 advances the automatic wrong-sort transition; continue advances cards. Simplified categories: follow local/facility rules in real life.");
                         default -> System.out.println("Unknown command; use help.");
                     }
                 } catch (IllegalArgumentException ex) { System.out.println("Invalid input: " + ex.getMessage()); }
@@ -43,9 +44,9 @@ public final class ConsoleRunner {
         System.out.printf("%s | L%d %s | HP %d | Score %d | Combo %d | Correct %d/%d%n",
             game.getState(), game.getLevel().number(), game.getLevel().setting(), game.getHp(),
             game.getScore(), game.getCombo(), game.getProgress(), game.getLevel().target());
-        game.getActiveItem().ifPresent(item -> System.out.printf("%s | column %d | y %.3f%n", item.name(), item.column(), item.y()));
+        game.getDisplayItem().ifPresent(item -> System.out.printf("%s | column %d | y %.3f%n", item.name(), item.column(), item.y()));
         game.getLastResult().ifPresent(result -> System.out.println(result.correct() ? "CORRECT! +1" :
-            "INCORRECT. Correct: " + result.correctCategory().getLabel() + ". " + result.explanation()));
+            "INCORRECT. " + game.getDisplayItem().orElseThrow().name() + ". Correct: " + result.correctCategory().getLabel() + ". " + result.explanation()));
         if (game.getState() == GameState.LEVEL_COMPLETE) {
             game.getLevel().facts().forEach(fact -> System.out.println(fact.topic() + ": " + fact.message()));
             System.out.println("Use continue when ready.");

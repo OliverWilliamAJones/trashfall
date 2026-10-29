@@ -8,7 +8,12 @@ import java.util.Set;
 final class FreshKeys {
     private final Set<KeyCode> held = EnumSet.noneOf(KeyCode.class);
     private final Set<KeyCode> awaitingRelease = EnumSet.noneOf(KeyCode.class);
-    boolean press(KeyCode key) { return !awaitingRelease.contains(key) && held.add(key); }
+    private static final Set<KeyCode> DROPS = Set.of(KeyCode.SPACE, KeyCode.DOWN, KeyCode.S);
+    boolean press(KeyCode key) {
+        boolean otherDropHeld = DROPS.contains(key) && (held.stream().anyMatch(DROPS::contains) || awaitingRelease.stream().anyMatch(DROPS::contains));
+        boolean fresh = !awaitingRelease.contains(key) && held.add(key);
+        return fresh && !otherDropHeld;
+    }
     void release(KeyCode key) { held.remove(key); awaitingRelease.remove(key); }
     void screenChanged() { awaitingRelease.addAll(held); held.clear(); }
 }

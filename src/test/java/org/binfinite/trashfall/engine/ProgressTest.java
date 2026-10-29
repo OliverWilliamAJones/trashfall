@@ -41,13 +41,13 @@ class ProgressTest {
         var reopened = saved(file); assertTrue(reopened.getProfile().isCompleted(1));
         assertTrue(reopened.startLevel(2)); assertEquals(0,reopened.getScore());
         assertEquals(3,reopened.getHp()); assertEquals(0,reopened.getCombo()); assertEquals(0,reopened.getProgress());
-        sort(reopened,true); for(int i=0;i<3;i++){sort(reopened,false);reopened.acknowledgeFeedback();}
+        sort(reopened,true); for(int i=0;i<3;i++){sort(reopened,false);reopened.update(GameTiming.WRONG_TRANSITION_SECONDS);}
         reopened.retry(); assertEquals(0,reopened.getScore()); assertTrue(reopened.getProfile().isCompleted(1));
     }
     @Test void continueCarriesScoreAndFailureRollsBackWithoutRelocking() {
         var game = saved(directory.resolve("progress.properties"));game.startLevel(1);clear(game);game.continueLevel();
         assertEquals(15,game.getScore()); sort(game,true);
-        for(int i=0;i<3;i++){sort(game,false);game.acknowledgeFeedback();}
+        for(int i=0;i<3;i++){sort(game,false);game.update(GameTiming.WRONG_TRANSITION_SECONDS);}
         game.retry();assertEquals(15,game.getScore());assertTrue(game.getProfile().isAvailable(2));
         game.returnToMenu();game.startLevel(2);assertEquals(0,game.getScore());
     }

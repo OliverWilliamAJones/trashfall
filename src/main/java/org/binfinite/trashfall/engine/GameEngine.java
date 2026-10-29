@@ -31,6 +31,14 @@ public final class GameEngine {
     private ProgressRepository repository;
     private String progressWarning;
     private boolean warned;
+    private boolean developerMode;
+    private GameState pausedState;
+    private GameState reviewState;
+    private double transitionRemaining;
+    private double feedbackRemaining;
+    private ItemView lastLanding;
+    private final List<Mistake> mistakes = new ArrayList<>();
+    private int attemptId;
 
     public GameEngine() { this(StandardLevels.all(), new TrashCatalog(), new Random()); }
     public GameEngine(List<LevelConfig> levels, TrashCatalog catalog, Random random) {
@@ -51,6 +59,25 @@ public final class GameEngine {
         try { profile = repository.load(); }
         catch (IOException | SecurityException ex) { warn("Saved progress could not be loaded. Using a fresh session."); }
     }
+    public GameEngine(LaunchConfig config) {
+        this(new ProgressRepository(config.progressFile()));
+        developerMode = config.developerMode();
+    }
+    public boolean isDeveloperMode() { return developerMode; }
+    public boolean canSelectLevel(int number) {
+        return number >= 1 && number <= levels.size() && number <= 5 && (developerMode || profile.isAvailable(number));
+    }
+    public int getAttemptId() { return attemptId; }
+    public List<Mistake> getMistakes() { return List.copyOf(mistakes); }
+    public boolean isFeedbackVisible() { return feedbackRemaining > 0; }
+    public Optional<ItemView> getDisplayItem() { return active == null ? Optional.ofNullable(lastLanding) : getActiveItem(); }
+    public void reviewMistakes() {
+        if ((state == GameState.GAME_OVER || state == GameState.LEVEL_COMPLETE) && !mistakes.isEmpty()) {
+            reviewState = state; state = GameState.REVIEW_MISTAKES;
+        }
+    }
+    public void closeReview() { if (state == GameState.REVIEW_MISTAKES) state = reviewState; }
+    public void returnToLevelSelection() { returnToMenu(); state = GameState.LEVEL_SELECTION; }
     private void warn(String message) {
         if (!warned) { progressWarning = message; warned = true; }
     }
@@ -63,13 +90,13 @@ public final class GameEngine {
     public void showHelp() { if (state == GameState.READY) state = GameState.HELP; }
     public boolean startLevel(int number) {
         if (number < 1 || number > levels.size() || number > 5) throw new IllegalArgumentException("Invalid level number");
-        if ((state != GameState.READY && state != GameState.LEVEL_SELECTION) || !profile.isAvailable(number)) return false;
+        if ((state != GameState.READY && state != GameState.LEVEL_SELECTION) || !canSelectLevel(number)) return false;
         levelIndex = number - 1;
         beginAttempt(0);
         return true;
     }
     private void recordCompletion() {
-        ProgressProfile next = profile.complete(getLevel().number());
+        ProgressProfile next = profile.complete(getLevel().number(), developerMode);
         if (next.equals(profile)) return;
         profile = next; // A failed disk write never loses this session's unlock.
         if (repository != null) {
@@ -82,6 +109,7 @@ public final class GameEngine {
         startLevel(1);
     }
     private void beginAttempt(int startScore) {
+        attemptId++; mistakes.clear(); transitionRemaining = 0; feedbackRemaining = 0; lastLanding = null;
         levelStartScore = startScore;
         player.resetForLevel(startScore);
         progress = 0;
@@ -107,7 +135,13 @@ public final class GameEngine {
     public void update(double deltaSeconds) {
         if (!Double.isFinite(deltaSeconds) || deltaSeconds < 0)
             throw new IllegalArgumentException("Time must be finite and nonnegative");
-        if (state != GameState.RUNNING) return;
+        if (state != GameState.RUNNING && state != GameState.FEEDBACK) return;
+        feedbackRemaining = Math.max(0, feedbackRemaining - deltaSeconds);
+        if (state == GameState.FEEDBACK) {
+            transitionRemaining = Math.max(0, transitionRemaining - deltaSeconds);
+            if (transitionRemaining == 0) spawn();
+            return;
+        }
         active.update(deltaSeconds);
         if (active.getY() >= 1) resolveLanding();
         // Excess time is deliberately discarded: it must never affect a newly spawned item.
@@ -122,6 +156,9 @@ public final class GameEngine {
         boolean correct = selected.accepts(active);
         lastResult = new SortResult(correct, selected.type(), active.getCorrectBinType(),
             active.getSortingExplanation(), correct ? 1 : 0);
+        lastLanding = new ItemView(active.getId(), active.getName(), active.getColumn(), 1);
+        feedbackRemaining = correct ? GameTiming.CORRECT_DISPLAY_SECONDS : GameTiming.INCORRECT_DISPLAY_SECONDS;
+        if (!correct) mistakes.add(new Mistake(active.getName(), selected.type(), active.getCorrectBinType(), active.getSortingExplanation()));
         active = null; // Remove ownership before making any transition: this item cannot resolve twice.
         if (correct) { player.correctSort(); progress++; }
         else player.wrongSort();
@@ -130,12 +167,11 @@ public final class GameEngine {
             recordCompletion();
             state = GameState.LEVEL_COMPLETE;
         }
-        else if (!correct) state = GameState.FEEDBACK;
+        else if (!correct) { transitionRemaining = GameTiming.WRONG_TRANSITION_SECONDS; state = GameState.FEEDBACK; }
         else spawn(); // Correct feedback is nonblocking; the front end briefly shows lastResult.
     }
-    public void acknowledgeFeedback() { if (state == GameState.FEEDBACK) { lastResult = null; spawn(); } }
-    public void pause() { if (state == GameState.RUNNING) state = GameState.PAUSED; }
-    public void resume() { if (state == GameState.PAUSED) state = GameState.RUNNING; }
+    public void pause() { if (state == GameState.RUNNING || state == GameState.FEEDBACK) { pausedState = state; state = GameState.PAUSED; } }
+    public void resume() { if (state == GameState.PAUSED) state = pausedState; }
     public void togglePause() { if (state == GameState.PAUSED) resume(); else pause(); }
     public void retry() { if (state == GameState.GAME_OVER) beginAttempt(levelStartScore); }
     public void continueLevel() {
@@ -144,6 +180,7 @@ public final class GameEngine {
         else { levelIndex++; beginAttempt(player.getScore()); }
     }
     public void returnToMenu() {
+        mistakes.clear(); lastLanding = null; feedbackRemaining = 0; transitionRemaining = 0;
         state = GameState.READY;
         active = null;
         lastResult = null;

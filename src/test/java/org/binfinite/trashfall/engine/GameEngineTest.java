@@ -63,10 +63,10 @@ class GameEngineTest {
         assertEquals(0, game.getCombo()); assertEquals(2, game.getProgress()); assertEquals(2, game.getScore());
         var result = game.getLastResult().orElseThrow();
         assertNotEquals(result.correctCategory(), result.selectedCategory()); assertEquals(0, result.awardedPoints());
-        game.hardDrop(); game.update(100); game.moveLeft(); game.retry(); game.continueLevel(); game.togglePause();
+        game.hardDrop(); game.moveLeft(); game.retry(); game.continueLevel();
         assertEquals(2, game.getHp()); assertTrue(game.getActiveItem().isEmpty());
-        game.acknowledgeFeedback(); assertEquals(GameState.RUNNING, game.getState());
-        assertEquals(0, game.getActiveItem().orElseThrow().y()); assertTrue(game.getLastResult().isEmpty());
+        game.update(GameTiming.WRONG_TRANSITION_SECONDS); assertEquals(GameState.RUNNING, game.getState());
+        assertEquals(0, game.getActiveItem().orElseThrow().y()); assertTrue(game.getLastResult().isPresent());
     }
     @Test void naturalLandingResolvesOnceAndDiscardsExcessTime() {
         var game = standard(); game.startCampaign();
@@ -84,7 +84,7 @@ class GameEngineTest {
         assertEquals(GameState.READY, game.getState());
         game.startCampaign(); game.update(1); var before = game.getActiveItem();
         game.pause(); game.update(100); game.hardDrop(); game.moveLeft(); game.startCampaign();
-        game.acknowledgeFeedback(); game.continueLevel(); game.retry();
+        game.update(GameTiming.WRONG_TRANSITION_SECONDS); game.continueLevel(); game.retry();
         assertEquals(before, game.getActiveItem()); assertEquals(0, game.getScore());
         game.resume(); game.update(1);
         assertEquals(1.0 / 3, game.getActiveItem().orElseThrow().y(), 1e-12);
@@ -95,9 +95,9 @@ class GameEngineTest {
         for (int i = 0; i < 15; i++) sort(game, true);
         game.continueLevel();
         sort(game, true); sort(game, true);
-        for (int i = 0; i < 3; i++) { sort(game, false); game.acknowledgeFeedback(); }
+        for (int i = 0; i < 3; i++) { sort(game, false); game.update(GameTiming.WRONG_TRANSITION_SECONDS); }
         assertEquals(GameState.GAME_OVER, game.getState()); assertEquals(0, game.getHp()); assertEquals(17, game.getScore());
-        game.update(100); game.hardDrop(); game.continueLevel(); game.acknowledgeFeedback();
+        game.update(100); game.hardDrop(); game.continueLevel(); game.update(GameTiming.WRONG_TRANSITION_SECONDS);
         assertEquals(0, game.getHp()); assertEquals(GameState.GAME_OVER, game.getState());
         game.retry();
         assertEquals(15, game.getScore()); assertEquals(3, game.getHp()); assertEquals(0, game.getCombo());

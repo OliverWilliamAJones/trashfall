@@ -12,7 +12,7 @@ import java.util.Set;
 /** Translates input and time only. Sorting, scoring and transitions belong to GameEngine. */
 public final class GameController {
     private static final Set<KeyCode> CONTROLS = Set.of(KeyCode.LEFT, KeyCode.RIGHT, KeyCode.A,
-        KeyCode.D, KeyCode.SPACE, KeyCode.ESCAPE);
+        KeyCode.D, KeyCode.SPACE, KeyCode.DOWN, KeyCode.S, KeyCode.ESCAPE);
     private final GameEngine game;
     private final GameScreen screen;
     private final FreshKeys keys = new FreshKeys();
@@ -50,13 +50,13 @@ public final class GameController {
         if (!CONTROLS.contains(key)) return;
         boolean fresh = keys.press(key);
         // Let Space activate focused menu buttons, but never let repeats activate them.
-        if ((game.getState() == GameState.READY || game.getState() == GameState.HELP || game.getState() == GameState.LEVEL_SELECTION) && key == KeyCode.SPACE && fresh) return;
+        if (game.getState() != GameState.RUNNING && game.getState() != GameState.FEEDBACK && key != KeyCode.ESCAPE && fresh) return;
         event.consume();
         if (!fresh || !focused) return;
         switch (key) {
             case LEFT, A -> game.moveLeft();
             case RIGHT, D -> game.moveRight();
-            case SPACE -> game.hardDrop();
+            case SPACE, DOWN, S -> game.hardDrop();
             case ESCAPE -> game.togglePause();
             default -> { }
         }

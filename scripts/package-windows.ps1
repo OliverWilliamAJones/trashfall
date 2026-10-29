@@ -71,6 +71,11 @@ try {
     Remove-GeneratedDirectory $output
     & (Join-Path $jdkBin 'jpackage.exe') --type app-image --name TrashFall --app-version 1.0.0 --vendor Binfinite --description 'Five-level waste sorting game' --input $inputFolder --main-jar trashfall-1.0.0.jar --main-class org.binfinite.trashfall.fx.Launcher --runtime-image $runtime --dest $destinationRoot --java-options '--add-modules=javafx.controls' --java-options '--enable-native-access=javafx.graphics'
     if ($LASTEXITCODE -ne 0) { throw 'jpackage failed. Check the output above.' }
+    Copy-Item -LiteralPath 'scripts/run-packaged-dev.ps1' -Destination $output
+    $sourceRevision = (& git rev-parse HEAD | Out-String).Trim()
+    $sourceDirty = [bool](& git status --porcelain --untracked-files=normal)
+    $appHash = (Get-FileHash -LiteralPath (Join-Path $output 'app\trashfall-1.0.0.jar') -Algorithm SHA256).Hash
+    @("Source revision: $sourceRevision", "Uncommitted source changes: $sourceDirty", "Built UTC: $([DateTime]::UtcNow.ToString('o'))", "Application SHA256: $appHash") | Set-Content -LiteralPath (Join-Path $output 'build-info.txt')
     Copy-Item -LiteralPath 'README.md' -Destination $output
     Copy-Item -LiteralPath 'docs' -Destination (Join-Path $output 'docs') -Recurse
     Write-Host "Packaged: $output"

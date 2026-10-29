@@ -1,5 +1,15 @@
 # Verification record
 
+## Gameplay-flow revision — 30 October 2026
+
+All **37 tests** passed with `mvnw.cmd test -Dtrashfall.guiTests=true`. Existing rule, progression, full-campaign and fresh-key assertions remain. New tests cover developer access without false completions, separate normal/developer saves, sparse clear persistence, timed feedback, pause/resume during transitions, discarded excess time, immutable mistake history, zero-HP no-spawn and review navigation. Updated GUI checks exercise Space/Down/S and overlapping drop keys, preserve the board node through overlays, and review both failed and completed attempts.
+
+Inspected normal/minimum pause and game-over captures, the correction area, top-right Pause placement and both review screens. The real-window test also captured a maximized pause layout. Physical prolonged key holding was not tested on hardware; repeat suppression was tested with repeated key events.
+
+The standard package at `dist/TrashFall` built successfully. Its packaged developer launcher was run with an isolated progress override: all five levels displayed Available, none falsely displayed Completed, the Developer Mode indicator was present, and Infinite Mode remained disabled. Level 5 started at zero score and reached its retained-board Game Over overlay through natural misses. The manual Escape attempt occurred after failure, so pause behavior is counted from the automated real-window tests. The source developer launcher also opened a real window and logged both the isolated save override and `trashfall.dev=true`.
+
+No normal progress was cleared or artificially completed. Console commands were exercised using an isolated profile. School-PC testing and physical held-key testing remain pending. Older packages under `dist/menu-level-selection` are stale; only `dist/TrashFall` is the current standard distribution. `build-info.txt` identifies revision, dirty-source status, build time and JAR hash.
+
 Date: 29 October 2026. Development host: Windows x64, Temurin JDK 26.0.1, Java release target 25, OpenJFX 25.0.2, Maven Wrapper 3.3.4 / Maven 3.9.11.
 
 ## Completed automated checks

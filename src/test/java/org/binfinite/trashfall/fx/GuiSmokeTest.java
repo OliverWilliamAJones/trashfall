@@ -85,16 +85,37 @@ class GuiSmokeTest {
                 for (int i = 0; i < 30; i++) key(KeyEvent.KEY_PRESSED, KeyCode.SPACE);
                 assertEquals(1, game.getScore()); assertEquals(3, game.getHp());
                 key(KeyEvent.KEY_RELEASED, KeyCode.SPACE);
+                for (KeyCode drop : new KeyCode[]{KeyCode.DOWN, KeyCode.S}) {
+                    route(true); int score = game.getScore();
+                    key(KeyEvent.KEY_PRESSED, drop); key(KeyEvent.KEY_PRESSED, drop);
+                    key(KeyEvent.KEY_PRESSED, KeyCode.SPACE);
+                    assertEquals(score + 1, game.getScore());
+                    key(KeyEvent.KEY_RELEASED, drop); key(KeyEvent.KEY_RELEASED, KeyCode.SPACE);
+                }
                 int before = game.getActiveItem().orElseThrow().column();
                 key(KeyEvent.KEY_PRESSED, KeyCode.RIGHT); key(KeyEvent.KEY_PRESSED, KeyCode.RIGHT);
                 assertEquals(Math.min(3, before + 1), game.getActiveItem().orElseThrow().column());
                 key(KeyEvent.KEY_RELEASED, KeyCode.RIGHT);
                 key(KeyEvent.KEY_PRESSED, KeyCode.ESCAPE); key(KeyEvent.KEY_RELEASED, KeyCode.ESCAPE);
                 var frozen = game.getActiveItem(); game.update(500); assertEquals(frozen, game.getActiveItem());
-                capture("03-pause"); click("Resume"); assertEquals(GameState.RUNNING, game.getState());
-                sort(false); capture("04-incorrect"); click("Continue sorting");
-                sort(false); click("Continue sorting"); sort(false); capture("05-game-over");
-                click("Retry level"); assertEquals(0, game.getScore()); assertEquals(3, game.getHp());
+                Node preservedBoard = screen.lookup(".board");
+                capture("03-pause");
+                screen.resize(884,661); capture("pause-minimum"); screen.resize(1040,780); stage.setMaximized(true); screen.resize(1870,1000); capture("pause-maximized"); stage.setMaximized(false); screen.resize(1040,780);
+                Button resumeButton = findButton("Resume"); resumeButton.requestFocus();
+                int pausedScore = game.getScore();
+                Event.fireEvent(resumeButton, new KeyEvent(KeyEvent.KEY_PRESSED, " ", " ", KeyCode.SPACE, false, false, false, false));
+                Event.fireEvent(resumeButton, new KeyEvent(KeyEvent.KEY_RELEASED, " ", " ", KeyCode.SPACE, false, false, false, false));
+                screen.render(); assertEquals(GameState.RUNNING, game.getState());
+                assertEquals(pausedScore, game.getScore()); assertEquals(frozen, game.getActiveItem());
+                assertSame(preservedBoard, screen.lookup(".board"));
+                sort(false); capture("04-incorrect"); game.update(GameTiming.WRONG_TRANSITION_SECONDS); screen.render();
+                sort(false); game.update(GameTiming.WRONG_TRANSITION_SECONDS); screen.render(); sort(false); capture("05-game-over");
+                screen.resize(884,661); capture("gameover-minimum"); screen.resize(1040,780);
+                assertSame(preservedBoard, screen.lookup(".board"));
+                click("Review Mistakes"); capture("review-failed"); click("Back");
+                assertEquals(GameState.GAME_OVER, game.getState());
+                click("Retry"); assertEquals(0, game.getScore()); assertEquals(3, game.getHp());
+                sort(false); game.update(GameTiming.WRONG_TRANSITION_SECONDS); screen.render();
                 for (int level = 1; level <= 5; level++) {
                     capture("level-" + level + "-play");
                     if (level == 1) {
@@ -106,6 +127,7 @@ class GuiSmokeTest {
                     while (game.getState() == GameState.RUNNING) sort(true);
                     assertEquals(GameState.LEVEL_COMPLETE, game.getState());
                     capture("level-" + level + "-cards");
+                    if (level == 1) { click("Review Mistakes"); capture("review-completed"); click("Back"); assertEquals(GameState.LEVEL_COMPLETE, game.getState()); }
                     click(level == 5 ? "Continue to final results" : "Continue to next level");
                 }
                 assertEquals(GameState.CAMPAIGN_COMPLETE, game.getState()); assertEquals(160, game.getScore());

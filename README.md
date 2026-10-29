@@ -4,7 +4,7 @@ TrashFall is Team Binfinite's Java OOP sorting game. Play five settings with fou
 
 ## Play the Windows application
 
-This menu revision is packaged at `dist\menu-level-selection\TrashFall\TrashFall.exe` while existing app sessions remain open.
+The current gameplay-flow revision is packaged at `dist\TrashFall\TrashFall.exe`. Older copies under `dist\menu-level-selection` are stale.
 
 After packaging, open `dist\TrashFall\TrashFall.exe`. Copy or zip the **entire `TrashFall` folder**, including `app`, `runtime` and legal notices. Copying only the executable will not work. The packaged game needs no Java installation, Maven, account or internet connection on the school computer.
 
@@ -33,14 +33,14 @@ In NetBeans, open this folder as a Maven project and select a JDK 25+ Java platf
 |---|---|
 | Move one column left | Left arrow or A |
 | Move one column right | Right arrow or D |
-| Drop the current item immediately | Space |
+| Drop the current item immediately | Space, Down arrow or S |
 | Pause/resume gameplay | Escape |
 
-Release each key before the next move/drop. On-screen buttons also work. There is no soft drop, rotation, wrapping or stacking. The highlighted bin is your current destination, not necessarily the correct answer. Read the neutral tile's name and condition.
+Release each key before the next move/drop. On-screen buttons also work. Down and S are instant drops. There is no soft drop, rotation, wrapping or stacking. The highlighted bin is your current destination, not necessarily the correct answer. Read the neutral tile's name and condition.
 
-Correct sorts give 1 point, 1 level progress and increase combo. Wrong sorts cost 1 HP, reset combo and show an explanation. Each level starts with 3 HP. Retry restores the score from the start of the failed level. Correct targets are 15, 25, 30, 40 and 50; a perfect campaign started from Level 1 scores 160. Read three cards after each level and explicitly continue.
+Correct sorts give 1 point, 1 level progress and increase combo. Wrong sorts cost 1 HP, reset combo and show a correction. The next item spawns automatically after 0.5 simulated seconds; the correction remains for 2.5 seconds. Longer explanations are available through Review Mistakes after a clear or failure. Each level starts with 3 HP. Retry restores the score from the start of the failed level. Correct targets are 15, 25, 30, 40 and 50; a perfect campaign started from Level 1 scores 160. Read three cards after each level and explicitly continue.
 
-Losing focus pauses an active game. Resume deliberately; release held keys after switching windows. A key released outside the window may need one press/release to clear its safety barrier. Time stops during pause, explanations and learning cards.
+Losing focus pauses an active game. Resume deliberately; release held keys after switching windows. A key released outside the window may need one press/release to clear its safety barrier. Time stops during pause, mistake review and learning cards. The wrong-sort transition also freezes on pause.
 
 The game uses simplified categories. Real disposal follows local or facility rules. “Hazardous” is a special-handling teaching category, not permission to mix batteries and infectious waste. See Help in the game and [educational sources](docs/educational-sources.md).
 
@@ -119,3 +119,22 @@ powershell -ExecutionPolicy Bypass -File scripts/package-windows.ps1 -BuildFolde
 ```
 
 Copy the entire generated TrashFall folder as before. The script rejects rebuilding the specific folder whose executable is running and does not close applications.
+
+## Developer testing and gameplay overlays
+
+Developer mode is off by default. The explicit JVM option is `-Dtrashfall.dev=true`. It grants access to the five standard levels, keeps Infinite Mode disabled and shows Developer Mode on selection. Only actual clears are marked Completed. Normal access continues to use saved unlocks.
+
+Source launcher: `C:\Users\User\Projects\TrashFall\scripts\run-dev.ps1`.
+Packaged launcher: `C:\Users\User\Projects\TrashFall\dist\TrashFall\run-packaged-dev.ps1`.
+From File Explorer, right-click the launcher and choose Run with PowerShell, or execute:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/run-dev.ps1
+powershell -ExecutionPolicy Bypass -File dist/TrashFall/run-packaged-dev.ps1
+```
+
+The repository also provides `scripts/run-packaged-dev.ps1`, which opens the standard package. Launchers restore their environment after starting the game. Developer progress uses `%LOCALAPPDATA%\Binfinite\TrashFall\dev-progress.properties` (the same fallback directory as normal progress). For an injected normal test path, developer mode prepends `dev-` to its filename. Normal saves are never used for developer writes. Version 1 remains supported; version 2 records individual actual clears for out-of-order developer testing.
+
+Pause is at the top-right. Pause and Game Over are modal overlays over the frozen board. Resume preserves the item and any between-item transition. Game Over offers Retry, Level Select and Review Mistakes. Review is optional and returns to the same failure/completion screen; history is in memory and clears on a new attempt. Console `tick 0.5` advances the automatic wrong-sort transition; `continue` advances learning cards only, and `review` prints the current attempt's explanations.
+
+The package's `build-info.txt` identifies its source revision, build time and application hash. Copy the entire standard TrashFall folder, including its developer launcher and runtime.

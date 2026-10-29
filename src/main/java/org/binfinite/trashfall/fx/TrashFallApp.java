@@ -8,7 +8,7 @@ import org.binfinite.trashfall.engine.GameEngine;
 public final class TrashFallApp extends Application {
     private GameController controller;
     @Override public void start(Stage stage) {
-        GameEngine game = new GameEngine(new org.binfinite.trashfall.storage.ProgressRepository(
+        GameEngine game = new GameEngine(org.binfinite.trashfall.model.LaunchConfig.fromSystemProperties(
             org.binfinite.trashfall.storage.ProgressRepository.defaultPath()));
         GameScreen screen = new GameScreen(game, new AssetManager());
         Scene scene = new Scene(screen, 1040, 780);

@@ -100,6 +100,7 @@ classDiagram
         PAUSED
         FEEDBACK
         LEVEL_COMPLETE
+        REVIEW_MISTAKES
         GAME_OVER
         CAMPAIGN_COMPLETE
     }
@@ -126,7 +127,11 @@ classDiagram
         +moveRight()
         +update(double deltaSeconds)
         +hardDrop()
-        +acknowledgeFeedback()
+        +reviewMistakes()
+        +closeReview()
+        +getMistakes() List~Mistake~
+        +canSelectLevel(int number) boolean
+        +returnToLevelSelection()
         +pause()
         +resume()
         +togglePause()
@@ -146,6 +151,7 @@ classDiagram
     GameEngine ..> StandardLevels
     class ProgressProfile {
         <<record>>
+        +completed() Set
         +completedLevels() int
         +isAvailable(int level) boolean
         +isCompleted(int level) boolean
@@ -160,6 +166,24 @@ classDiagram
     GameEngine --> ProgressProfile : owns immutable snapshot
     GameEngine --> ProgressRepository : loads once and saves new clears
     ProgressRepository ..> ProgressProfile
+    class LaunchConfig {
+        <<record>>
+        +developerMode() boolean
+        +progressFile() Path
+    }
+    class Mistake {
+        <<record>>
+        +itemName() String
+        +selectedCategory() WasteType
+        +correctCategory() WasteType
+        +explanation() String
+    }
+    class GameTiming
+    class GameplayOverlay
+    GameEngine --> LaunchConfig
+    GameEngine --> GameTiming
+    GameEngine --> Mistake
+    GameScreen --> GameplayOverlay
     class ConsoleRunner {
         +main(String[] args)
     }

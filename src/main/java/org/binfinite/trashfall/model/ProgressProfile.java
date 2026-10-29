@@ -1,18 +1,26 @@
 package org.binfinite.trashfall.model;
 
-/** Sequential level clears are enough to derive both completion and availability. */
-public record ProgressProfile(int completedLevels) {
-    public ProgressProfile {
-        if (completedLevels < 0 || completedLevels > 5) throw new IllegalArgumentException("Invalid completion count");
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.IntStream;
+import java.util.stream.Collectors;
+
+/** Immutable actual clears. Normal access remains sequential; developers can test out of order. */
+public record ProgressProfile(Set<Integer> completed) {
+    public ProgressProfile { completed = Set.copyOf(completed); completed.forEach(ProgressProfile::validate); }
+    public ProgressProfile(int count) { this(prefix(count)); }
+    private static Set<Integer> prefix(int count) {
+        if (count < 0 || count > 5) throw new IllegalArgumentException("Invalid completion count");
+        return IntStream.rangeClosed(1, count).boxed().collect(Collectors.toSet());
     }
-    public boolean isCompleted(int level) { validate(level); return level <= completedLevels; }
-    public boolean isAvailable(int level) { validate(level); return level <= Math.min(5, completedLevels + 1); }
-    public ProgressProfile complete(int level) {
+    public int completedLevels() { int count=0; while(completed.contains(count+1)) count++; return count; }
+    public boolean isCompleted(int level) { validate(level); return completed.contains(level); }
+    public boolean isAvailable(int level) { validate(level); return level == 1 || completed.contains(level-1) || completed.contains(level); }
+    public ProgressProfile complete(int level) { return complete(level, false); }
+    public ProgressProfile complete(int level, boolean developer) {
         validate(level);
-        if (!isAvailable(level)) throw new IllegalArgumentException("Level is locked");
-        return new ProgressProfile(Math.max(completedLevels, level));
+        if (!developer && !isAvailable(level)) throw new IllegalArgumentException("Level is locked");
+        var next = new TreeSet<>(completed); next.add(level); return new ProgressProfile(next);
     }
-    private static void validate(int level) {
-        if (level < 1 || level > 5) throw new IllegalArgumentException("Level must be 1..5");
-    }
+    private static void validate(int level) { if (level<1 || level>5) throw new IllegalArgumentException("Level must be 1..5"); }
 }
