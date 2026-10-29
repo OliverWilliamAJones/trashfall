@@ -43,9 +43,19 @@ No empty extension classes have been added.
 
 The centered main menu contains TrashFall, Start Game and How to Play. Start Game enters LEVEL_SELECTION with no active item. HELP is also a separate non-playing state. Selection shows five standard entries with Available/Locked/Completed status, plus disabled Infinite Mode / Coming soon.
 
-ProgressProfile records the highest sequential completed level (0..5). Availability is derived, with Level 1 always available. GameEngine validates identifiers and locks even for commands issued outside JavaFX. Selecting an unlocked level starts a fresh zero-score run at that level; Continue still carries score, and retry uses the existing score checkpoint. Completion is recorded once at the target, before leaving the cards, and replay cannot reduce it.
+ProgressProfile records actual completed level IDs; its count accessor returns the contiguous completed prefix. Availability is derived, with Level 1 always available. GameEngine validates identifiers and locks even for commands issued outside JavaFX. Selecting an unlocked level starts a fresh zero-score run at that level; Continue still carries score, and retry uses the existing score checkpoint. Completion is recorded once at the target, before leaving the cards, and replay cannot reduce it.
 
-ProgressRepository reads once on application construction and writes only for a new clear. It uses standard local file APIs, validates version 1 and replaces saves through a temporary file. A failed load/save produces at most one warning per session; in-memory unlocks stay usable. See README for save paths and isolated test overrides.
+ProgressRepository reads once on application construction and writes only for a new clear. It uses standard local file APIs, validates supported formats and replaces saves through a temporary file. A failed load/save produces at most one warning per session; in-memory unlocks stay usable.
+
+## Save locations and formats
+
+Normal Windows progress is `%LOCALAPPDATA%\Binfinite\TrashFall\progress.properties`; developer progress uses `dev-progress.properties` in the same directory. If LOCALAPPDATA is unavailable, the directory is `user.home/.local/share/Binfinite/TrashFall`. Source, console, and packaged runs under the same user share their normal save location.
+
+Only completion/unlock information is stored. Version 1 contains `version=1` and `completedLevels=0..5`. Version 2 stores `version=2` and a comma-separated `completed` list for actual clears that are not a contiguous prefix, as can happen in developer mode. It does not falsely mark preceding levels completed.
+
+Missing files start fresh. Malformed, incomplete, or unsupported files produce a fresh session with one warning and are not rewritten on load. A subsequent new clear attempts a save. Saving writes a temporary file beside the destination, then uses atomic replacement where supported, with a replacement fallback. A failed save keeps session unlocks usable. There is no reset button.
+
+Concurrent sessions do not synchronize their in-memory profiles; use one playing session at a time. Testing can inject a repository path or set `-Dtrashfall.progressFile=<test-path>`. See the [build and testing reference](build-and-testing.md) for an isolated console example.
 
 ## Gameplay-flow revision
 

@@ -1,6 +1,7 @@
 # TrashFall project rules
 
 Keep all work in this repository. Preserve existing Git history; do not push unless requested.
+Use `feature/<short-description>` for new work. Never create or recreate branches beginning with `codex/`; preserve existing history.
 Use Java 25-compatible source, JavaFX 25, Maven Wrapper, and JUnit 5.
 Model and engine must never import JavaFX, Swing, or AWT. Front ends send commands to one engine.
 Do not expose mutable engine-owned items or player objects to the view. Use immutable snapshots.
