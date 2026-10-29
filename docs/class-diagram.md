@@ -1,0 +1,184 @@
+# Class diagram
+
+This diagram lists every production class. Method lists show the important public operations rather than every getter. `Board` is a private visual helper inside `GameScreen`.
+
+```mermaid
+classDiagram
+    class Movable {
+        <<interface>>
+        +update(double deltaSeconds)
+    }
+    class Trash {
+        <<abstract>>
+        -String id
+        -String name
+        -int column
+        -double y
+        -double baseFallingSpeed
+        +move(int direction)
+        +update(double deltaSeconds)
+        +hardDrop()
+        +getCorrectBinType() WasteType
+        +getSortingExplanation() String
+    }
+    Movable <|.. Trash
+    Trash <|-- BananaPeel
+    Trash <|-- FoodScrap
+    Trash <|-- DryLeaf
+    Trash <|-- CoffeeGrounds
+    Trash <|-- PlasticBottle
+    Trash <|-- AluminumCan
+    Trash <|-- Newspaper
+    Trash <|-- CardboardBox
+    Trash <|-- SnackWrapper
+    Trash <|-- CeramicCup
+    Trash <|-- Battery
+    Trash <|-- DiscardedElectronics
+    Trash <|-- ContaminatedDressing
+    class WasteType {
+        <<enumeration>>
+        BIODEGRADABLE
+        RECYCLABLE
+        RESIDUAL
+        HAZARDOUS
+        +getLabel() String
+    }
+    class TrashBin {
+        <<record>>
+        +column() int
+        +type() WasteType
+        +accepts(Trash item) boolean
+    }
+    TrashBin --> WasteType
+    TrashBin ..> Trash
+    class Player {
+        -int hp
+        -int score
+        -int combo
+        +correctSort()
+        +wrongSort()
+        +resetForLevel(int startScore)
+    }
+    class LearningFact {
+        <<record>>
+        +topic() String
+        +message() String
+    }
+    class LevelConfig {
+        <<record>>
+        +number() int
+        +setting() String
+        +themeId() String
+        +target() int
+        +fallSeconds() double
+        +itemIds() List
+        +facts() List
+    }
+    LevelConfig "1" *-- "3..*" LearningFact
+    class SortResult {
+        <<record>>
+        +correct() boolean
+        +selectedCategory() WasteType
+        +correctCategory() WasteType
+        +explanation() String
+        +awardedPoints() int
+    }
+    SortResult --> WasteType
+    class ItemView {
+        <<record>>
+        +id() String
+        +name() String
+        +column() int
+        +y() double
+    }
+    class GameState {
+        <<enumeration>>
+        READY
+        RUNNING
+        PAUSED
+        FEEDBACK
+        LEVEL_COMPLETE
+        GAME_OVER
+        CAMPAIGN_COMPLETE
+    }
+    class TrashCatalog {
+        +ids() Set
+        +create(String id, int column, double fallSeconds) Trash
+    }
+    TrashCatalog ..> Trash : creates subclasses
+    class StandardLevels {
+        +all() List
+    }
+    StandardLevels ..> LevelConfig
+    class GameEngine {
+        -int levelIndex
+        -int progress
+        -int levelStartScore
+        +startCampaign()
+        +moveLeft()
+        +moveRight()
+        +update(double deltaSeconds)
+        +hardDrop()
+        +acknowledgeFeedback()
+        +pause()
+        +resume()
+        +togglePause()
+        +retry()
+        +continueLevel()
+        +returnToMenu()
+        +getActiveItem() Optional~ItemView~
+    }
+    GameEngine "1" *-- "1" Player
+    GameEngine "1" *-- "0..1" Trash : active
+    GameEngine "1" *-- "4" TrashBin
+    GameEngine "1" --> "1..*" LevelConfig
+    GameEngine --> GameState
+    GameEngine --> SortResult
+    GameEngine --> TrashCatalog
+    GameEngine ..> ItemView
+    GameEngine ..> StandardLevels
+    class ConsoleRunner {
+        +main(String[] args)
+    }
+    ConsoleRunner --> GameEngine
+    class Launcher {
+        +main(String[] args)
+    }
+    class TrashFallApp {
+        +start(Stage stage)
+        +stop()
+        +main(String[] args)
+    }
+    class GameController {
+        +start()
+        +stop()
+    }
+    class FreshKeys {
+        ~press(KeyCode key) boolean
+        ~release(KeyCode key)
+        ~screenChanged()
+    }
+    class GameScreen {
+        +render()
+        +setActionHandler(Consumer actions)
+    }
+    class Board {
+        -draw()
+        -paintTheme(GraphicsContext g, double w, double h)
+    }
+    class AssetManager {
+        +image(String resource) Optional~Image~
+        +itemTile(String id, String name) Label
+    }
+    Launcher ..> TrashFallApp
+    TrashFallApp --> GameController
+    TrashFallApp --> GameScreen
+    TrashFallApp --> GameEngine
+    TrashFallApp --> AssetManager
+    GameController --> GameEngine
+    GameController --> GameScreen
+    GameController *-- FreshKeys
+    GameScreen --> GameEngine
+    GameScreen --> AssetManager
+    GameScreen *-- Board
+```

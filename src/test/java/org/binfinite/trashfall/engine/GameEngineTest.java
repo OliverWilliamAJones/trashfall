@@ -22,15 +22,17 @@ class GameEngineTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"banana-peel,BIODEGRADABLE", "food-scrap,BIODEGRADABLE", "dry-leaf,BIODEGRADABLE",
-        "coffee-grounds,BIODEGRADABLE", "plastic-bottle,RECYCLABLE", "aluminum-can,RECYCLABLE",
-        "newspaper,RECYCLABLE", "cardboard-box,RECYCLABLE", "snack-wrapper,RESIDUAL",
-        "ceramic-cup,RESIDUAL", "battery,HAZARDOUS", "discarded-electronics,HAZARDOUS", "contaminated-dressing,HAZARDOUS"})
-    void verifiedItemContracts(String id, WasteType expected) {
+    @CsvSource({"banana-peel,BIODEGRADABLE,compost", "food-scrap,BIODEGRADABLE,compost", "dry-leaf,BIODEGRADABLE,carbon",
+        "coffee-grounds,BIODEGRADABLE,pod", "plastic-bottle,RECYCLABLE,local", "aluminum-can,RECYCLABLE,Empty",
+        "newspaper,RECYCLABLE,dry", "cardboard-box,RECYCLABLE,Flatten", "snack-wrapper,RESIDUAL,Special schemes",
+        "ceramic-cup,RESIDUAL,glass", "battery,HAZARDOUS,fires", "discarded-electronics,HAZARDOUS,collection",
+        "contaminated-dressing,HAZARDOUS,infectious"})
+    void verifiedItemContracts(String id, WasteType expected, String explanationKeyword) {
         Trash first = catalog.create(id, 0, 6);
         Trash second = catalog.create(id, 0, 6);
         assertEquals(expected, first.getCorrectBinType());
         assertTrue(first.getSortingExplanation().length() > 30);
+        assertTrue(first.getSortingExplanation().contains(explanationKeyword), "Explanation must retain the relevant disposal condition");
         assertFalse(first.getName().isBlank());
         assertNotSame(first, second);
         first.hardDrop();

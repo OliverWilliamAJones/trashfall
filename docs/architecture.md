@@ -1,0 +1,66 @@
+# Architecture
+
+The same `GameEngine` serves the console and JavaFX. Front ends translate user actions into commands and display read-only results. They never decide whether a sort is correct or how points are awarded.
+
+## Model
+
+| Type | Responsibility |
+|---|---|
+| WasteType | Four category values and readable labels |
+| Movable | Graphics-free `update(deltaSeconds)` contract |
+| Trash | Abstract item identity, validated column, normalized y and base speed |
+| 13 item subclasses | Specific name, category and short sorting explanation |
+| TrashBin | Fixed column/type; `accepts(Trash)` asks the item's category |
+| Player | Private HP, score, combo; controlled correct/wrong/reset operations |
+| LevelConfig | Immutable level number, theme, target, fall time, item IDs and facts |
+| LearningFact | Immutable topic and message |
+| SortResult | Immutable outcome, selected/correct categories, explanation and points |
+| ItemView | Immutable item snapshot without movement methods or a revealed answer |
+| GameState | READY, RUNNING, PAUSED, FEEDBACK, LEVEL_COMPLETE, GAME_OVER, CAMPAIGN_COMPLETE |
+
+Neither model nor engine imports JavaFX, Swing or AWT. Java records provide immutable values; collection inputs are defensively copied.
+
+## Engine and ownership
+
+`GameEngine` exclusively owns its mutable `Player`, active `Trash`, current level index, score checkpoint and shuffled item bag. It exposes statistics as numbers and its item as an `ItemView`, so a view cannot silently modify HP, movement or sorting answers. `TrashCatalog` registers constructor references and creates fresh objects. `StandardLevels` holds the five data configurations.
+
+On landing, the engine calls `TrashBin.accepts(active)` and the overridden category/explanation methods. It builds one result, clears the active reference, updates statistics and chooses a transition. Large elapsed steps resolve only the current item; unused time is not applied to the next one. Wrong choices are ordinary results, not exceptions.
+
+## Four pillars to demonstrate
+
+**Encapsulation:** Try to assign negative HP through the screen: there is no setter or exposed Player. `wrongSort()` clamps health, and `resetForLevel()` rejects negative scores. Columns can only move one step within 0..3.
+
+**Inheritance:** `BananaPeel` and `Battery` extend `Trash`. Both reuse movement, identity and speed without copying those fields into each class.
+
+**Polymorphism:** The engine's `active` variable has type `Trash`. Calling `getCorrectBinType()` dispatches to the actual item's override. The engine has no `instanceof` chain to recognize bananas or batteries.
+
+**Abstraction:** `Movable` declares elapsed-time movement; abstract `Trash` declares the sorting operations every item must supply. Callers use these contracts without graphics or knowledge of a particular item subclass.
+
+## Adapters
+
+`ConsoleRunner` reads commands and prints state. `tick` supplies simulated seconds rather than waiting in real time.
+
+`TrashFallApp` assembles the GUI. `GameController` translates keyboard events and animation pulses. It resets timing on transitions/focus changes and discards frames longer than 0.25 seconds instead of catching up after a stall. `FreshKeys` rejects repeated presses until release, retaining a release barrier across focus/screen changes. A key released outside the window may need one press/release to clear that barrier when returning.
+
+`GameScreen` builds menus, feedback, cards and a resizable board. Its small inner `Board` translates normalized coordinates to pixels and draws themed shapes. `AssetManager` caches optional classpath images, including missing results, and supplies labeled neutral fallbacks. `Launcher` is the plain main class used by the packaged executable.
+
+## State transitions
+
+```mermaid
+stateDiagram-v2
+    [*] --> READY
+    READY --> RUNNING: start campaign
+    RUNNING --> RUNNING: correct below target / spawn
+    RUNNING --> FEEDBACK: wrong with HP remaining
+    FEEDBACK --> RUNNING: acknowledge
+    RUNNING --> PAUSED: Escape or lost focus
+    PAUSED --> RUNNING: explicit resume
+    RUNNING --> GAME_OVER: wrong leaves zero HP
+    GAME_OVER --> RUNNING: retry / restore checkpoint
+    RUNNING --> LEVEL_COMPLETE: correct target reached
+    LEVEL_COMPLETE --> RUNNING: Continue / next level
+    LEVEL_COMPLETE --> CAMPAIGN_COMPLETE: Continue after level 5 cards
+    CAMPAIGN_COMPLETE --> READY: menu
+```
+
+Return-to-menu also works from pause, wrong feedback, game over and learning cards. Commands in inappropriate states are harmless no-ops. Invalid programmer inputs, such as NaN time or an unknown item ID, are rejected with standard `IllegalArgumentException`.

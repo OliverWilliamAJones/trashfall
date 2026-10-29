@@ -1,0 +1,46 @@
+# Verification record
+
+Date: 29 October 2026. Development host: Windows x64, Temurin JDK 26.0.1, Java release target 25, OpenJFX 25.0.2, Maven Wrapper 3.3.4 / Maven 3.9.11.
+
+## Completed automated checks
+
+- Direct `javac --release 25` compilation of graphics-free model, engine and console.
+- Scripted console commands verified boundary movement, elapsed-time advancement, pause freezing, correct drop and return to menu.
+- Deterministic five-level engine simulation completed with checkpoints 15, 40, 70, 110 and 160.
+- Maven `test`: 23 engine/item checks and 2 held-key checks passed; the desktop-only test was intentionally skipped.
+- Maven `test -Dtrashfall.guiTests=true`: all **26** checks passed, with no failures, errors or skips.
+- The GUI test used a real JavaFX toolkit and routed key events. Thirty repeated Space presses resolved only one item; repeated Right moved one lane. It exercised incorrect feedback, game over, retry rollback, all levels/cards, final result and menu actions.
+- The expanded GUI test also opened a second real window: loss of focus paused gameplay, simulated time stayed frozen, and regaining focus did not auto-resume. All 26 checks passed again after adding these assertions.
+- Tests use seeded randomness and simulated time; there are no timing sleeps.
+- Source checks enforce zero JavaFX/AWT/Swing imports in model and engine.
+
+## Visual inspection
+
+Inspected rendered menu, help, pause, wrong feedback, game over, all five background themes, learning cards, minimum 900 × 700 outer-window layout and a larger layout. Controls and full item names remained readable; no clipping was observed in those captures. The optional art paths were absent, so these checks exercised working fallbacks and stylesheet loading.
+
+The GUI smoke test runs on the classpath and may print JavaFX's unnamed-module warning; the regular GUI launcher and packaged runtime use JavaFX modules. Maven's dependency-injection library emits deprecation warnings on JDK 26. These warnings did not fail the checks.
+
+## Interactive development launch
+
+The documented `mvnw.cmd javafx:run` opened the actual game. Windows UI controls started a campaign and continued after an explanation. Natural landing updated HP and showed the correct category, and a real Escape key event displayed the pause screen. The documented Maven console command also completed successfully with piped start/pause/tick/menu/quit commands.
+
+Physical prolonged key holding was covered with repeated JavaFX key events and unit tests, not a hardware keyboard hold. Focus behavior was verified in the automated real-window check; the manual window-switch attempt occurred after a result screen and therefore is not counted as an independent focus test.
+
+## Windows package verification
+
+`scripts/package-windows.ps1` completed its clean verification, dependency collection, `jlink` runtime creation and `jpackage --type app-image` build. Output is `dist/TrashFall/TrashFall.exe` with adjacent `app` and `runtime` folders. The runtime includes Java 26.0.1 and the three JavaFX 25.0.2 modules.
+
+The packaged executable launched with `JAVA_HOME` cleared and PATH containing only Windows System32, from a working directory outside its application folder. Windows inspection identified the actual `dist/TrashFall/TrashFall.exe` process. Its menu, stylesheet, themed playfield, labeled fallback tiles and bins displayed correctly. Starting a campaign and a real Space key press produced sorting progress and CORRECT feedback.
+
+This confirms a local packaged launch without using Java from PATH; it does not replace testing on another computer. No installed JDK was removed, and network connectivity was not disabled for this check. The game code itself performs no network access.
+
+A second full packaging run successfully replaced the existing generated folder. The packaged application JAR and the freshly built target JAR had identical SHA-256 hashes. The application folder is approximately 95 MiB before compression. Generated outputs remain outside Git.
+
+## School-computer checklist
+
+- Copy the whole generated folder to a Windows x64 school PC, with no Java installed, and open its executable.
+- Check the school's screen size/scaling, keyboard, graphics driver and security policy.
+- Play the full campaign at natural falling speed; automated completion does not establish that the difficulty is comfortable.
+- Ask the school/local collection provider to confirm relevant real disposal rules. Source-backed examples are not a local collection policy.
+
+Dependency retrieval initially stalled. Recovery downloaded official JavaFX artifacts and one Maven packaging-plugin dependency and verified their published SHA-1 checksums before building. An account usage limit temporarily prevented automatic approval review of a download; the authorized retry later succeeded. No machine paths or dependency caches are part of the committed game.

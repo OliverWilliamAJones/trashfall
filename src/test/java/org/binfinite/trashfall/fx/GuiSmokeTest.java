@@ -30,6 +30,7 @@ class GuiSmokeTest {
     private Scene scene;
     private Stage stage;
     private GameController controller;
+    private Stage focusWindow;
     private final TrashCatalog catalog = new TrashCatalog();
 
     @Test void rendersAllScreensAndRoutesFreshKeyEvents() throws Exception {
@@ -44,6 +45,21 @@ class GuiSmokeTest {
             stage.show(); stage.requestFocus(); screen.render();
         });
         try {
+            onFx(() -> {
+                click("Start five-level campaign"); game.update(1);
+                focusWindow = new Stage(); focusWindow.setTitle("TrashFall focus test");
+                focusWindow.setScene(new Scene(new javafx.scene.layout.StackPane(), 200, 100));
+                focusWindow.show(); focusWindow.requestFocus();
+            });
+            onFx(() -> {
+                assertEquals(GameState.PAUSED, game.getState(), "Losing window focus must pause");
+                var frozen = game.getActiveItem(); game.update(100); assertEquals(frozen, game.getActiveItem());
+                focusWindow.close(); stage.requestFocus();
+            });
+            onFx(() -> {
+                assertEquals(GameState.PAUSED, game.getState(), "Regaining focus must not auto-resume");
+                game.returnToMenu(); screen.render();
+            });
             onFx(() -> {
                 capture("01-menu");
                 click("How to play & sorting guide"); capture("02-help"); click("Back to menu");
