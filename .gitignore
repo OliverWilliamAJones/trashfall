@@ -22,3 +22,15 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Maven, packaged applications, and local tools
+target/
+dist/
+.tools/
+.idea/
+.vscode/
+nbproject/private/
+*.local
+scores.json
+.env
+!.mvn/wrapper/maven-wrapper.jar
