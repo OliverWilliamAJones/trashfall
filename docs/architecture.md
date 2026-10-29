@@ -14,7 +14,7 @@ The same `GameEngine` serves the console and JavaFX. Front ends translate user a
 | Player | Private HP, score, combo; controlled correct/wrong/reset operations |
 | LevelConfig | Immutable level number, theme, target, fall time, item IDs and facts |
 | LearningFact | Immutable topic and message |
-| SortResult | Immutable outcome, selected/correct categories, explanation and points |
+| SortResult | Immutable outcome, selected/correct categories, explanation, actual points and Shield damage prevention |
 | ItemView | Immutable item snapshot without movement methods or a revealed answer |
 | GameState | READY, HELP, LEVEL_SELECTION, RUNNING, PAUSED, FEEDBACK, LEVEL_COMPLETE, REVIEW_MISTAKES, GAME_OVER, CAMPAIGN_COMPLETE |
 
@@ -22,7 +22,7 @@ Neither model nor engine imports JavaFX, Swing or AWT. Java records provide immu
 
 ## Engine and ownership
 
-`GameEngine` exclusively owns its mutable `Player`, active `Trash`, current level index, score checkpoint and shuffled item bag. It exposes statistics as numbers and its item as an `ItemView`, so a view cannot silently modify HP, movement or sorting answers. `TrashCatalog` registers constructor references and creates fresh objects. `StandardLevels` holds the five data configurations.
+`GameEngine` exclusively owns its mutable `Player`, PowerUps helper, active `Trash`, current level index, score checkpoint and shuffled item bag. It exposes statistics as numbers and its item as an `ItemView`, so a view cannot silently modify HP, movement or sorting answers. `TrashCatalog` registers constructor references and creates fresh objects. `StandardLevels` holds the five data configurations.
 
 On landing, the engine calls `TrashBin.accepts(active)` and the overridden category/explanation methods. It builds one result, clears the active reference, updates statistics and chooses a transition. Large elapsed steps resolve only the current item; unused time is not applied to the next one. Wrong choices are ordinary results, not exceptions.
 
@@ -85,3 +85,11 @@ ProgressRepository lives in the storage package and uses java.nio.file and Prope
 LaunchConfig selects normal/developer access and derives distinct save paths. ProgressProfile now stores immutable actual clear IDs; its count accessor returns the contiguous prefix for backward compatibility. ProgressRepository reads version 1 counts and version 2 sparse clears. GameEngine canSelectLevel owns access policy.
 
 GameTiming centralizes the transition and feedback durations. GameEngine owns their countdowns, the prior pause state, landing snapshot, attempt ID and immutable Mistake snapshots. GameplayOverlay is a small JavaFX-only modal panel. GameScreen retains a single gameplay view across RUNNING, FEEDBACK, PAUSED and GAME_OVER. Review is a separate view and returns to the stored result state.
+
+## Automatic effect ownership
+
+PowerUpType defines three effects and their durations. ActiveEffect and RewardNotice are validated immutable snapshots. Package-private PowerUps owns an EnumMap of remaining durations, a separate Random and one short-lived notice. Its award method excludes active types; no available candidate means no random draw. Shield consumption removes the effect and any obsolete Ready announcement.
+
+GameEngine calculates points once, builds SortResult with that same amount, and passes it to Player.correctSort(points). Player.wrongSort(protectedByShield) always resets combo and conditionally subtracts HP. Views only display the resulting data. Milestones derive from combo/LevelConfig.powerUpComboInterval and are checked only inside correct landing resolution, after scoring and before the next spawn. There is no separate milestone counter.
+
+For running updates, the engine calculates the actual time to landing and integrates slowed and normal portions around Slow Motion expiry. It advances effect clocks using unscaled elapsed time before resolving the landing, so exact Double Points expiry is inactive. Time after landing is discarded. FEEDBACK updates do not advance PowerUps. Lifecycle transitions clear all effect state; pause preserves it. No graphics imports, storage changes or ScoreManager were needed.

@@ -39,9 +39,15 @@ public final class GameEngine {
     private ItemView lastLanding;
     private final List<Mistake> mistakes = new ArrayList<>();
     private int attemptId;
+    private final PowerUps powerUps;
 
-    public GameEngine() { this(StandardLevels.all(), new TrashCatalog(), new Random()); }
+    public GameEngine() { this(StandardLevels.all(), new TrashCatalog(), new Random(), new Random()); }
+    /** Seeded callers get a deterministic independent reward stream; production uses two fresh streams. */
     public GameEngine(List<LevelConfig> levels, TrashCatalog catalog, Random random) {
+        this(levels, catalog, random, new Random(0));
+    }
+    public GameEngine(List<LevelConfig> levels, TrashCatalog catalog, Random random, Random rewardRandom) {
+        powerUps = new PowerUps(rewardRandom);
         this.levels = List.copyOf(levels);
         this.catalog = Objects.requireNonNull(catalog);
         this.random = Objects.requireNonNull(random);
@@ -66,6 +72,12 @@ public final class GameEngine {
     public boolean isDeveloperMode() { return developerMode; }
     public boolean canSelectLevel(int number) {
         return number >= 1 && number <= levels.size() && number <= 5 && (developerMode || profile.isAvailable(number));
+    }
+    public List<ActiveEffect> getActiveEffects() { return powerUps.snapshots(); }
+    public Optional<RewardNotice> getRewardNotice() { return powerUps.notice(); }
+    public long getNextPowerUpCombo() {
+        int interval = getLevel().powerUpComboInterval();
+        return ((long) player.getCombo() / interval + 1) * interval;
     }
     public int getAttemptId() { return attemptId; }
     public List<Mistake> getMistakes() { return List.copyOf(mistakes); }
@@ -109,6 +121,7 @@ public final class GameEngine {
         startLevel(1);
     }
     private void beginAttempt(int startScore) {
+        powerUps.clear();
         attemptId++; mistakes.clear(); transitionRemaining = 0; feedbackRemaining = 0; lastLanding = null;
         levelStartScore = startScore;
         player.resetForLevel(startScore);
@@ -136,14 +149,23 @@ public final class GameEngine {
         if (!Double.isFinite(deltaSeconds) || deltaSeconds < 0)
             throw new IllegalArgumentException("Time must be finite and nonnegative");
         if (state != GameState.RUNNING && state != GameState.FEEDBACK) return;
-        feedbackRemaining = Math.max(0, feedbackRemaining - deltaSeconds);
         if (state == GameState.FEEDBACK) {
+            feedbackRemaining = Math.max(0, feedbackRemaining - deltaSeconds);
             transitionRemaining = Math.max(0, transitionRemaining - deltaSeconds);
             if (transitionRemaining == 0) spawn();
             return;
         }
-        active.update(deltaSeconds);
-        if (active.getY() >= 1) resolveLanding();
+        // Integrate only until landing. Slow Motion's countdown uses real gameplay seconds.
+        double normalTravel = (1 - active.getY()) / active.getBaseFallingSpeed();
+        double slowLeft = powerUps.remaining(PowerUpType.SLOW_MOTION);
+        double landingTime = normalTravel <= slowLeft * 0.5 ? normalTravel * 2
+            : slowLeft + normalTravel - slowLeft * 0.5;
+        double elapsed = Math.min(deltaSeconds, landingTime);
+        double slowed = Math.min(elapsed, slowLeft);
+        active.update(slowed * 0.5 + elapsed - slowed);
+        powerUps.elapse(elapsed); // At exact expiry the effect is inactive for this landing.
+        feedbackRemaining = Math.max(0, feedbackRemaining - elapsed);
+        if (deltaSeconds >= landingTime) { active.hardDrop(); resolveLanding(); }
         // Excess time is deliberately discarded: it must never affect a newly spawned item.
     }
     public void hardDrop() {
@@ -154,21 +176,27 @@ public final class GameEngine {
     private void resolveLanding() {
         TrashBin selected = bins.get(active.getColumn());
         boolean correct = selected.accepts(active);
+        int points = correct ? (powerUps.has(PowerUpType.DOUBLE_POINTS) ? 2 : 1) : 0;
+        boolean shieldUsed = !correct && powerUps.consumeShield();
         lastResult = new SortResult(correct, selected.type(), active.getCorrectBinType(),
-            active.getSortingExplanation(), correct ? 1 : 0);
+            active.getSortingExplanation(), points, shieldUsed);
         lastLanding = new ItemView(active.getId(), active.getName(), active.getColumn(), 1);
         feedbackRemaining = correct ? GameTiming.CORRECT_DISPLAY_SECONDS : GameTiming.INCORRECT_DISPLAY_SECONDS;
         if (!correct) mistakes.add(new Mistake(active.getName(), selected.type(), active.getCorrectBinType(), active.getSortingExplanation()));
         active = null; // Remove ownership before making any transition: this item cannot resolve twice.
-        if (correct) { player.correctSort(); progress++; }
-        else player.wrongSort();
-        if (player.getHp() == 0) state = GameState.GAME_OVER;
+        if (correct) { player.correctSort(points); progress++; }
+        else player.wrongSort(shieldUsed);
+        if (player.getHp() == 0) { powerUps.clear(); state = GameState.GAME_OVER; }
         else if (progress == getLevel().target()) {
+            powerUps.clear();
             recordCompletion();
             state = GameState.LEVEL_COMPLETE;
         }
         else if (!correct) { transitionRemaining = GameTiming.WRONG_TRANSITION_SECONDS; state = GameState.FEEDBACK; }
-        else spawn(); // Correct feedback is nonblocking; the front end briefly shows lastResult.
+        else {
+            if (player.getCombo() > 0 && player.getCombo() % getLevel().powerUpComboInterval() == 0) powerUps.award();
+            spawn();
+        } // Correct feedback is nonblocking; the front end briefly shows lastResult.
     }
     public void pause() { if (state == GameState.RUNNING || state == GameState.FEEDBACK) { pausedState = state; state = GameState.PAUSED; } }
     public void resume() { if (state == GameState.PAUSED) state = pausedState; }
@@ -180,6 +208,7 @@ public final class GameEngine {
         else { levelIndex++; beginAttempt(player.getScore()); }
     }
     public void returnToMenu() {
+        powerUps.clear();
         mistakes.clear(); lastLanding = null; feedbackRemaining = 0; transitionRemaining = 0;
         state = GameState.READY;
         active = null;

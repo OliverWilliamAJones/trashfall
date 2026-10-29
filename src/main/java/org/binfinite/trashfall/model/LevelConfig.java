@@ -4,9 +4,9 @@ import java.util.HashSet;
 import java.util.List;
 
 public record LevelConfig(int number, String setting, String themeId, int target,
-                          double fallSeconds, List<String> itemIds, List<LearningFact> facts) {
+                          double fallSeconds, int powerUpComboInterval, List<String> itemIds, List<LearningFact> facts) {
     public LevelConfig {
-        if (number < 1 || target < 1 || setting == null || setting.isBlank()
+        if (number < 1 || target < 1 || powerUpComboInterval < 1 || setting == null || setting.isBlank()
                 || themeId == null || !themeId.matches("[a-z-]+")
                 || !Double.isFinite(fallSeconds) || fallSeconds < 1)
             throw new IllegalArgumentException("Invalid level settings");

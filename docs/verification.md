@@ -1,5 +1,17 @@
 # Verification record
 
+## Automatic power-ups — 30 October 2026
+
+`mvnw.cmd test -Dtrashfall.guiTests=true` passed **53 tests**, with no failures, errors or skips. This includes the retained gameplay/progression/input suite, 15 controlled-randomness effect tests and a console-output test. Fixed-score campaign assertions now total actual SortResult awards; exact correct-sort thresholds, cumulative-score preservation and retry checkpoints remain checked.
+
+Coverage includes intervals 5/6/8/10/12, streak resets, no zero/clearing-item awards, inactive-only selection, all-active skip without random draws, reproducible rewards independent of trash selection, Slow Motion integration across expiry, unscaled clocks, instant drop, one-use Shield, actual Double Points, exact-expiry scoring, transition/pause freezing, end-of-attempt cleanup and bonus rollback. Existing temporary-profile tests still cover normal/developer isolation and unlock persistence. No normal profile was cleared or artificially completed.
+
+The real-window GUI test retains full five-level play, controls, overlays, review and card assertions. An additional test-only in-memory fixture earns all three effects through normal correct sorts; it is not shipped as a runtime cheat. Its combined HUD, independent announcement, doubled feedback, Shield correction and cleared navigation state were captured. Normal 1040×780, minimum content 884×661 and maximized effect layouts were visually inspected without observed clipping or obscured controls.
+
+Power-up operation was tested with simulated time and automated JavaFX events, not a physical keyboard hold or a human playthrough of all effects. School-PC compatibility and student balancing remain pending. Source classes, effects and developer launch settings use no new frameworks, artwork or runtime network access.
+
+The standard Windows packaging script completed clean verification and generated `dist/TrashFall`. The actual packaged executable launched with an isolated progress override; its menu and new How to Play explanation were inspected through Windows UI tools. The copied developer launcher had the same SHA-256 as its source. Effect behavior and the combined HUD were verified through the automated real-window fixture rather than a manual packaged streak playthrough. The final package is rebuilt after committing so `build-info.txt` names the clean source revision.
+
 ## Gameplay-flow revision — 30 October 2026
 
 All **37 tests** passed with `mvnw.cmd test -Dtrashfall.guiTests=true`. Existing rule, progression, full-campaign and fresh-key assertions remain. New tests cover developer access without false completions, separate normal/developer saves, sparse clear persistence, timed feedback, pause/resume during transitions, discarded excess time, immutable mistake history, zero-HP no-spawn and review navigation. Updated GUI checks exercise Space/Down/S and overlapping drop keys, preserve the board node through overlays, and review both failed and completed attempts.

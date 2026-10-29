@@ -116,6 +116,7 @@ class GuiSmokeTest {
                 assertEquals(GameState.GAME_OVER, game.getState());
                 click("Retry"); assertEquals(0, game.getScore()); assertEquals(3, game.getHp());
                 sort(false); game.update(GameTiming.WRONG_TRANSITION_SECONDS); screen.render();
+                int expectedCampaignScore = 0;
                 for (int level = 1; level <= 5; level++) {
                     capture("level-" + level + "-play");
                     if (level == 1) {
@@ -124,16 +125,46 @@ class GuiSmokeTest {
                         stage.setWidth(1300); stage.setHeight(900);
                         screen.resize(1284, 861); capture("07-large-size");
                     }
-                    while (game.getState() == GameState.RUNNING) sort(true);
+                    while (game.getState() == GameState.RUNNING) {
+                        sort(true); expectedCampaignScore += game.getLastResult().orElseThrow().awardedPoints();
+                        if (game.getRewardNotice().isPresent() && game.getCombo() % game.getLevel().powerUpComboInterval() == 0)
+                            capture("effects-level-" + level);
+                    }
                     assertEquals(GameState.LEVEL_COMPLETE, game.getState());
                     capture("level-" + level + "-cards");
                     if (level == 1) { click("Review Mistakes"); capture("review-completed"); click("Back"); assertEquals(GameState.LEVEL_COMPLETE, game.getState()); }
                     click(level == 5 ? "Continue to final results" : "Continue to next level");
                 }
-                assertEquals(GameState.CAMPAIGN_COMPLETE, game.getState()); assertEquals(160, game.getScore());
+                assertEquals(GameState.CAMPAIGN_COMPLETE, game.getState()); assertEquals(expectedCampaignScore, game.getScore());
                 capture("08-campaign-complete"); click("Return to menu");
                 assertEquals(GameState.READY, game.getState());
                 assertTrue(new AssetManager().image("/assets/missing.png").isEmpty());
+                // Test-only in-memory fixture: exercise all indicators and Shield feedback together.
+                controller.stop();
+                var sample = StandardLevels.all().getFirst();
+                game = new GameEngine(java.util.List.of(new org.binfinite.trashfall.model.LevelConfig(1,"Hospital","hospital",100,100,1,
+                    java.util.List.of("banana-peel"),sample.facts())),catalog,new Random(42),new Random() {
+                        @Override public int nextInt(int bound) { return 0; }
+                    });
+                screen = new GameScreen(game,new AssetManager());scene = new Scene(screen,1040,780);
+                scene.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());
+                stage.setScene(scene);controller = new GameController(game,screen,scene,stage);screen.render();
+                game.startCampaign();sort(true);sort(true);sort(true);
+                assertEquals(3,game.getActiveEffects().size());
+                stage.setWidth(1056);stage.setHeight(819);screen.resize(1040,780);capture("all-effects-normal");
+                stage.setMaximized(true);screen.resize(1870,1000);capture("all-effects-maximized");stage.setMaximized(false);
+                stage.setWidth(900);stage.setHeight(700);screen.resize(884,661);capture("all-effects-minimum");
+                sort(false);assertTrue(game.getLastResult().orElseThrow().damagePrevented());
+                assertTrue(screen.lookupAll(".feedback").stream().anyMatch(node -> node instanceof javafx.scene.control.Label label && label.getText().contains("Shield used")));
+                capture("shield-correction-minimum");
+                game.update(.5);screen.render();assertEquals(2,game.getActiveEffects().size());
+                for (int mistake = 0; mistake < 3; mistake++) { sort(false); game.update(.5); screen.render(); }
+                assertEquals(GameState.GAME_OVER, game.getState());click("Retry");
+                assertTrue(game.getActiveEffects().isEmpty());assertTrue(game.getRewardNotice().isEmpty());
+                assertTrue(((javafx.scene.control.Label)screen.lookup(".reward-announcement")).getText().isEmpty());
+                capture("retry-hud-clear");sort(true);
+                game.returnToMenu();screen.render();assertTrue(game.getRewardNotice().isEmpty());
+                game.startCampaign();screen.render();assertTrue(game.getActiveEffects().isEmpty());capture("new-run-hud-clear");
             });
         } finally {
             onFx(() -> { controller.stop(); stage.close(); });

@@ -40,3 +40,5 @@
 .bin:incorrect { -fx-background-color: #a73535; }
 .bin:answer { -fx-border-color: #a5ead5; -fx-border-width: 4; }
 .playfield:disabled .label, .playfield:disabled .button, .playfield:disabled .progress-bar { -fx-opacity: 1; }
+.power-up-status { -fx-font-size: 13px; -fx-text-fill: #d0dfe7; }
+.reward-announcement { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #a5ead5; }

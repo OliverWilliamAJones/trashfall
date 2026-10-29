@@ -93,14 +93,15 @@ class GameEngineTest {
     @Test void retryRollsBackOnlyFailedLevel() {
         var game = standard(); game.startCampaign();
         for (int i = 0; i < 15; i++) sort(game, true);
+        int checkpoint = game.getScore();
         game.continueLevel();
         sort(game, true); sort(game, true);
         for (int i = 0; i < 3; i++) { sort(game, false); game.update(GameTiming.WRONG_TRANSITION_SECONDS); }
-        assertEquals(GameState.GAME_OVER, game.getState()); assertEquals(0, game.getHp()); assertEquals(17, game.getScore());
+        assertEquals(GameState.GAME_OVER, game.getState()); assertEquals(0, game.getHp()); assertEquals(checkpoint + 2, game.getScore());
         game.update(100); game.hardDrop(); game.continueLevel(); game.update(GameTiming.WRONG_TRANSITION_SECONDS);
         assertEquals(0, game.getHp()); assertEquals(GameState.GAME_OVER, game.getState());
         game.retry();
-        assertEquals(15, game.getScore()); assertEquals(3, game.getHp()); assertEquals(0, game.getCombo());
+        assertEquals(checkpoint, game.getScore()); assertEquals(3, game.getHp()); assertEquals(0, game.getCombo());
         assertEquals(0, game.getProgress()); assertTrue(game.getLastResult().isEmpty());
         assertEquals(2, game.getLevel().number()); assertEquals(0, game.getActiveItem().orElseThrow().y());
     }
@@ -109,17 +110,18 @@ class GameEngineTest {
         int expectedScore = 0;
         for (int level = 1; level <= 5; level++) {
             int target = game.getLevel().target();
-            for (int i = 1; i < target; i++) { sort(game, true); assertEquals(GameState.RUNNING, game.getState()); }
-            sort(game, true); expectedScore += target;
+            for (int i = 1; i < target; i++) { sort(game, true); expectedScore += game.getLastResult().orElseThrow().awardedPoints(); assertEquals(GameState.RUNNING, game.getState()); }
+            sort(game, true); expectedScore += game.getLastResult().orElseThrow().awardedPoints();
             assertEquals(GameState.LEVEL_COMPLETE, game.getState());
+            assertTrue(game.getActiveEffects().isEmpty()); assertTrue(game.getRewardNotice().isEmpty());
             game.update(100); game.hardDrop(); game.retry(); game.togglePause();
             assertEquals(expectedScore, game.getScore()); assertTrue(game.getActiveItem().isEmpty());
             assertEquals(level, game.getLevel().number());
             game.continueLevel();
         }
-        assertEquals(160, game.getScore()); assertEquals(GameState.CAMPAIGN_COMPLETE, game.getState());
+        assertEquals(expectedScore, game.getScore()); assertEquals(GameState.CAMPAIGN_COMPLETE, game.getState());
         game.hardDrop(); game.update(100); game.continueLevel(); game.retry();
-        assertEquals(160, game.getScore());
+        assertEquals(expectedScore, game.getScore());
         game.returnToMenu(); assertEquals(GameState.READY, game.getState()); assertEquals(0, game.getScore());
         game.startCampaign(); assertEquals(1, game.getLevel().number());
     }
@@ -150,13 +152,13 @@ class GameEngineTest {
             assertEquals(Set.of(WasteType.values()), types);
         }
         var facts = levels.getFirst().facts();
-        assertThrows(IllegalArgumentException.class, () -> new LevelConfig(1,"Test","test",0,6,List.of("banana-peel"),facts));
-        assertThrows(IllegalArgumentException.class, () -> new LevelConfig(1,"Test","test",1,Double.NaN,List.of("banana-peel"),facts));
-        assertThrows(IllegalArgumentException.class, () -> new LevelConfig(1,"Test","test",1,6,List.of("banana-peel"),List.of(facts.getFirst())));
+        assertThrows(IllegalArgumentException.class, () -> new LevelConfig(1,"Test","test",0,6,5,List.of("banana-peel"),facts));
+        assertThrows(IllegalArgumentException.class, () -> new LevelConfig(1,"Test","test",1,Double.NaN,5,List.of("banana-peel"),facts));
+        assertThrows(IllegalArgumentException.class, () -> new LevelConfig(1,"Test","test",1,6,5,List.of("banana-peel"),List.of(facts.getFirst())));
         var ids = new ArrayList<>(List.of("banana-peel"));
-        var level = new LevelConfig(1,"Test","test",1,6,ids,facts); ids.clear();
+        var level = new LevelConfig(1,"Test","test",1,6,5,ids,facts); ids.clear();
         assertEquals(1, level.itemIds().size());
-        var invalid = new LevelConfig(1,"Test","test",1,6,List.of("unknown"),facts);
+        var invalid = new LevelConfig(1,"Test","test",1,6,5,List.of("unknown"),facts);
         assertThrows(IllegalArgumentException.class, () -> new GameEngine(List.of(invalid),catalog,new Random()));
     }
     @Test void playerHealthIsBoundedAndNegativeScoreRejected() {

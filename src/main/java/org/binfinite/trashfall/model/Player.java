@@ -8,10 +8,18 @@ public final class Player {
     private int combo;
 
     public void correctSort() {
-        score = Math.addExact(score, 1);
+        correctSort(1);
+    }
+    public void correctSort(int points) {
+        if (points != 1 && points != 2) throw new IllegalArgumentException("Correct sorts award 1 or 2 points");
+        score = Math.addExact(score, points);
         combo = Math.addExact(combo, 1);
     }
-    public void wrongSort() { hp = Math.max(0, hp - 1); combo = 0; }
+    public void wrongSort() { wrongSort(false); }
+    public void wrongSort(boolean protectedByShield) {
+        if (!protectedByShield) hp = Math.max(0, hp - 1);
+        combo = 0;
+    }
     public void resetForLevel(int startScore) {
         if (startScore < 0) throw new IllegalArgumentException("Score cannot be negative");
         score = startScore;

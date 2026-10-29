@@ -20,6 +20,8 @@ public final class GameScreen extends BorderPane {
     private GameState displayedState;
     private Label stats;
     private Label itemName;
+    private Label powerUpStatus;
+    private Label rewardAnnouncement;
     private Label feedback;
     private ProgressBar progress;
     private Board board;
@@ -73,16 +75,21 @@ public final class GameScreen extends BorderPane {
                 || displayedState == GameState.PAUSED || displayedState == GameState.GAME_OVER)) {
             stats.setText("HP  " + game.getHp() + " / 3       SCORE  " + game.getScore()
                 + "       COMBO  " + game.getCombo() + "       CORRECT  " + game.getProgress() + " / " + game.getLevel().target());
+            String effects = game.getActiveEffects().stream().map(effect -> effect.type().getLabel()
+                + (effect.type() == PowerUpType.SHIELD ? "" : " · " + (int) Math.ceil(effect.remainingSeconds()) + "s"))
+                .collect(java.util.stream.Collectors.joining("   |   "));
+            powerUpStatus.setText("Next power-up: combo " + game.getNextPowerUpCombo() + (effects.isEmpty() ? "" : "   |   " + effects));
+            rewardAnnouncement.setText(game.getRewardNotice().map(notice -> notice.type().getLabel() + "!").orElse(""));
             progress.setProgress((double) game.getProgress() / game.getLevel().target());
             game.getDisplayItem().ifPresent(item -> itemName.setText(item.name()));
             var result = game.getLastResult().orElse(null);
             feedback.setText(result != null && game.isFeedbackVisible()
-                ? result.correct() ? "CORRECT  +1  |  Good sorting!"
+                ? result.correct() ? "CORRECT  +" + result.awardedPoints() + "  |  Good sorting!"
                 : "Incorrect — " + game.getDisplayItem().map(ItemView::name).orElse("") + " belongs in " + result.correctCategory().getLabel() + "."
                 : "Choose the bin that fits this item's condition.");
             // The feedback names the landed item, even after a new item has spawned.
             if (result != null && !result.correct() && game.isFeedbackVisible() && !game.getMistakes().isEmpty())
-                feedback.setText("Incorrect — " + game.getMistakes().getLast().itemName() + " belongs in " + result.correctCategory().getLabel() + ".");
+                feedback.setText("Incorrect — " + game.getMistakes().getLast().itemName() + " belongs in " + result.correctCategory().getLabel() + "." + (result.damagePrevented() ? " Shield used — no HP lost." : ""));
             board.draw();
         }
     }
@@ -124,10 +131,11 @@ public final class GameScreen extends BorderPane {
     private void showHelp() {
         VBox content = new VBox(16, label("How to play", "title"),
             paragraph("Left / A and Right / D move one lane per press. Release the key before pressing again. Space, Down arrow or S instantly drops one item. Escape pauses or resumes. You can also use the on-screen controls."),
-            paragraph("Correct: +1 point and +1 toward the level target. Incorrect: -1 HP and combo reset. Every level starts with 3 HP. Retry restores the score from the start of that level."),
+            paragraph("Correct: +1 point (+2 with Double Points) and +1 toward the level target. Incorrect: -1 HP unless Shield absorbs it; combo resets either way. Every level starts with 3 HP. Retry restores the score from the start of that level."),
             paragraph("This game uses simplified categories. Actual disposal depends on material, condition, contamination and local or facility rules. Our recycling program accepts the named clean containers; your local program may differ."),
             paragraph("Hazardous means special collection in this game. Batteries, electronics and infectious clinical waste need different real collection systems. Do not mix them in a real bin. Ordinary hospital packaging here comes from non-clinical areas."),
             paragraph("Read the learning cards after each level, then choose Continue. Switching windows pauses play. If a key was held while switching, release it before playing again."),
+            paragraph("Correct streaks automatically earn a random power-up at the level's combo interval. Slow Motion halves falling speed for 8 seconds; Shield absorbs one HP penalty; Double Points awards 2 points per correct sort for 10 seconds. Release each drop key between items. Effects pause with gameplay and reset when the attempt ends."),
             button("Back to menu", game::returnToMenu, false));
         setCenter(scroll(content));
     }
@@ -140,7 +148,10 @@ public final class GameScreen extends BorderPane {
         HBox heading = new HBox(16, title, button("Pause / Esc", game::pause, false));
         HBox.setHgrow(title, Priority.ALWAYS); title.setMaxWidth(Double.MAX_VALUE);
         heading.setAlignment(Pos.CENTER_LEFT);
-        VBox header = new VBox(8, heading, stats, progress, itemName);
+        powerUpStatus = label("", "power-up-status");
+        rewardAnnouncement = label("", "reward-announcement");
+        rewardAnnouncement.setMinHeight(18);
+        VBox header = new VBox(8, heading, stats, powerUpStatus, rewardAnnouncement, progress, itemName);
         header.setPadding(new Insets(0, 0, 14, 0));
         gameplay.setTop(header);
         board = new Board(); gameplay.setCenter(board);

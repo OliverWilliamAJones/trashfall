@@ -4,7 +4,7 @@ TrashFall is Team Binfinite's Java OOP sorting game. Play five settings with fou
 
 ## Play the Windows application
 
-The current gameplay-flow revision is packaged at `dist\TrashFall\TrashFall.exe`. Older copies under `dist\menu-level-selection` are stale.
+The current automatic-powerups revision is packaged at `dist\TrashFall\TrashFall.exe`. Older copies under `dist\menu-level-selection` are stale.
 
 After packaging, open `dist\TrashFall\TrashFall.exe`. Copy or zip the **entire `TrashFall` folder**, including `app`, `runtime` and legal notices. Copying only the executable will not work. The packaged game needs no Java installation, Maven, account or internet connection on the school computer.
 
@@ -38,7 +38,7 @@ In NetBeans, open this folder as a Maven project and select a JDK 25+ Java platf
 
 Release each key before the next move/drop. On-screen buttons also work. Down and S are instant drops. There is no soft drop, rotation, wrapping or stacking. The highlighted bin is your current destination, not necessarily the correct answer. Read the neutral tile's name and condition.
 
-Correct sorts give 1 point, 1 level progress and increase combo. Wrong sorts cost 1 HP, reset combo and show a correction. The next item spawns automatically after 0.5 simulated seconds; the correction remains for 2.5 seconds. Longer explanations are available through Review Mistakes after a clear or failure. Each level starts with 3 HP. Retry restores the score from the start of the failed level. Correct targets are 15, 25, 30, 40 and 50; a perfect campaign started from Level 1 scores 160. Read three cards after each level and explicitly continue.
+Correct sorts give 1 point (2 during Double Points), 1 level progress and increase combo. Wrong sorts cost 1 HP unless Shield absorbs it, reset combo and show a correction. The next item spawns automatically after 0.5 simulated seconds; the correction remains for 2.5 seconds. Longer explanations are available through Review Mistakes after a clear or failure. Each level starts with 3 HP. Retry restores the score from the start of the failed level. Correct targets are 15, 25, 30, 40 and 50; a campaign from Level 1 requires 160 correct sorts, while its score depends on Double Points. Read three cards after each level and explicitly continue.
 
 Losing focus pauses an active game. Resume deliberately; release held keys after switching windows. A key released outside the window may need one press/release to clear its safety barrier. Time stops during pause, mistake review and learning cards. The wrong-sort transition also freezes on pause.
 
@@ -98,7 +98,7 @@ Output: `dist/TrashFall/TrashFall.exe`. **Rebuild after every code, CSS or asset
 - [Asset credits](docs/asset-credits.md)
 - [Verification record](docs/verification.md)
 
-All five core levels are implemented. Bonus points, combo bonuses, power-ups, saved scores, infinite mode and changing cleanliness are deliberately deferred. Tune `StandardLevels` after student playtests, rather than adding duplicate level subclasses.
+All five core levels are implemented. Automatic power-ups are implemented. Bonus items, separate combo bonus scoring, saved high scores, infinite mode and changing cleanliness remain deferred. Tune `StandardLevels` after student playtests, rather than adding duplicate level subclasses.
 
 ## Local level progress
 
@@ -138,3 +138,19 @@ The repository also provides `scripts/run-packaged-dev.ps1`, which opens the sta
 Pause is at the top-right. Pause and Game Over are modal overlays over the frozen board. Resume preserves the item and any between-item transition. Game Over offers Retry, Level Select and Review Mistakes. Review is optional and returns to the same failure/completion screen; history is in memory and clears on a new attempt. Console `tick 0.5` advances the automatic wrong-sort transition; `continue` advances learning cards only, and `review` prints the current attempt's explanations.
 
 The package's `build-info.txt` identifies its source revision, build time and application hash. Copy the entire standard TrashFall folder, including its developer launcher and runtime.
+
+## Automatic power-ups
+
+Each level awards an automatic random effect at positive combo multiples: Hospital 5, School 6, Shopping Mall 8, Beach 10, City Streets 12. These playtesting intervals are in StandardLevels/LevelConfig; targets and base fall times are unchanged. Earning a reward keeps combo growing. Any mistake, including a shielded one, resets combo and the next milestone.
+
+- Slow Motion: 50% automatic falling for 8 running seconds. Movement and instant drop remain responsive.
+- Shield: absorbs the next wrong-sort HP penalty, then disappears. The mistake still earns zero points, resets combo and appears in review.
+- Double Points: correct sorts award 2 score points for 10 running seconds, while progress and combo increase by only 1.
+
+Rewards apply after the triggering item's score. Only inactive effects are eligible; different types coexist, duplicates never stack or refresh. If all are active, that milestone is skipped without banking a reward. Level-clearing items never award a new effect.
+
+Effects and announcements use simulated running time. Pause/focus loss, mistake transitions and other non-playing screens freeze them. An update integrates Slow Motion expiry partway through movement. At exact Double Points expiry, a landing scores its normal point; a landing before expiry can still score 2. Excess time after landing never reaches the next item or its effects.
+
+All effects and announcements clear on failure, completion, retry, level changes and menu/selection navigation. Effects are never saved. Retry rolls back bonus points along with ordinary points. The HUD shows the next combo milestone and active effects, with a separate nonblocking reward announcement. The console reports the same state; tick advances effect durations only while RUNNING.
+
+Tests can inject a fourth GameEngine constructor argument for reward randomness independently of the trash Random. The three-argument seeded constructor uses a fixed independent reward seed; normal application launches use two fresh random streams. No manual power-up controls or runtime cheats were added.

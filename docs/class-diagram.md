@@ -55,8 +55,8 @@ classDiagram
         -int hp
         -int score
         -int combo
-        +correctSort()
-        +wrongSort()
+        +correctSort(int points)
+        +wrongSort(boolean protectedByShield)
         +resetForLevel(int startScore)
     }
     class LearningFact {
@@ -71,6 +71,7 @@ classDiagram
         +themeId() String
         +target() int
         +fallSeconds() double
+        +powerUpComboInterval() int
         +itemIds() List
         +facts() List
     }
@@ -82,6 +83,7 @@ classDiagram
         +correctCategory() WasteType
         +explanation() String
         +awardedPoints() int
+        +damagePrevented() boolean
     }
     SortResult --> WasteType
     class ItemView {
@@ -122,6 +124,9 @@ classDiagram
         +showLevelSelection()
         +showHelp()
         +getProfile() ProgressProfile
+        +getActiveEffects() List~ActiveEffect~
+        +getRewardNotice() Optional~RewardNotice~
+        +getNextPowerUpCombo() long
         +takeProgressWarning() Optional~String~
         +moveLeft()
         +moveRight()
@@ -178,6 +183,35 @@ classDiagram
         +correctCategory() WasteType
         +explanation() String
     }
+    class PowerUpType {
+        <<enumeration>>
+        SLOW_MOTION
+        SHIELD
+        DOUBLE_POINTS
+    }
+    class ActiveEffect {
+        <<record>>
+        +type() PowerUpType
+        +remainingSeconds() double
+    }
+    class RewardNotice {
+        <<record>>
+        +type() PowerUpType
+        +sequence() long
+    }
+    class PowerUps {
+        ~award()
+        ~elapse(double seconds)
+        ~consumeShield() boolean
+        ~clear()
+        ~snapshots() List~ActiveEffect~
+    }
+    GameEngine *-- PowerUps
+    PowerUps --> PowerUpType
+    PowerUps ..> ActiveEffect
+    PowerUps ..> RewardNotice
+    GameScreen ..> ActiveEffect
+    ConsoleRunner ..> RewardNotice
     class GameTiming
     class GameplayOverlay
     GameEngine --> LaunchConfig
