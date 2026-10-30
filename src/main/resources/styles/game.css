@@ -140,3 +140,62 @@
 .playfield .fallback-item-name { -fx-background-color: #e9e4d6; -fx-text-fill: #172c3b; -fx-border-color: #faf4e4; }
 .playfield .bin { -fx-font-size: 13px; }
 .playfield .bin-symbol { -fx-font-size: 23px; }
+
+/* Approved Clean Arcade family. Final overrides for shared screens and gameplay. */
+.root { -fx-font-family: "Segoe UI", sans-serif; -fx-font-size: 18px; }
+.title, .hero, .menu-title, .card-title { -fx-font-family: "Pixelify Sans"; }
+.title { -fx-font-size: 32px; } .menu-title { -fx-font-size: 80px; }
+.paragraph { -fx-font-size: 18px; } .muted { -fx-font-size: 16px; }
+.button { -fx-background-color: transparent; -fx-background-radius: 0; -fx-border-radius: 0;
+ -fx-border-color: transparent; -fx-border-width: 0; -fx-border-insets: 0;
+ -fx-border-image-slice: 8 fill; -fx-border-image-width: 8; -fx-border-image-repeat: no-repeat;
+ -fx-font-family: "Pixelify Sans"; -fx-font-size: 22px; -fx-padding: 12 20; -fx-min-height: 48; -fx-opacity: 1; }
+.button.primary { -fx-text-fill: #091522; }
+.button.secondary { -fx-text-fill: #F2F3DF; }
+.button:focused { -fx-padding: 12 20; -fx-border-color: transparent; }
+.menu-button { -fx-font-size: 28px; -fx-min-height: 64; }
+.level-entry { -fx-font-family: "Segoe UI"; -fx-font-size: 18px; }
+.level-entry:disabled { -fx-opacity: 1; -fx-text-fill: #A8C0CD; }
+.learning-card, .overlay-panel, .arcade-session .overlay-panel, .gameplay-hud, .gameplay-footer {
+ -fx-background-color: #102839; -fx-background-radius: 0; -fx-border-color: transparent;
+ -fx-border-width: 0; -fx-border-insets: 0; -fx-border-image-slice: 8 fill;
+ -fx-border-image-width: 8; -fx-border-image-repeat: no-repeat; }
+.learning-card { -fx-border-image-source: url('../assets/ui/arcade/frames/panel-card.png'); -fx-padding: 20; }
+.overlay-panel, .arcade-session .overlay-panel { -fx-border-image-source: url('../assets/ui/arcade/frames/panel-modal.png'); }
+.gameplay-hud { -fx-border-image-source: url('../assets/ui/arcade/frames/panel-hud.png'); -fx-padding: 12; }
+.gameplay-footer { -fx-border-image-source: url('../assets/ui/arcade/frames/panel-board.png'); -fx-background-color: #0C2030; -fx-padding: 8 10; }
+.gameplay-footer .feedback { -fx-font-size: 18px; }
+.gameplay-footer .reward-announcement { -fx-font-size: 16px; }
+.gameplay-footer .control-hint { -fx-font-size: 16px; }
+.gameplay-hud .label { -fx-font-size: 18px; }
+.gameplay-hud .hud-number { -fx-font-family: "Pixelify Sans"; -fx-font-size: 32px; }
+.gameplay-hud .hud-setting { -fx-font-family: "Pixelify Sans"; -fx-font-size: 26px; }
+.gameplay-hud .hud-hp { -fx-font-size: 12px; }
+.gameplay-hud .hud-details, .gameplay-hud .hud-next { -fx-font-size: 16px; }
+.gameplay-hud .effect-name, .gameplay-hud .effect-value { -fx-font-size: 16px; }
+.gameplay-hud:compact .label { -fx-font-size: 16px; }
+.gameplay-hud:compact .hud-number { -fx-font-size: 28px; }
+.gameplay-hud:compact .hud-setting { -fx-font-size: 22px; }
+.gameplay-hud:compact .hud-hp { -fx-font-size: 12px; }
+.gameplay-hud:compact .hud-details, .gameplay-hud:compact .hud-next { -fx-font-size: 14px; }
+.gameplay-hud:compact .effect-name, .gameplay-hud:compact .effect-value { -fx-font-size: 15px; }
+.gameplay-hud .button, .gameplay-controls .button { -fx-border-color: transparent; -fx-border-width: 0; -fx-border-insets: 0; -fx-font-size: 16px; -fx-padding: 8 10; -fx-min-height: 44; -fx-opacity: 1; }
+.gameplay-hud .button:focused, .gameplay-controls .button:focused { -fx-padding: 8 10; -fx-border-color: transparent; }
+.gameplay-hud .hud-pause { -fx-padding: 6 8; -fx-font-size: 14px; }
+.gameplay-hud .effect-row:active { -fx-background-color: #224658; }
+.playfield .floating-item-name { -fx-background-color: #102839; -fx-text-fill: #F2F3DF; -fx-font-size: 20px;
+ -fx-border-image-source: url('../assets/ui/arcade/frames/panel-tooltip.png'); -fx-border-image-slice: 8 fill; -fx-border-image-width: 8; -fx-border-image-repeat: no-repeat; -fx-border-color: transparent; -fx-padding: 10 12; }
+.playfield .bin { -fx-font-family: "Pixelify Sans"; -fx-font-size: 18px; }
+.progress-bar > .track { -fx-background-color: #091522; -fx-border-color: #466B83; -fx-border-radius: 0; -fx-background-radius: 0; }
+.progress-bar > .bar { -fx-background-color: #76E3BD; -fx-background-radius: 0; }
+
+.button.primary { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-primary-normal.png'); }
+.button.primary:hover { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-primary-hover.png'); }
+.button.primary:focused { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-primary-focused.png'); }
+.button.primary:pressed { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-primary-pressed.png'); }
+.button.primary:disabled { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-primary-disabled.png'); }
+.button.secondary { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-normal.png'); }
+.button.secondary:hover { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-hover.png'); }
+.button.secondary:focused { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-focused.png'); }
+.button.secondary:pressed { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-pressed.png'); }
+.button.secondary:disabled { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-disabled.png'); }

@@ -190,6 +190,10 @@ public final class GameScreen extends BorderPane {
             button("Right / D  →", game::moveRight, false),
             button("Drop / Space / Down / S", game::hardDrop, true));
         controls.getStyleClass().add("gameplay-controls"); controls.setAlignment(Pos.CENTER);
+        controls.setMinHeight(52); controls.setPrefHeight(52); controls.setMaxHeight(52);
+        for (Node control : controls.getChildren()) if (control instanceof Button button) {
+            button.setMinHeight(52); button.setPrefHeight(52); button.setMaxHeight(52);
+        }
         Label hint = label("Fresh press to move or drop · Esc pauses", "control-hint");
         VBox footer = new VBox(2, feedback, rewardAnnouncement, controls, hint);
         footer.getStyleClass().add("gameplay-footer"); footer.setAlignment(Pos.CENTER);
@@ -322,7 +326,7 @@ public final class GameScreen extends BorderPane {
             setMinHeight(250); setMinWidth(500);
             getStyleClass().add("board");
             for (TrashBin bin : game.getBins()) {
-                Label label = label((bin.column() + 1) + "  " + bin.type().getLabel(), "bin");
+                Label label = label(new String[]{"BIO","RECYCLE","RESIDUAL","HAZARD"}[bin.column()], "bin");
                 label.getStyleClass().add("bin-" + bin.column());
                 label.setAlignment(Pos.TOP_CENTER); label.setMinWidth(0); label.setPrefWidth(1);
                 label.setMaxWidth(Double.MAX_VALUE); label.setMaxHeight(Double.MAX_VALUE);
@@ -336,7 +340,7 @@ public final class GameScreen extends BorderPane {
                 assets.sprite("/assets/bins/"+art+".png",144,144).ifPresent(sprite -> {
                     binArt[bin.column()]=sprite;visual.getChildren().add(sprite);
                 });
-                mark.setTranslateY(-24); visual.getChildren().add(mark);
+                // Each approved bin already contains its own category symbol.
                 label.setGraphic(visual); label.setContentDisplay(ContentDisplay.TOP); label.setGraphicTextGap(0);
                 HBox.setHgrow(label, Priority.ALWAYS);
                 bins.getChildren().add(label); binLabels[bin.column()] = label;
@@ -350,7 +354,7 @@ public final class GameScreen extends BorderPane {
             canvas.setWidth(width); canvas.setHeight(height);
             GraphicsContext g = canvas.getGraphicsContext2D();
             g.clearRect(0, 0, width, height);
-            g.setFill(Color.web("#091a2b", .88)); g.fillRect(0, 0, width, height);
+            g.setFill(Color.web("#0c2030")); g.fillRect(0, 0, width, height);
             g.setStroke(Color.web("#557b91")); g.setLineWidth(2); g.strokeRect(1,1,width-2,height-2);
             double laneWidth = width / 4;
             g.setStroke(Color.web("#ffffff", .28)); g.setLineWidth(1);

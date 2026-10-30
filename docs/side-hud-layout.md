@@ -1,3 +1,5 @@
+> Historical design notes. Current resources, names, typography and dimensions are documented in [approved artwork integration](approved-art-integration.md).
+
 # Side HUD layout sample
 
 This presentation revision keeps all engine, console, scoring, persistence and input policies unchanged. It does not replace final artwork or redesign menus and educational screens.

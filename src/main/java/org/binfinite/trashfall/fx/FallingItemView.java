@@ -21,16 +21,16 @@ final class FallingItemView extends Pane {
         resizeRelocate(0,0,width,playableHeight);
         if(!item.id().equals(id)) {
             if(sprite!=null)getChildren().remove(sprite);
-            sprite=assets.sprite("/assets/trash/"+item.id()+".png",84,84).orElse(null);
+            sprite=assets.sprite("/assets/trash/"+item.id()+".png",112,112).orElse(null);
             if(sprite!=null)getChildren().addFirst(sprite);
             id=item.id();
         }
-        name.setText(item.name());name.setAccessibleText(item.name());setAccessibleText(item.name());
+        name.setText(AssetManager.displayName(item.id(),item.name()));name.setAccessibleText(item.name());setAccessibleText(item.name());
         double lane=width/4;
         double objectWidth=sprite==null ? Math.min(210,lane+60) : sprite.getFitWidth();
         double objectHeight=sprite==null ? 0 : sprite.getFitHeight();
         double x=item.column()*lane+(lane-objectWidth)/2;
-        double y=10+item.y()*Math.max(0,playableHeight-94);
+        double y=10+item.y()*Math.max(0,playableHeight-122);
         double labelWidth=Math.min(246,width-16);
         // A fallback is a single neutral label, rather than a duplicate tile plus label.
         if(sprite==null) {

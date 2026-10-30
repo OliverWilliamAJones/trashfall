@@ -164,7 +164,7 @@ class GuiSmokeTest {
                     assertEquals("",tile.getText()); assertTrue(tile.getStyleClass().contains("sprite-item"));
                     var sprite=(javafx.scene.image.ImageView)tile.getGraphic();
                     assertFalse(sprite.isSmooth());assertTrue(sprite.isPreserveRatio());
-                    assertTrue(Math.max(sprite.getFitWidth(),sprite.getFitHeight())<=84);
+                    assertTrue(Math.max(sprite.getFitWidth(),sprite.getFitHeight())<=112);
                     assertEquals(Math.floor(sprite.getFitWidth()/sprite.getImage().getWidth()),sprite.getFitWidth()/sprite.getImage().getWidth());assertEquals("Full condition",tile.getAccessibleText());
                 }
                 var icon = (javafx.scene.image.ImageView) sampleAssets.uiIcon(121,23,9,8,2,"HP");
@@ -291,7 +291,9 @@ class GuiSmokeTest {
         screen.applyCss();screen.layout();
         fixture.show(item,board.getWidth(),board.getHeight()-214);
         capture(name);
-        assertEquals(item.name(),((javafx.scene.control.Label)screen.lookup(".floating-item-name")).getText());
+        var label=(javafx.scene.control.Label)screen.lookup(".floating-item-name");
+        assertEquals(AssetManager.displayName(item.id(),item.name()),label.getText());
+        assertEquals(item.name(),label.getAccessibleText(),"Full sorting condition remains accessible");
         board.getChildren().remove(fixture);board.getChildren().add(original);
     }
     private void route(boolean correct) {

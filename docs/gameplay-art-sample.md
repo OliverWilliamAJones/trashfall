@@ -1,3 +1,5 @@
+> Historical design notes. Current resources, names, typography and dimensions are documented in [approved artwork integration](approved-art-integration.md).
+
 # School gameplay art sample
 
 The School courtyard is an original code-drawn placeholder on a four-pixel grid: classroom wings, windows, trees, planters, benches and paving. `SchoolScenery.base` and `litter` are separate rendering passes, clipped to the scene bounds. The shared renderer serves School play, first-clear reveal, Before/After and Infinite. The other four settings keep their previous scenes.

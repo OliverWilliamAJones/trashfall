@@ -16,12 +16,21 @@ class CleanupRenderingTest {
     @Test void dirtyCleanAndRepeatedReviewStayInsideTheirFrame() throws Exception {
         Platform.startup(()->{});
         var work=new FutureTask<Void>(()->{
-            for(int level:new int[]{1,2}) for(int[] size:new int[][]{{884,550},{1040,680},{1870,900}}) {
+            for(int level:new int[]{1,2,3,4,5}) for(int[] size:new int[][]{{884,550},{1040,680},{1870,900}}) {
+                String theme=StandardLevels.all().get(level-1).themeId();
+                var assets=new AssetManager();
+                assertTrue(assets.image("/assets/backgrounds/"+theme+".png").isPresent());
+                assertEquals(16,SceneScenery.litter(theme).size());
+                for(var spot:SceneScenery.litter(theme)) {
+                    assertTrue(spot.x()>0 && spot.x()<1 && spot.y()>.65 && spot.y()<1);
+                    assertTrue(assets.image("/assets/trash/"+spot.id()+".png").isPresent());
+                }
                 var view=new CleanupPresentation(StandardLevels.all().get(level-1),new AssetManager(),()->{},false);
                 var root=new StackPane(view);new Scene(root,size[0],size[1]);root.resize(size[0],size[1]);root.layout();
                 view.review(false);var before=view.snapshot(null,null);
                 view.review(true);view.advance(.5);var after=view.snapshot(null,null);
                 compare(before,after);
+                if(size[0]==1040){save(before,theme+"-before");save(after,theme+"-after");}
                 view.review(false);view.advance(.5);var again=view.snapshot(null,null);
                 compare(again,after);
                 var celebration=new CleanupPresentation(StandardLevels.all().get(level-1),new AssetManager(),()->{},false);

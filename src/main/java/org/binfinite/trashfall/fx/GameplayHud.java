@@ -20,6 +20,7 @@ final class GameplayHud extends VBox {
     private HBox top;
     private boolean compact = false;
     private int shownHp = -1;
+    private final AssetManager assets;
     private final Label score = text("", "hud-number");
     private final Label best = text("", "hud-number");
     private final Label combo = text("", "hud-number");
@@ -33,6 +34,7 @@ final class GameplayHud extends VBox {
 
     GameplayHud(Button pause, AssetManager assets) {
         super(4);
+        this.assets=assets;
         getStyleClass().add("gameplay-hud");
         setMinWidth(244); setPrefWidth(244); setMaxWidth(244);
         setMaxHeight(USE_PREF_SIZE);
@@ -43,7 +45,7 @@ final class GameplayHud extends VBox {
         }
         VBox health = new VBox(2, indicators, hp);
         pause.setText("Pause"); pause.setAccessibleText("Pause / Escape");
-        pause.setGraphic(assets.uiIcon(184, 60, 10, 10, 2, "Ⅱ"));
+        pause.setGraphic(assets.icon("pause", "Ⅱ"));
         pause.getStyleClass().add("hud-pause");
         Region gap = new Region(); HBox.setHgrow(gap, Priority.ALWAYS);
         top = new HBox(4, health, gap, pause); top.setAlignment(Pos.CENTER);
@@ -57,9 +59,9 @@ final class GameplayHud extends VBox {
         getChildren().addAll(context, progress, nextReward);
         for (PowerUpType type : PowerUpType.values()) {
             Node icon = switch (type) {
-                case SLOW_MOTION -> assets.uiIcon(84, 120, 12, 12, 2, "◷");
-                case SHIELD -> assets.uiIcon(48, 180, 12, 12, 2, "◇");
-                case DOUBLE_POINTS -> text("2×", "effect-icon");
+                case SLOW_MOTION -> assets.icon("slow-motion", "◷");
+                case SHIELD -> assets.icon("shield", "◇");
+                case DOUBLE_POINTS -> assets.icon("double-points", "2×");
             };
             Label name = text(type == PowerUpType.SHIELD ? "Shield" : type.getLabel(), "effect-name");
             Label value = text("—", "effect-value");
@@ -123,13 +125,10 @@ final class GameplayHud extends VBox {
         for(HBox row:effectRows.values()){double h=value ? 36 : 44;row.setMinHeight(h);row.setPrefHeight(h);row.setMaxHeight(h);}
         double nextHeight=value ? 38 : 44;nextReward.setMinHeight(nextHeight);nextReward.setPrefHeight(nextHeight);nextReward.setMaxHeight(nextHeight);
     }
-    private static void paintHeart(javafx.scene.canvas.Canvas heart,boolean filled) {
-        String[] pixels={".##.##.","#######","#######",".#####.","..###..","...#..."};
-        var g=heart.getGraphicsContext2D();g.clearRect(0,0,24,24);
-        for(int y=0;y<pixels.length;y++)for(int x=0;x<7;x++)if(pixels[y].charAt(x)=='#') {
-            g.setFill(javafx.scene.paint.Color.web(!filled ? "#364956" : y<2 ? "#ff7a83" : "#e74759"));
-            g.fillRect(x*3+1,y*3+3,3,3);
-        }
+    private void paintHeart(javafx.scene.canvas.Canvas heart,boolean filled) {
+        var g=heart.getGraphicsContext2D();g.clearRect(0,0,24,24);g.setImageSmoothing(false);
+        assets.image("/assets/ui/arcade/heart-"+(filled?"full":"empty")+".png")
+            .ifPresent(image->g.drawImage(image,0,0,24,24));
     }
 
     private static Label text(String value, String style) {

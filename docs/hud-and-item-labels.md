@@ -1,3 +1,5 @@
+> Historical design notes. Current resources, names, typography and dimensions are documented in [approved artwork integration](approved-art-integration.md).
+
 # HUD and item-label polish
 
 This presentation revision builds on the School sample. All engine rules, input handling, saves, educational conditions, scenery and mode policies remain unchanged.

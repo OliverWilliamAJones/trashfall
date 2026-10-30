@@ -13,6 +13,38 @@ import java.util.Optional;
 
 /** Resources are optional and loaded from the classpath, never from personal file paths. */
 public final class AssetManager {
+    public AssetManager() {
+        for (String name : new String[]{"Regular", "Bold"}) {
+            try (var font = getClass().getResourceAsStream("/assets/fonts/PixelifySans-" + name + ".ttf")) {
+                if (font != null) javafx.scene.text.Font.loadFont(font, 20);
+            } catch (java.io.IOException failure) { throw new IllegalStateException("Cannot load bundled font", failure); }
+        }
+    }
+    static String displayName(String id, String fallback) {
+        return switch (id) {
+            case "banana-peel" -> "Banana peel";
+            case "plastic-bottle" -> "Clean bottle";
+            case "snack-wrapper" -> "Snack wrapper";
+            case "aluminum-can" -> "Clean can";
+            case "cardboard-box" -> "Clean cardboard";
+            case "newspaper" -> "Clean newspaper";
+            case "dry-leaf" -> "Dry leaves";
+            case "food-scrap" -> "Vegetable scraps";
+            case "coffee-grounds" -> "Used coffee grounds";
+            case "ceramic-cup" -> "Broken cup";
+            case "battery" -> "Used rechargeable battery";
+            case "discarded-electronics" -> "Broken phone";
+            case "contaminated-dressing" -> "Contaminated dressing";
+            default -> fallback;
+        };
+    }
+    Node icon(String id, String fallback) {
+        var image = image("/assets/ui/arcade/" + id + ".png");
+        if (image.isEmpty()) return new Label(fallback);
+        ImageView view = new ImageView(image.get());
+        view.setFitWidth(32); view.setFitHeight(32); view.setSmooth(false);
+        view.setMouseTransparent(true); return view;
+    }
     private final Map<String, Optional<Image>> images = new HashMap<>();
     private final Map<String, Optional<Image>> visibleImages = new HashMap<>();
     /** Trim only transparent margins once, then scale the visible art at whole pixels. */
@@ -29,8 +61,8 @@ public final class AssetManager {
         });
     }
     static void fitSprite(ImageView view, double width, double height) {
-        double scale=Math.floor(Math.min(width/view.getImage().getWidth(),height/view.getImage().getHeight()));
-        scale=Math.max(1,scale);
+        double fit=Math.min(width/view.getImage().getWidth(),height/view.getImage().getHeight());
+        double scale=fit>=1 ? Math.max(1,Math.floor(fit)) : fit;
         view.setFitWidth(view.getImage().getWidth()*scale);view.setFitHeight(view.getImage().getHeight()*scale);
     }
     public Optional<Image> image(String resource) {
@@ -48,7 +80,7 @@ public final class AssetManager {
         tile.getStyleClass().add("item-tile");
         tile.setWrapText(true);
         tile.setAlignment(Pos.CENTER);
-        sprite("/assets/trash/" + id + ".png",84,84).ifPresent(sprite -> {
+        sprite("/assets/trash/" + id + ".png",112,112).ifPresent(sprite -> {
             tile.getStyleClass().add("sprite-item");tile.setText("");tile.setGraphic(sprite);
         });
         tile.setAccessibleText(name);
