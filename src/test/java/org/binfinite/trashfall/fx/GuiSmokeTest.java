@@ -81,6 +81,11 @@ class GuiSmokeTest {
                 assertEquals(GameState.RUNNING, game.getState());
                 assertEquals(0, game.getScore()); assertEquals(3, game.getHp()); assertEquals(0, game.getActiveItem().orElseThrow().y());
                 assertTrue(stage.isFocused(), "Keyboard smoke test needs the test window focused");
+                capture("standard-normal");
+                // Mouse button actions route through the existing controller too.
+                int initialColumn = game.getActiveItem().orElseThrow().column();
+                click("Right / D  →"); assertEquals(Math.min(3, initialColumn + 1), game.getActiveItem().orElseThrow().column());
+                click("←  Left / A");
                 route(true);
                 key(KeyEvent.KEY_PRESSED, KeyCode.SPACE);
                 for (int i = 0; i < 30; i++) key(KeyEvent.KEY_PRESSED, KeyCode.SPACE);
@@ -147,7 +152,12 @@ class GuiSmokeTest {
                 capture("08-campaign-complete"); click("Return to menu");
                 click("High Scores");capture("scores-populated");click("Back");
                 assertEquals(GameState.READY, game.getState());
-                assertTrue(new AssetManager().image("/assets/missing.png").isEmpty());
+                var sampleAssets = new AssetManager();
+                assertTrue(sampleAssets.image("/assets/missing.png").isEmpty());
+                assertTrue(sampleAssets.image("/assets/ui/flatus/gdp_icons.png").isPresent());
+                var icon = (javafx.scene.image.ImageView) sampleAssets.uiIcon(121,23,9,8,2,"HP");
+                assertFalse(icon.isSmooth()); assertEquals(18,icon.getFitWidth());
+                assertEquals("Unknown sample",sampleAssets.itemTile("missing","Unknown sample").getText());
                 // Re-layout does not restart the sequence; review never advances to another screen.
                 var finished=new java.util.concurrent.atomic.AtomicInteger();
                 var visual=new CleanupPresentation(game.getLevels().getFirst(),new AssetManager(),finished::incrementAndGet,false);
@@ -190,7 +200,7 @@ class GuiSmokeTest {
                     assertEquals(activeBefore.id(),game.getActiveItem().orElseThrow().id());assertSame(infiniteBoard,screen.lookup(".board"));
                     capture("infinite-transition-"+sceneNumber);
                     if(sceneNumber==1) {
-                        click("Pause / Esc");var pausedScene=game.getInfiniteSnapshot();var pausedItem=game.getActiveItem();
+                        click("Pause");var pausedScene=game.getInfiniteSnapshot();var pausedItem=game.getActiveItem();
                         game.update(10);screen.advancePresentation(10);screen.resize(884,661);capture("infinite-pause-minimum");
                         assertEquals(pausedScene,game.getInfiniteSnapshot());assertEquals(pausedItem,game.getActiveItem());
                         click("Resume");screen.resize(1040,780);
@@ -204,7 +214,7 @@ class GuiSmokeTest {
                 capture("infinite-gameover");screen.resize(884,661);capture("infinite-gameover-minimum");screen.resize(1040,780);
                 assertTrue(game.getBest("infinite").isPresent());click("Review Mistakes");click("Back");
                 int finalizedCount=game.getHighScores().size();click("Play Again");assertEquals(0,game.getScore());assertEquals(1,game.getInfiniteSnapshot().orElseThrow().sceneOrdinal());
-                assertTrue(game.getActiveEffects().isEmpty());click("Pause / Esc");click("Level Select");assertEquals(finalizedCount,game.getHighScores().size());
+                assertTrue(game.getActiveEffects().isEmpty());click("Pause");click("Level Select");assertEquals(finalizedCount,game.getHighScores().size());
                 capture("infinite-selection-best");
                 // Test-only in-memory fixture: exercise all indicators and Shield feedback together.
                 controller.stop();
@@ -230,6 +240,13 @@ class GuiSmokeTest {
                 assertTrue(game.getActiveEffects().isEmpty());assertTrue(game.getRewardNotice().isEmpty());
                 assertTrue(((javafx.scene.control.Label)screen.lookup(".reward-announcement")).getText().isEmpty());
                 capture("retry-hud-clear");sort(true);
+                var nameBox = screen.lookup(".current-item");
+                double reservedNameHeight = nameBox.getLayoutBounds().getHeight();
+                ((javafx.scene.control.Label) nameBox).setText("Used dressing contaminated with blood or body fluids (clinical collection)");
+                capture("long-item-minimum");
+                assertEquals(reservedNameHeight, nameBox.getLayoutBounds().getHeight());
+                var nameText = (javafx.scene.text.Text) nameBox.lookup(".text");
+                assertEquals(((javafx.scene.control.Label) nameBox).getText(), nameText.getText());
                 game.returnToMenu();screen.render();assertTrue(game.getRewardNotice().isEmpty());
                 game.startCampaign();screen.render();assertTrue(game.getActiveEffects().isEmpty());capture("new-run-hud-clear");
             });
@@ -259,8 +276,30 @@ class GuiSmokeTest {
     }
     private void capture(String name) {
         screen.applyCss(); screen.layout();
-        for (Node node : screen.lookupAll(".bin")) {
-            assertTrue(node.getBoundsInParent().getWidth() > 150, "Bins must remain readable");
+        Node board = screen.lookup(".board");
+        if (board != null && screen.lookup(".gameplay-hud") != null) {
+            var hud = screen.lookup(".gameplay-hud");
+            var boardBounds = board.localToScene(board.getBoundsInLocal());
+            var hudBounds = hud.localToScene(hud.getBoundsInLocal());
+            assertTrue(hudBounds.getMinX() > boardBounds.getMaxX(), "HUD stays to the right");
+            assertEquals(224, hudBounds.getWidth(), .1, "HUD stays readable at every size");
+            assertTrue(hudBounds.getMaxY() <= screen.getHeight(), "HUD stays inside the window");
+            assertTrue(boardBounds.getWidth() <= 830, "Wide windows add scenery, not oversized lanes");
+            var bins = screen.lookupAll(".bin");
+            assertEquals(4, bins.size());
+            for (Node node : bins) {
+                assertEquals(boardBounds.getWidth() / 4, node.getBoundsInParent().getWidth(), 1);
+                var label = (javafx.scene.control.Label) node;
+                var rendered = (javafx.scene.text.Text) label.lookup(".text");
+                assertEquals(label.getText(), rendered.getText(), "Full bin labels must fit without ellipsis");
+            }
+            assertEquals(3, screen.lookupAll(".effect-row").size(), "Reserve all effect rows even when inactive");
+            assertEquals(1, screen.lookupAll(".hud-pause").size(), "Exactly one gameplay Pause button");
+            for (Node node : screen.lookupAll(".gameplay-hud .label")) {
+                var label = (javafx.scene.control.Label) node;
+                var rendered = (javafx.scene.text.Text) label.lookup(".text");
+                if (rendered != null) assertEquals(label.getText(), rendered.getText(), "HUD label must not truncate: " + label.getText());
+            }
         }
         WritableImage image = screen.snapshot(null, null);
         BufferedImage png = new BufferedImage((int) image.getWidth(), (int) image.getHeight(), BufferedImage.TYPE_INT_ARGB);

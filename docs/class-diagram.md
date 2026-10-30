@@ -1,6 +1,6 @@
 # Class diagram
 
-This diagram lists every production class. Method lists show the important public operations rather than every getter. `Board` is a private visual helper inside `GameScreen`.
+This diagram lists every production class. Method lists show the important public operations rather than every getter. `Board` and `Scenery` are private visual helpers inside `GameScreen`.
 
 ```mermaid
 classDiagram
@@ -264,6 +264,15 @@ classDiagram
     GameScreen --> GameEngine
     GameScreen --> AssetManager
     GameScreen *-- Board
+    class Scenery
+    class GameplayHud {
+        ~update(GameEngine game)
+    }
+    GameScreen *-- Scenery
+    GameScreen *-- GameplayHud
+    GameplayHud --> AssetManager
+    GameplayHud --> GameEngine : reads snapshots
+    Scenery --> SceneScenery
     class HighScoreEntry {
         <<record>>
         +board() String

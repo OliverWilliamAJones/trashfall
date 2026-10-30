@@ -12,23 +12,22 @@ import org.binfinite.trashfall.engine.GameEngine;
 import org.binfinite.trashfall.model.*;
 import java.util.function.Consumer;
 
-/** All presentation stays here. The view reads snapshots and sends engine commands. */
+/** Screen composition only; visual helpers read snapshots and commands go to one engine. */
 public final class GameScreen extends BorderPane {
     private final GameEngine game;
     private final AssetManager assets;
     private Consumer<Runnable> actions = Runnable::run;
     private GameState displayedState;
-    private Label stats;
-    private Label headingTitle, bestScore, modeDetails;
+    private GameplayHud hud;
+    private Scenery scenery;
     private int displayedScene=-1;
     private Label itemName;
-    private Label powerUpStatus;
     private Label rewardAnnouncement;
     private Label feedback;
-    private ProgressBar progress;
     private Board board;
     private BorderPane gameplay;
     private StackPane gameplayLayer;
+    private StackPane gameplaySurface;
     private int viewAttempt = -1;
     private double visualCleanup;
     private CleanupPresentation presentation;
@@ -102,19 +101,8 @@ public final class GameScreen extends BorderPane {
         if (gameplay != null && (displayedState == GameState.RUNNING || displayedState == GameState.FEEDBACK
                 || displayedState == GameState.PAUSED || displayedState == GameState.GAME_OVER)) {
             synchronizeScene();
-            headingTitle.setText(game.getMode()==GameMode.INFINITE ? "INFINITE · "+game.getSetting().setting() : "LEVEL "+game.getLevel().number()+" / 5 · "+game.getLevel().setting());
-            bestScore.setText("Best: "+best(game.getScoreboardId()));
-            game.getInfiniteSnapshot().ifPresent(snapshot->modeDetails.setText("Scene "+snapshot.sceneOrdinal()+" · Cleanup "+snapshot.cleanupProgress()+" / "+snapshot.cleanupTarget()
-                +" · "+snapshot.phase().getLabel()+" · Speed tier "+snapshot.speedTier()+" · "+String.format(java.util.Locale.ROOT,"%.2fs",snapshot.fallSeconds())));
-            stats.setText("HP  " + game.getHp() + " / 3       SCORE  " + game.getScore()
-                + "       COMBO  " + game.getCombo() + "       CORRECT  " + correctStatus());
-            String effects = game.getActiveEffects().stream().map(effect -> effect.type().getLabel()
-                + (effect.type() == PowerUpType.SHIELD ? "" : " · " + (int) Math.ceil(effect.remainingSeconds()) + "s"))
-                .collect(java.util.stream.Collectors.joining("   |   "));
-            powerUpStatus.setText("Next power-up: combo " + game.getNextPowerUpCombo() + (effects.isEmpty() ? "" : "   |   " + effects));
-            rewardAnnouncement.setText(game.getRewardNotice().map(notice -> notice.type().getLabel() + "!").orElse(""));
-            progress.setProgress(game.getInfiniteSnapshot().map(snapshot->(double)snapshot.cleanupProgress()/snapshot.cleanupTarget())
-                .orElse((double)game.getProgress()/game.getLevel().target()));
+            hud.update(game);
+            rewardAnnouncement.setText(game.getRewardNotice().map(notice -> "POWER-UP · " + notice.type().getLabel()).orElse(""));
             game.getDisplayItem().ifPresent(item -> itemName.setText(item.name()));
             var result = game.getLastResult().orElse(null);
             feedback.setText(result != null && game.isFeedbackVisible()
@@ -124,7 +112,7 @@ public final class GameScreen extends BorderPane {
             // The feedback names the landed item, even after a new item has spawned.
             if (result != null && !result.correct() && game.isFeedbackVisible() && !game.getMistakes().isEmpty())
                 feedback.setText("Incorrect — " + game.getMistakes().getLast().itemName() + " belongs in " + result.correctCategory().getLabel() + "." + (result.damagePrevented() ? " Shield used — no HP lost." : ""));
-            board.draw();
+            scenery.draw(); board.draw();
         }
     }
     private void showMenu() {
@@ -183,35 +171,33 @@ public final class GameScreen extends BorderPane {
         setCenter(scroll(content));
     }
     private void showPlayfield() {
-        gameplay = new BorderPane(); gameplay.getStyleClass().add("playfield"); gameplayLayer = new StackPane(gameplay);
-        headingTitle = label("", "title");
-        bestScore=label("", "best-score");
-        VBox headingInfo=new VBox(3,headingTitle,bestScore);
-        stats = label("", "stats");
-        progress = new ProgressBar(0); progress.setMaxWidth(Double.MAX_VALUE);
-        itemName = label("", "current-item"); itemName.setWrapText(true);
-        HBox heading = new HBox(16, headingInfo, button("Pause / Esc", game::pause, false));
-        HBox.setHgrow(headingInfo, Priority.ALWAYS); headingInfo.setMaxWidth(Double.MAX_VALUE);
-        heading.setAlignment(Pos.CENTER_LEFT);
-        powerUpStatus = label("", "power-up-status");
-        rewardAnnouncement = label("", "reward-announcement");
-        rewardAnnouncement.setMinHeight(game.getMode()==GameMode.INFINITE ? 14 : 18);
-        modeDetails=label("", "infinite-details");
-        modeDetails.setManaged(game.getMode()==GameMode.INFINITE);modeDetails.setVisible(game.getMode()==GameMode.INFINITE);
-        VBox header = new VBox(game.getMode()==GameMode.INFINITE ? 4 : 6, heading, stats, modeDetails, powerUpStatus, rewardAnnouncement, progress, itemName);
-        header.setPadding(new Insets(0, 0, 14, 0));
-        gameplay.setTop(header);
-        board = new Board(); gameplay.setCenter(board);
-        feedback = label("", "feedback");
-        HBox controls = new HBox(10,
+        gameplay = new BorderPane(); gameplay.getStyleClass().add("playfield");
+        gameplay.setPadding(new Insets(16)); gameplay.setMaxSize(1100, 760);
+        scenery = new Scenery(); scenery.setMouseTransparent(true);
+        gameplaySurface = new StackPane(scenery, gameplay);
+        gameplayLayer = new StackPane(gameplaySurface);
+        gameplayLayer.getStyleClass().add("arcade-session");
+        hud = new GameplayHud(button("Pause / Esc", game::pause, false), assets);
+        itemName = label("", "current-item"); itemName.setMaxWidth(Double.MAX_VALUE);
+        itemName.setMinHeight(62); itemName.setPrefHeight(62); itemName.setMaxHeight(62);
+        board = new Board(); VBox.setVgrow(board, Priority.ALWAYS);
+        feedback = label("", "feedback"); feedback.setAlignment(Pos.CENTER);
+        feedback.setMaxWidth(Double.MAX_VALUE);
+        feedback.setMinHeight(60); feedback.setPrefHeight(60); feedback.setMaxHeight(60);
+        rewardAnnouncement = label("", "reward-announcement"); rewardAnnouncement.setAlignment(Pos.CENTER);
+        rewardAnnouncement.setMinHeight(22); rewardAnnouncement.setPrefHeight(22); rewardAnnouncement.setMaxHeight(22);
+        HBox controls = new HBox(8,
             button("←  Left / A", game::moveLeft, false),
             button("Right / D  →", game::moveRight, false),
             button("Drop / Space / Down / S", game::hardDrop, true));
-        controls.setAlignment(Pos.CENTER);
-        VBox footer = new VBox(8, feedback, controls, label("One fresh press per move or drop.  •  Release held keys after switching windows.", "muted"));
-        footer.setAlignment(Pos.CENTER); footer.setPadding(new Insets(14, 0, 0, 0));
-        feedback.setMaxWidth(Double.MAX_VALUE); feedback.setAlignment(Pos.CENTER); feedback.setMinHeight(42);
-        gameplay.setBottom(footer);
+        controls.getStyleClass().add("gameplay-controls"); controls.setAlignment(Pos.CENTER);
+        Label hint = label("Fresh press to move or drop · Esc pauses", "control-hint");
+        VBox footer = new VBox(2, feedback, rewardAnnouncement, controls, hint);
+        footer.getStyleClass().add("gameplay-footer"); footer.setAlignment(Pos.CENTER);
+        VBox left = new VBox(6, itemName, board, footer); left.setMinWidth(0);
+        HBox.setHgrow(left, Priority.ALWAYS);
+        HBox assembly = new HBox(14, left, hud); assembly.getStyleClass().add("gameplay-assembly");
+        gameplay.setCenter(assembly);
     }
     private void showReview() {
         VBox content = new VBox(16, label("Review Mistakes", "title"));
@@ -242,10 +228,10 @@ public final class GameScreen extends BorderPane {
         Runnable done=()->{presentation=null;if(preview)game.returnToLevelSelection();else showLearning();};
         presentation=new CleanupPresentation(level,assets,done,preview);
         if(!preview && gameplay!=null) {
-            stats.setText("HP "+game.getHp()+" / 3    SCORE "+game.getScore()+"    CORRECT "+game.getProgress()+" / "+game.getLevel().target());
+            hud.update(game);
             feedback.setText("CORRECT — Level cleared!");
-            visualCleanup=4;board.draw();gameplay.applyCss();gameplay.layout();
-            presentation.lastBoard(gameplay.snapshot(null,null));
+            visualCleanup=4;scenery.draw();board.draw();gameplay.applyCss();gameplay.layout();
+            presentation.lastBoard(gameplaySurface.snapshot(null,null));
         }
         Button skip=button("Skip",done,true);
         VBox content=new VBox(12,presentation,skip);content.setAlignment(Pos.CENTER);
@@ -302,25 +288,15 @@ public final class GameScreen extends BorderPane {
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); return scroll;
     }
 
-    /** Pixels are derived from normalized engine coordinates only in this visual component. */
-    private final class Board extends Pane {
+    /** Surrounding scenery grows with the window; the gameplay assembly stays bounded. */
+    private final class Scenery extends Pane {
         private final Canvas canvas = new Canvas();
-        private final HBox bins = new HBox(8);
-        private final Label[] binLabels = new Label[4];
-        private Label tile;
-        private String tileId;
-        Board() {
-            setMinHeight(game.getMode()==GameMode.INFINITE ? 200 : 220);
-            getStyleClass().add("board");
-            for (TrashBin bin : game.getBins()) {
-                Label label = label((bin.column() + 1) + "  " + bin.type().getLabel(), "bin");
-                label.getStyleClass().add("bin-" + bin.column());
-                label.setAlignment(Pos.CENTER); label.setMinWidth(0); label.setPrefWidth(1);
-                label.setMaxWidth(Double.MAX_VALUE); label.setMaxHeight(Double.MAX_VALUE);
-                HBox.setHgrow(label, Priority.ALWAYS);
-                bins.getChildren().add(label); binLabels[bin.column()] = label;
-            }
-            getChildren().addAll(canvas, bins);
+        Scenery() { getChildren().add(canvas); }
+        @Override protected void layoutChildren() { draw(); }
+        void draw() {
+            if (getWidth() <= 0 || getHeight() <= 0) return;
+            canvas.setWidth(getWidth()); canvas.setHeight(getHeight());
+            paintScenery(canvas.getGraphicsContext2D(), getWidth(), getHeight());
         }
         private void paintScenery(GraphicsContext g,double width,double height) {
             var snapshot=game.getInfiniteSnapshot().orElse(null);
@@ -334,17 +310,45 @@ public final class GameScreen extends BorderPane {
                 g.clip();SceneScenery.paint(g,width,height,snapshot.incoming().orElseThrow().themeId(),assets,0);g.restore();
             }
         }
+    }
+
+    /** Pixels are derived from normalized engine coordinates only in this visual component. */
+    private final class Board extends Pane {
+        private final Canvas canvas = new Canvas();
+        private final HBox bins = new HBox(0);
+        private final Label[] binLabels = new Label[4];
+        private Label tile;
+        private String tileId;
+        Board() {
+            setMinHeight(250); setMinWidth(500);
+            getStyleClass().add("board");
+            for (TrashBin bin : game.getBins()) {
+                Label label = label((bin.column() + 1) + "  " + bin.type().getLabel(), "bin");
+                label.getStyleClass().add("bin-" + bin.column());
+                label.setAlignment(Pos.TOP_CENTER); label.setMinWidth(0); label.setPrefWidth(1);
+                label.setMaxWidth(Double.MAX_VALUE); label.setMaxHeight(Double.MAX_VALUE);
+                Region opening = new Region(); opening.getStyleClass().add("bin-opening");
+                opening.setMinHeight(12); opening.setPrefHeight(12); opening.setMaxHeight(12);
+                opening.prefWidthProperty().bind(label.widthProperty().subtract(32));
+                label.setGraphic(opening); label.setContentDisplay(ContentDisplay.TOP); label.setGraphicTextGap(8);
+                HBox.setHgrow(label, Priority.ALWAYS);
+                bins.getChildren().add(label); binLabels[bin.column()] = label;
+            }
+            getChildren().addAll(canvas, bins);
+        }
         @Override protected void layoutChildren() { draw(); }
         void draw() {
             double width = getWidth(), height = getHeight();
             if (width <= 0 || height <= 0) return;
             canvas.setWidth(width); canvas.setHeight(height);
             GraphicsContext g = canvas.getGraphicsContext2D();
-            paintScenery(g,width,height);
+            g.clearRect(0, 0, width, height);
+            g.setFill(Color.web("#091a2b", .88)); g.fillRect(0, 0, width, height);
+            g.setStroke(Color.web("#557b91")); g.setLineWidth(2); g.strokeRect(1,1,width-2,height-2);
             double laneWidth = width / 4;
             g.setStroke(Color.web("#ffffff", .28)); g.setLineWidth(1);
-            for (int i = 1; i < 4; i++) g.strokeLine(i * laneWidth, 0, i * laneWidth, height - 85);
-            bins.resizeRelocate(8, height - 85, width - 16, 77);
+            for (int i = 1; i < 4; i++) g.strokeLine(i * laneWidth, 0, i * laneWidth, height - 104);
+            bins.resizeRelocate(0, height - 104, width, 100);
             var item = game.getDisplayItem().orElse(null);
             for (int i = 0; i < 4; i++) {
                 var result = game.getLastResult().orElse(null);
@@ -358,9 +362,9 @@ public final class GameScreen extends BorderPane {
                 tile = assets.itemTile(item.id(), item.name()); tileId = item.id();
                 getChildren().add(tile);
             }
-            double tileWidth = Math.min(190, laneWidth - 20);
-            tile.resizeRelocate(item.column() * laneWidth + (laneWidth - tileWidth) / 2,
-                10 + item.y() * Math.max(0, height - 175), tileWidth, 74);
+            double tileWidth = Math.min(156, Math.floor(laneWidth - 20));
+            tile.resizeRelocate(Math.floor(item.column() * laneWidth + (laneWidth - tileWidth) / 2),
+                Math.floor(10 + item.y() * Math.max(0, height - 198)), tileWidth, 84);
             for (int i = 0; i < 4; i++) {
                 binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("selected"), i == item.column());
             }

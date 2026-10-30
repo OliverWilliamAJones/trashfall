@@ -1,6 +1,8 @@
 package org.binfinite.trashfall.fx;
 
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -28,10 +30,22 @@ public final class AssetManager {
         tile.setAlignment(Pos.CENTER);
         image("/assets/trash/" + id + ".png").ifPresent(image -> {
             ImageView sprite = new ImageView(image);
-            sprite.setFitWidth(44); sprite.setFitHeight(44); sprite.setPreserveRatio(true);
+            sprite.setFitWidth(48); sprite.setFitHeight(48); sprite.setPreserveRatio(true); sprite.setSmooth(false);
+            tile.setText(""); // The fixed name area above the board still shows the full condition.
             tile.setGraphic(sprite);
         });
         tile.setAccessibleText(name);
         return tile;
+    }
+
+    /** Small source-sheet regions at integer scale, with a working text fallback. */
+    Node uiIcon(int x, int y, int width, int height, int scale, String fallback) {
+        var sheet = image("/assets/ui/flatus/gdp_icons.png");
+        if (sheet.isEmpty()) return new Label(fallback);
+        ImageView icon = new ImageView(sheet.get());
+        icon.setViewport(new Rectangle2D(x, y, width, height));
+        icon.setFitWidth(width * scale); icon.setFitHeight(height * scale);
+        icon.setSmooth(false); icon.setMouseTransparent(true);
+        return icon;
     }
 }

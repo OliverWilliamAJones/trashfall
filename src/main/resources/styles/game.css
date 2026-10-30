@@ -45,3 +45,55 @@
 
 .best-score { -fx-font-size: 14px; -fx-text-fill: #a5ead5; }
 .infinite-details { -fx-font-size: 12px; -fx-text-fill: #d0dfe7; }
+
+/* Side HUD sample: a single square navy/teal frame system, scoped to gameplay. */
+.gameplay-hud {
+    -fx-background-color: #0e2031;
+    -fx-border-color: #568098, #203d50;
+    -fx-border-insets: 0, 3;
+    -fx-border-width: 2, 1;
+    -fx-padding: 10;
+}
+.gameplay-hud .label { -fx-font-size: 13px; }
+.gameplay-hud .hud-hp { -fx-font-size: 11px; -fx-text-fill: #aec2cf; }
+.gameplay-hud .hud-number { -fx-font-size: 21px; -fx-font-weight: bold; }
+.gameplay-hud .hud-metric { -fx-background-color: #152d40; -fx-border-color: #38576b; -fx-padding: 2 8; }
+.gameplay-hud .hud-metric-name { -fx-font-weight: bold; }
+.gameplay-hud .hud-mode { -fx-text-fill: #8ee0c8; -fx-font-weight: bold; }
+.gameplay-hud .hud-setting { -fx-font-size: 20px; -fx-font-weight: bold; }
+.gameplay-hud .hud-context { -fx-padding: 6 0 0 0; }
+.gameplay-hud .hud-details { -fx-font-size: 12px; -fx-text-fill: #d0dfe7; }
+.gameplay-hud .hud-next { -fx-font-size: 12px; -fx-text-fill: #aec2cf; }
+.gameplay-hud .effect-row { -fx-background-color: #142839; -fx-border-color: #2c4658; -fx-padding: 3 5; }
+.gameplay-hud .effect-row:active { -fx-border-color: #8ee0c8; -fx-background-color: #203e48; }
+.gameplay-hud .effect-name { -fx-font-size: 12px; }
+.gameplay-hud .effect-value { -fx-font-size: 12px; -fx-min-width: 32px; -fx-alignment: center-right; }
+.gameplay-hud .effect-icon { -fx-font-size: 19px; -fx-font-weight: bold; -fx-min-width: 24px; }
+.gameplay-hud .button, .gameplay-controls .button {
+    -fx-background-radius: 0; -fx-border-radius: 0; -fx-border-width: 2;
+    -fx-border-color: #557b91; -fx-padding: 7 10; -fx-font-size: 13px;
+}
+.gameplay-hud .hud-pause { -fx-padding: 6 5; -fx-font-size: 12px; -fx-graphic-text-gap: 3px; }
+.gameplay-hud .button:hover, .gameplay-controls .button:hover { -fx-opacity: 1; -fx-border-color: #a5ead5; }
+.gameplay-hud .button:pressed, .gameplay-controls .button:pressed { -fx-background-color: #416473; }
+.gameplay-hud .button:focused, .gameplay-controls .button:focused { -fx-border-color: white; }
+.playfield .current-item {
+    -fx-font-size: 17px; -fx-font-weight: bold; -fx-padding: 6 12;
+    -fx-background-color: #0e2031; -fx-border-color: #38576b; -fx-border-width: 1;
+}
+.playfield .item-tile { -fx-font-size: 13px; -fx-padding: 6; -fx-background-radius: 0; -fx-border-radius: 0; -fx-effect: null; }
+.playfield .bin {
+    -fx-background-radius: 0; -fx-border-radius: 0; -fx-background-insets: 4;
+    -fx-border-insets: 4; -fx-border-width: 3; -fx-border-color: #587084;
+    -fx-font-size: 13px; -fx-padding: 12 7 5 7; -fx-text-alignment: center;
+}
+.playfield .bin:selected { -fx-border-color: white; -fx-effect: null; }
+.playfield .bin:answer { -fx-border-color: #8ee0c8; }
+.playfield .bin:incorrect { -fx-background-color: #a73535; }
+.gameplay-footer { -fx-background-color: #0e2031; -fx-padding: 2 6 5 6; }
+.gameplay-footer .feedback { -fx-font-size: 14px; -fx-text-alignment: center; }
+.gameplay-footer .reward-announcement { -fx-font-size: 13px; -fx-text-fill: #ffe6a3; }
+.gameplay-footer .control-hint { -fx-font-size: 11px; -fx-text-fill: #aec2cf; }
+.playfield .bin-opening { -fx-background-color: #091a2b; -fx-border-color: #afc0c6; -fx-border-width: 3 2 1 2; }
+.arcade-session .overlay-panel { -fx-background-radius: 0; -fx-border-color: #557b91; -fx-border-width: 2; }
+.arcade-session .gameplay-overlay .button { -fx-background-radius: 0; -fx-border-radius: 0; }

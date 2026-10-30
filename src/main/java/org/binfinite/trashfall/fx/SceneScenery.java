@@ -26,7 +26,13 @@ final class SceneScenery {
             g.setFill(base); g.fillRect(0, 0, w, h);
             var background = assets.image("/assets/backgrounds/" + theme + ".png");
             if (background.isPresent()) {
-                g.drawImage(background.get(), 0, 0, w, h);
+                // Fit inside the scenery layer without distorting future artwork.
+                var image = background.get();
+                double scale = Math.min(w / image.getWidth(), h / image.getHeight());
+                if (scale >= 1) scale = Math.floor(scale);
+                double imageWidth = image.getWidth() * scale, imageHeight = image.getHeight() * scale;
+                g.setImageSmoothing(false);
+                g.drawImage(image, Math.floor((w-imageWidth)/2), Math.floor((h-imageHeight)/2), imageWidth, imageHeight);
                 g.setFill(Color.web("#102235", .35)); g.fillRect(0, 0, w, h);
                 return;
             }

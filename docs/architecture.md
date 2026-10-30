@@ -42,7 +42,7 @@ On landing, the engine calls `TrashBin.accepts(active)` and the overridden categ
 
 `TrashFallApp` assembles the GUI. `GameController` translates keyboard events and animation pulses. It resets timing on transitions/focus changes and discards frames longer than 0.25 seconds instead of catching up after a stall. `FreshKeys` rejects repeated presses until release, retaining a release barrier across focus/screen changes. A key released outside the window may need one press/release to clear that barrier when returning.
 
-`GameScreen` builds menus, feedback, cards and a resizable board. Its small inner `Board` translates normalized coordinates to pixels and draws themed shapes. `AssetManager` caches optional classpath images, including missing results, and supplies labeled neutral fallbacks. `Launcher` is the plain main class used by the packaged executable.
+`GameScreen` builds menus, feedback, cards and the centered gameplay assembly. Its inner `Board` translates normalized coordinates to pixels; a separate inner `Scenery` pane renders background/litter transitions behind it. `GameplayHud` reads immutable engine data into fixed right-panel fields and effect rows. These nodes are retained across pause and scenery changes. See [side HUD layout](side-hud-layout.md). `AssetManager` caches optional classpath images, including missing results, and supplies labeled neutral fallbacks. `Launcher` is the plain main class used by the packaged executable.
 
 ## State transitions
 
