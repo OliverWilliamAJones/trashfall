@@ -1,34 +1,18 @@
-# Replacing placeholder art
+# Artwork resources
 
-No external art is required. JavaFX draws the backgrounds and bins, and `AssetManager` creates neutral labeled item tiles. Missing or unreadable images use those fallbacks. The current item's full name remains visible above the board even after adding sprites.
+The approved artwork is bundled under src/main/resources/assets and works offline. Restart after changing resources because images are cached. Rebuild the Windows package after any art, font, CSS or code change.
 
-Put source images inside `src/main/resources/assets/`. They become classpath resources in the application JAR. Never reference a Downloads folder or an absolute machine path.
+- trash/<catalog-id>.png: 13 transparent 112 x 112 item canvases.
+- bins/green.png, blue.png, gray.png, amber.png: four 144 x 144 bins with built-in symbols.
+- backgrounds/hospital.png, school.png, mall.png, beach.png, city.png: distinct clean scenery images.
+- backgrounds/litter.properties: 16 source-normalized ground positions per setting, four cleanup groups each.
+- ui/arcade/: matching 32px UI icons and frames/ nine-slice resources.
+- fonts/: Pixelify Sans Regular/Bold plus OFL license.
 
-| Resource path beneath assets/ | Suggested dimensions | Requirements |
-|---|---|---|
-| trash/banana-peel.png | 256 × 256 | Transparent PNG |
-| trash/food-scrap.png | 256 × 256 | Transparent PNG |
-| trash/dry-leaf.png | 256 × 256 | Transparent PNG |
-| trash/coffee-grounds.png | 256 × 256 | Grounds without a pod |
-| trash/plastic-bottle.png | 256 × 256 | Clean empty drink bottle |
-| trash/aluminum-can.png | 256 × 256 | Empty drink can |
-| trash/newspaper.png | 256 × 256 | Clean paper |
-| trash/cardboard-box.png | 256 × 256 | Clean cardboard |
-| trash/snack-wrapper.png | 256 × 256 | Multilayer wrapper |
-| trash/ceramic-cup.png | 256 × 256 | Broken ceramic, non-graphic depiction |
-| trash/battery.png | 256 × 256 | Rechargeable lithium-ion battery |
-| trash/discarded-electronics.png | 256 × 256 | Broken phone |
-| trash/contaminated-dressing.png | 256 × 256 | Simple clinical dressing symbol, no graphic imagery |
-| backgrounds/hospital.png | 1600 × 900 | Opaque, quiet background |
-| backgrounds/school.png | 1600 × 900 | Opaque, quiet background |
-| backgrounds/mall.png | 1600 × 900 | Opaque, quiet background |
-| backgrounds/beach.png | 1600 × 900 | Opaque, quiet background |
-| backgrounds/city.png | 1600 × 900 | Opaque, quiet background |
+Do not bake text or rubbish into background replacements. Keep asset IDs and educational conditions consistent with the existing catalog. Display names can be shortened in AssetManager without changing model names or classification. Category colors are reinforced with symbols, live text and accessible names.
 
-All trash images should have transparent margins and remain recognizable at roughly 44 × 44 display pixels. Keep labels as JavaFX text. Do not tint items by their correct category or encode answers in their borders. Backgrounds stretch to the board and receive a dark overlay; keep important details away from edges and do not embed text.
+AssetManager trims transparent margins in memory and fits art inside its target box. The new sources are large enough for the approved 112px item treatment. Smaller lanes can shrink a sprite rather than allowing overflow. Smoothing is disabled. Missing trash PNGs retain one name-label fallback.
 
-IDs match `TrashCatalog` and theme IDs match `StandardLevels`. To add an item, implement a shallow `Trash` subclass, register its constructor, research its explanation, add it to appropriate level pools and update tests/docs. Add credit and license details for any external art.
+Board, HUD, item label and footer must stay opaque. Frames use 8px nine-slice borders. Keep control padding consistent across focus/press states. Gameplay cover cropping and litter coordinates must share the same transform; cleanup review uses the complete scene.
 
-Restart after replacing assets because images are cached for the session. Rebuild the Windows package after any code, CSS or image change.
-
-The current litter overlays and pixel cleanup frame are drawn in SceneScenery and CleanupPresentation. No image assets are required. Both gameplay and Before/After use the same scenery renderer.
+See [integration notes](approved-art-integration.md), [credits](asset-credits.md) and [architecture](architecture.md). Older sample-layout documents describe the previous art; this document and integration notes supersede their asset dimensions and placeholder status.

@@ -1,7 +1,33 @@
 # Asset credits
 
-No downloaded artwork, generated images, external audio, icon fonts or third-party visual assets are used. Placeholder backgrounds are JavaFX shapes; tiles and bins are styled controls created for TrashFall. Fonts come from the operating system and are not redistributed as font files.
+## Approved TrashFall artwork
 
-Runtime components are OpenJDK (the selected packaging JDK) and OpenJFX. Preserve their bundled runtime legal notices when distributing the app folder. Maven and JUnit are development dependencies, not artwork.
+The current five scenery backgrounds, 13 trash illustrations and four matching bins are original project artwork approved for TrashFall. The background compositions and palettes were developed separately for Hospital, School, Shopping Mall, Beach and City Streets. Backgrounds contain no baked-in litter. Item PNGs were normalized to 112 x 112 and bin PNGs to 144 x 144, with hard alpha edges and a 2x pixel grid. These are pixel-style illustrations, not a claim of hand-pixelled authorship or a rigorously indexed palette.
 
-When adding outside assets, record the title, creator, original URL, license, modifications and required attribution here before distributing a new package.
+The Clean Arcade icons and nine-slice frames are original grid drawings supplied with the project artwork. Runtime icons are 32px PNGs; frame sources are 48px PNGs with 8px nine-slice corners. No third-party sprite pack is required for the current interface. The previous Flatus CC0 sheet remains available as a compatibility resource for the existing uiIcon helper and test; its notices are retained at assets/ui/flatus. Current gameplay uses assets/ui/arcade instead.
+
+## Bundled font
+
+Pixelify Sans Regular and Bold: Copyright 2021 The Pixelify Sans Project Authors. Licensed under SIL Open Font License 1.1. Static unmodified TTFs and the complete OFL license are included under assets/fonts. They are loaded from the application JAR and do not need installation or internet access.
+
+- Source: https://github.com/eifetx/Pixelify-Sans/tree/main/fonts/ttf
+- License: https://github.com/google/fonts/blob/main/ofl/pixelifysans/OFL.txt
+
+Long educational text uses the existing operating-system font, which is not redistributed.
+
+## Visual research references
+
+These places informed the original background concepts; no reference photograph is bundled as a game asset:
+
+- Hospital garden/bridges: https://cpgcorp.com.sg/project/khoo-teck-puat-hospital/
+- Mall atrium/galleries: https://www.safdiearchitects.com/projects/jewel-changi-airport
+- Beach shoreline/sunset: https://www.philippines.travel/activities/beaches
+- City heritage architecture: https://whc.unesco.org/en/list/502
+
+## Legacy sample
+
+Generic Dark Pixel UI by Flatus, CC0: https://flatus.itch.io/generic-dark-pixel-ui . The unchanged gdp_icons.png and its NOTICE/CC0 license remain in assets/ui/flatus. The earlier scripts/draw-sample-art.py is historical authoring code for the replaced sample art; do not run it to regenerate the approved files.
+
+## Runtime
+
+OpenJDK and OpenJFX retain their bundled legal notices in the application runtime. Maven and JUnit are development dependencies, not artwork.

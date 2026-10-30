@@ -45,3 +45,218 @@
 
 .best-score { -fx-font-size: 14px; -fx-text-fill: #a5ead5; }
 .infinite-details { -fx-font-size: 12px; -fx-text-fill: #d0dfe7; }
+
+/* Side HUD sample: a single square navy/teal frame system, scoped to gameplay. */
+.gameplay-hud {
+    -fx-background-color: #0e2031;
+    -fx-border-color: #568098, #203d50;
+    -fx-border-insets: 0, 3;
+    -fx-border-width: 2, 1;
+    -fx-padding: 10;
+}
+.gameplay-hud .label { -fx-font-size: 13px; }
+.gameplay-hud .hud-hp { -fx-font-size: 11px; -fx-text-fill: #aec2cf; }
+.gameplay-hud .hud-number { -fx-font-size: 21px; -fx-font-weight: bold; }
+.gameplay-hud .hud-metric { -fx-background-color: #152d40; -fx-border-color: #38576b; -fx-padding: 2 8; }
+.gameplay-hud .hud-metric-name { -fx-font-weight: bold; }
+.gameplay-hud .hud-mode { -fx-text-fill: #8ee0c8; -fx-font-weight: bold; }
+.gameplay-hud .hud-setting { -fx-font-size: 20px; -fx-font-weight: bold; }
+.gameplay-hud .hud-context { -fx-padding: 6 0 0 0; }
+.gameplay-hud .hud-details { -fx-font-size: 12px; -fx-text-fill: #d0dfe7; }
+.gameplay-hud .hud-next { -fx-font-size: 12px; -fx-text-fill: #aec2cf; }
+.gameplay-hud .effect-row { -fx-background-color: #142839; -fx-border-color: #2c4658; -fx-padding: 3 5; }
+.gameplay-hud .effect-row:active { -fx-border-color: #8ee0c8; -fx-background-color: #203e48; }
+.gameplay-hud .effect-name { -fx-font-size: 12px; }
+.gameplay-hud .effect-value { -fx-font-size: 12px; -fx-min-width: 32px; -fx-alignment: center-right; }
+.gameplay-hud .effect-icon { -fx-font-size: 19px; -fx-font-weight: bold; -fx-min-width: 24px; }
+.gameplay-hud .button, .gameplay-controls .button {
+    -fx-background-radius: 0; -fx-border-radius: 0; -fx-border-width: 2;
+    -fx-border-color: #557b91; -fx-padding: 7 10; -fx-font-size: 13px;
+}
+.gameplay-hud .hud-pause { -fx-padding: 6 5; -fx-font-size: 12px; -fx-graphic-text-gap: 3px; }
+.gameplay-hud .button:hover, .gameplay-controls .button:hover { -fx-opacity: 1; -fx-border-color: #a5ead5; }
+.gameplay-hud .button:pressed, .gameplay-controls .button:pressed { -fx-background-color: #416473; }
+.gameplay-hud .button:focused, .gameplay-controls .button:focused { -fx-border-color: white; }
+.playfield .current-item {
+    -fx-font-size: 17px; -fx-font-weight: bold; -fx-padding: 6 12;
+    -fx-background-color: #0e2031; -fx-border-color: #38576b; -fx-border-width: 1;
+}
+.playfield .item-tile { -fx-font-size: 13px; -fx-padding: 6; -fx-background-radius: 0; -fx-border-radius: 0; -fx-effect: null; }
+.playfield .bin {
+    -fx-background-radius: 0; -fx-border-radius: 0; -fx-background-insets: 4;
+    -fx-border-insets: 4; -fx-border-width: 3; -fx-border-color: #587084;
+    -fx-font-size: 13px; -fx-padding: 12 7 5 7; -fx-text-alignment: center;
+}
+.playfield .bin:selected { -fx-border-color: white; -fx-effect: null; }
+.playfield .bin:answer { -fx-border-color: #8ee0c8; }
+.playfield .bin:incorrect { -fx-background-color: #a73535; }
+.gameplay-footer { -fx-background-color: #0e2031; -fx-padding: 2 6 5 6; }
+.gameplay-footer .feedback { -fx-font-size: 14px; -fx-text-alignment: center; }
+.gameplay-footer .reward-announcement { -fx-font-size: 13px; -fx-text-fill: #ffe6a3; }
+.gameplay-footer .control-hint { -fx-font-size: 11px; -fx-text-fill: #aec2cf; }
+.playfield .bin-opening { -fx-background-color: #091a2b; -fx-border-color: #afc0c6; -fx-border-width: 3 2 1 2; }
+.arcade-session .overlay-panel { -fx-background-radius: 0; -fx-border-color: #557b91; -fx-border-width: 2; }
+.arcade-session .gameplay-overlay .button { -fx-background-radius: 0; -fx-border-radius: 0; }
+
+/* Gameplay art sample. Menus retain their existing typography and dimensions. */
+.gameplay-hud .label { -fx-font-size: 14px; }
+.gameplay-hud .hud-number { -fx-font-size: 24px; }
+.gameplay-hud .hud-hp { -fx-font-size: 12px; }
+.gameplay-hud .hud-details, .gameplay-hud .hud-next { -fx-font-size: 13px; }
+.gameplay-hud .hud-setting { -fx-font-size: 22px; }
+.gameplay-hud .effect-name, .gameplay-hud .effect-value { -fx-font-size: 13px; }
+.gameplay-hud .effect-icon { -fx-font-size: 21px; }
+.playfield .sprite-item { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; }
+.playfield .bin {
+    -fx-background-color: transparent; -fx-background-repeat: no-repeat; -fx-background-position: center;
+    -fx-background-size: contain; -fx-padding: 22 5 8 5; -fx-font-size: 12px;
+    -fx-border-color: transparent; -fx-text-fill: white;
+}
+.playfield .bin-symbol { -fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #f3eedb; }
+.playfield .bin:incorrect { -fx-background-color: #a7353566; -fx-border-color: #ff9a8b; }
+
+.playfield .bin { -fx-background-image: none; -fx-padding: 0 4 4 4; }
+
+/* Object labels and responsive HUD polish; scoped to gameplay only. */
+.gameplay-hud .label { -fx-font-size: 17px; }
+.gameplay-hud .hud-number { -fx-font-size: 30px; }
+.gameplay-hud .hud-hp { -fx-font-size: 13px; }
+.gameplay-hud .hud-details, .gameplay-hud .hud-next { -fx-font-size: 15px; }
+.gameplay-hud .hud-setting { -fx-font-size: 24px; }
+.gameplay-hud .effect-name, .gameplay-hud .effect-value { -fx-font-size: 15px; }
+.gameplay-hud .hud-metric { -fx-background-color: transparent; -fx-border-color: transparent transparent #2c4658 transparent; -fx-padding: 2 4; }
+.gameplay-hud .effect-row { -fx-background-color: transparent; -fx-border-color: transparent; }
+.gameplay-hud .effect-row:active { -fx-background-color: #203e48; -fx-border-color: transparent; }
+.gameplay-hud:compact .label { -fx-font-size: 14px; }
+.gameplay-hud:compact .hud-number { -fx-font-size: 26px; }
+.gameplay-hud:compact .hud-hp { -fx-font-size: 12px; }
+.gameplay-hud:compact .hud-setting { -fx-font-size: 21px; }
+.gameplay-hud:compact .hud-details, .gameplay-hud:compact .hud-next { -fx-font-size: 13px; }
+.gameplay-hud:compact .effect-name, .gameplay-hud:compact .effect-value { -fx-font-size: 13px; }
+.playfield .floating-item-name {
+    -fx-background-color: #102333; -fx-border-color: #90b3bd; -fx-border-width: 1;
+    -fx-padding: 7 9; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #f2eedf;
+}
+.playfield .fallback-item-name { -fx-background-color: #e9e4d6; -fx-text-fill: #172c3b; -fx-border-color: #faf4e4; }
+.playfield .bin { -fx-font-size: 13px; }
+.playfield .bin-symbol { -fx-font-size: 23px; }
+
+/* Approved Clean Arcade family. Final overrides for shared screens and gameplay. */
+.root { -fx-font-family: "Segoe UI", sans-serif; -fx-font-size: 18px; }
+.title, .hero, .menu-title, .card-title { -fx-font-family: "Pixelify Sans"; }
+.title { -fx-font-size: 32px; } .menu-title { -fx-font-size: 80px; }
+.paragraph { -fx-font-size: 18px; } .muted { -fx-font-size: 16px; }
+.button { -fx-background-color: transparent; -fx-background-radius: 0; -fx-border-radius: 0;
+ -fx-border-color: transparent; -fx-border-width: 0; -fx-border-insets: 0;
+ -fx-border-image-slice: 8 fill; -fx-border-image-width: 8; -fx-border-image-repeat: no-repeat;
+ -fx-font-family: "Pixelify Sans"; -fx-font-size: 22px; -fx-padding: 12 20; -fx-min-height: 48; -fx-opacity: 1; }
+.button.primary { -fx-text-fill: #091522; }
+.button.secondary { -fx-text-fill: #F2F3DF; }
+.button:focused { -fx-padding: 12 20; -fx-border-color: transparent; }
+.menu-button { -fx-font-size: 28px; -fx-min-height: 64; }
+.level-entry { -fx-font-family: "Segoe UI"; -fx-font-size: 18px; }
+.level-entry:disabled { -fx-opacity: 1; -fx-text-fill: #A8C0CD; }
+.learning-card, .overlay-panel, .arcade-session .overlay-panel, .gameplay-hud, .gameplay-footer {
+ -fx-background-color: #102839; -fx-background-radius: 0; -fx-border-color: transparent;
+ -fx-border-width: 0; -fx-border-insets: 0; -fx-border-image-slice: 8 fill;
+ -fx-border-image-width: 8; -fx-border-image-repeat: no-repeat; }
+.learning-card { -fx-border-image-source: url('../assets/ui/arcade/frames/panel-card.png'); -fx-padding: 20; }
+.overlay-panel, .arcade-session .overlay-panel { -fx-border-image-source: url('../assets/ui/arcade/frames/panel-modal.png'); }
+.gameplay-hud { -fx-border-image-source: url('../assets/ui/arcade/frames/panel-hud.png'); -fx-padding: 12; }
+.gameplay-footer { -fx-border-image-source: url('../assets/ui/arcade/frames/panel-board.png'); -fx-background-color: #0C2030; -fx-padding: 8 10; }
+.gameplay-footer .feedback { -fx-font-size: 18px; }
+.gameplay-footer .reward-announcement { -fx-font-size: 16px; }
+.gameplay-footer .control-hint { -fx-font-size: 16px; }
+.gameplay-hud .label { -fx-font-size: 18px; }
+.gameplay-hud .hud-number { -fx-font-family: "Pixelify Sans"; -fx-font-size: 32px; }
+.gameplay-hud .hud-setting { -fx-font-family: "Pixelify Sans"; -fx-font-size: 26px; }
+.gameplay-hud .hud-hp { -fx-font-size: 12px; }
+.gameplay-hud .hud-details, .gameplay-hud .hud-next { -fx-font-size: 16px; }
+.gameplay-hud .effect-name, .gameplay-hud .effect-value { -fx-font-size: 16px; }
+.gameplay-hud:compact .label { -fx-font-size: 16px; }
+.gameplay-hud:compact .hud-number { -fx-font-size: 28px; }
+.gameplay-hud:compact .hud-setting { -fx-font-size: 22px; }
+.gameplay-hud:compact .hud-hp { -fx-font-size: 12px; }
+.gameplay-hud:compact .hud-details, .gameplay-hud:compact .hud-next { -fx-font-size: 14px; }
+.gameplay-hud:compact .effect-name, .gameplay-hud:compact .effect-value { -fx-font-size: 15px; }
+.gameplay-hud .button, .gameplay-controls .button { -fx-border-color: transparent; -fx-border-width: 0; -fx-border-insets: 0; -fx-font-size: 16px; -fx-padding: 8 10; -fx-min-height: 44; -fx-opacity: 1; }
+.gameplay-hud .button:focused, .gameplay-controls .button:focused { -fx-padding: 8 10; -fx-border-color: transparent; }
+.gameplay-hud .hud-pause { -fx-padding: 6 8; -fx-font-size: 14px; }
+.gameplay-hud .effect-row:active { -fx-background-color: #224658; }
+.playfield .floating-item-name { -fx-background-color: #102839; -fx-text-fill: #F2F3DF; -fx-font-size: 20px;
+ -fx-border-image-source: url('../assets/ui/arcade/frames/panel-tooltip.png'); -fx-border-image-slice: 8 fill; -fx-border-image-width: 8; -fx-border-image-repeat: no-repeat; -fx-border-color: transparent; -fx-padding: 10 12; }
+.playfield .bin { -fx-font-family: "Pixelify Sans"; -fx-font-size: 18px; }
+.progress-bar > .track { -fx-background-color: #091522; -fx-border-color: #466B83; -fx-border-radius: 0; -fx-background-radius: 0; }
+.progress-bar > .bar { -fx-background-color: #76E3BD; -fx-background-radius: 0; }
+
+.button.primary { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-primary-normal.png'); }
+.button.primary:hover { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-primary-hover.png'); }
+.button.primary:focused { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-primary-focused.png'); }
+.button.primary:pressed { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-primary-pressed.png'); }
+.button.primary:disabled { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-primary-disabled.png'); }
+.button.secondary { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-normal.png'); }
+.button.secondary:hover { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-hover.png'); }
+.button.secondary:focused { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-focused.png'); }
+.button.secondary:pressed { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-pressed.png'); }
+.button.secondary:disabled { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-disabled.png'); }/* Scoped menu revamp: neutral navy backdrop, existing Clean Arcade frame resources. */
+.menu-page { -fx-background-color: linear-gradient(to bottom right,#0c2638,#081522); -fx-padding: 18; -fx-border-color: #385e77; -fx-border-width: 2; }
+.menu-page .brand-label { -fx-font-family: "Pixelify Sans"; -fx-font-size: 23px; -fx-text-fill: #7ee6c5; }
+.menu-page .page-title { -fx-font-family: "Pixelify Sans"; -fx-font-size: 40px; -fx-font-weight: bold; }
+.menu-page .section-title, .menu-page .card-heading { -fx-font-family: "Pixelify Sans"; -fx-font-size: 25px; -fx-text-fill: #f3efdf; }
+.menu-page .paragraph { -fx-font-size: 18px; }
+.menu-page .reading-panel { -fx-padding: 18; -fx-spacing: 14; -fx-background-color: #102839; }
+.menu-page .environment-card { -fx-border-image-source: url('../assets/ui/arcade/frames/panel-card.png'); -fx-padding: 14; -fx-min-height: 230; -fx-alignment: top-left; }
+.menu-page .environment-card:hover { -fx-border-color: #8db8cb; }
+.menu-page .environment-card:focused { -fx-border-color: #a1ffe1; -fx-border-width: 3; -fx-border-insets: 0; -fx-padding: 14; }
+.menu-page .environment-card.completed .card-status { -fx-text-fill: #8aebc4; }
+.menu-page .environment-card:disabled { -fx-opacity: .8; }
+.menu-page .card-status { -fx-font-family: "Pixelify Sans"; -fx-font-size: 20px; }
+.menu-page .lock-reason { -fx-font-size: 15px; -fx-text-fill: #bacbd8; }
+.menu-page .developer-section { -fx-padding: 10; -fx-border-color: #375b6d; }
+.menu-page .action-bar { -fx-padding: 10 0 0 0; }
+.menu-page .key-cap { -fx-font-family: "Pixelify Sans"; -fx-font-size: 28px; -fx-background-color: #294657; -fx-border-color: #6c8d9b; -fx-padding: 12 20; }
+.menu-page .bin-example-name { -fx-font-size: 14px; }
+.menu-page .tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: #0a1e2d; }
+.menu-page .tab { -fx-background-color: #1d3a4e; -fx-padding: 10 14; }
+.menu-page .tab .tab-label { -fx-font-family: "Pixelify Sans"; -fx-font-size: 23px; -fx-text-fill: #c8dfeb; }
+.menu-page .tab:selected { -fx-background-color: #2c635e; -fx-border-color: #8eeac5; -fx-border-width: 0 0 3 0; }
+.menu-page .score-number, .menu-page .score-best { -fx-font-family: "Pixelify Sans"; -fx-font-size: 30px; -fx-text-fill: #8fe6c4; }
+.menu-page .score-date { -fx-font-size: 18px; }
+.menu-page .score-rows { -fx-padding: 20; -fx-background-color: #0d2132; }
+.menu-page .continue-action { -fx-border-image-source: url('../assets/ui/arcade/frames/button-primary-normal.png'); -fx-text-fill: #081e27; }
+.cleanup-page .toggle-button { -fx-font-family: "Pixelify Sans"; -fx-font-size: 23px; -fx-padding: 12 24; -fx-background-radius: 0; -fx-background-color: #18384c; -fx-text-fill: #c9deec; -fx-border-color: #527d95; -fx-border-width: 2; }
+.cleanup-page .toggle-button:selected { -fx-background-color: #7be5c0; -fx-text-fill: #092637; }
+.cleanup-page .toggle-button:focused { -fx-border-color: white; -fx-border-width: 2; }
+.playfield .bin .text { -fx-background-color: #0c2030; }
+
+.menu-page .bin-example-name { -fx-font-size: 14px; -fx-min-width: 0; -fx-max-width: infinity; }
+.menu-page .environment-card:disabled .label { -fx-opacity: 1; -fx-text-fill: #b9cedb; }
+.playfield .bin { -fx-background-color: #0c2030; -fx-background-insets: 148 4 4 4; }
+
+.menu-page .environment-card .card-heading { -fx-font-size: 23px; -fx-min-height: 30px; -fx-pref-height: 30px; -fx-max-height: 30px; }
+.menu-page .environment-card:disabled { -fx-opacity: 1; }
+.menu-page .combo-box { -fx-background-color: #244253; -fx-border-color: #668b9d; -fx-background-radius: 0; -fx-padding: 4; }
+.menu-page .combo-box .list-cell { -fx-text-fill: #e8f2ec; -fx-font-family: "Pixelify Sans"; -fx-font-size: 21px; }
+.menu-page .combo-box-popup .list-view .list-cell { -fx-background-color: #18384c; -fx-text-fill: #e8f2ec; }
+.menu-page .combo-box-popup .list-view .list-cell:selected { -fx-background-color: #36796f; }
+
+/* Pixel typography applies to reading copy and popup controls as well as headings. */
+.root, .label, .button, .toggle-button, .list-cell, .tab-label, .tooltip,
+.text-input, .combo-box, .level-entry { -fx-font-family: "Pixelify Sans"; }
+.paragraph, .menu-page .paragraph { -fx-font-size: 20px; -fx-font-weight: normal; -fx-line-spacing: 3; }
+.muted, .control-hint, .example-caption, .menu-page .lock-reason,
+.menu-page .bin-example-name { -fx-font-size: 16px; -fx-font-weight: normal; }
+.tooltip, .combo-box-popup .list-cell { -fx-font-family: "Pixelify Sans"; -fx-font-size: 18px; }
+.gameplay-hud .hud-hp, .gameplay-hud:compact .hud-hp,
+.gameplay-hud:compact .hud-details, .gameplay-hud:compact .hud-next,
+.gameplay-hud:compact .effect-name, .gameplay-hud:compact .effect-value { -fx-font-size: 16px; }
+.gameplay-hud .hud-pause { -fx-font-size: 16px; }
+.gameplay-footer .feedback { -fx-font-family: "Pixelify Sans"; -fx-font-size: 18px; -fx-font-weight: normal; -fx-padding: 0 8; }
+.gameplay-footer .control-hint { -fx-font-family: "Pixelify Sans"; -fx-font-size: 16px; }
+.gameplay-footer .reward-announcement { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #b6ffdc; }
+.reward-badge { -fx-background-color: #17394a; -fx-border-color: #79cdb6; -fx-border-width: 1; -fx-padding: 1 12; }
+.help-card { -fx-background-color: #0c2030; -fx-border-color: #466b83; -fx-border-width: 1; -fx-padding: 14; }
+.help-card .card-heading { -fx-font-size: 22px; }
+.help-card .example-caption { -fx-text-fill: #bcd8dc; }
+.help-card .bin-example-name { -fx-alignment: center; }
+.eyebrow, .best-score, .infinite-details, .power-up-status { -fx-font-size: 16px; }

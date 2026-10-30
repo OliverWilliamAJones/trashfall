@@ -1,6 +1,6 @@
 # Class diagram
 
-This diagram lists every production class. Method lists show the important public operations rather than every getter. `Board` is a private visual helper inside `GameScreen`.
+This diagram lists every production class. Method lists show the important public operations rather than every getter. `Board` and `Scenery` are private visual helpers inside `GameScreen`.
 
 ```mermaid
 classDiagram
@@ -242,6 +242,15 @@ classDiagram
         ~release(KeyCode key)
         ~screenChanged()
     }
+    class MenuViews {
+        ~selection() Node
+        ~help() Node
+        ~scores() Node
+        ~learning() Node
+    }
+    GameScreen --> MenuViews : local presentation
+    MenuViews --> GameEngine : reads and commands
+    MenuViews --> AssetManager
     class GameScreen {
         +render()
         +setActionHandler(Consumer actions)
@@ -264,6 +273,21 @@ classDiagram
     GameScreen --> GameEngine
     GameScreen --> AssetManager
     GameScreen *-- Board
+    class FallingItemView {
+        ~show(ItemView item, double width, double playableHeight)
+    }
+    Board *-- FallingItemView
+    FallingItemView --> AssetManager
+    FallingItemView ..> ItemView
+    class Scenery
+    class GameplayHud {
+        ~update(GameEngine game)
+    }
+    GameScreen *-- Scenery
+    GameScreen *-- GameplayHud
+    GameplayHud --> AssetManager
+    GameplayHud --> GameEngine : reads snapshots
+    Scenery --> SceneScenery
     class HighScoreEntry {
         <<record>>
         +board() String
@@ -324,4 +348,17 @@ classDiagram
     InfiniteSnapshot --> LevelConfig
     GameScreen ..> InfiniteSnapshot
     ConsoleRunner ..> InfiniteSnapshot
+    class FeedbackPresentation {
+        +observe(int attemptId, GameState state, SortResult result, RewardNotice notice)
+        +advance(double seconds, boolean running)
+        +clear()
+    }
+    class RewardToast {
+        +refresh(FeedbackPresentation clock)
+    }
+    GameScreen *-- FeedbackPresentation
+    GameScreen *-- RewardToast
+    FeedbackPresentation ..> SortResult
+    FeedbackPresentation ..> RewardNotice
+    RewardToast --> AssetManager
 ```

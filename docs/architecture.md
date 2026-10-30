@@ -42,7 +42,7 @@ On landing, the engine calls `TrashBin.accepts(active)` and the overridden categ
 
 `TrashFallApp` assembles the GUI. `GameController` translates keyboard events and animation pulses. It resets timing on transitions/focus changes and discards frames longer than 0.25 seconds instead of catching up after a stall. `FreshKeys` rejects repeated presses until release, retaining a release barrier across focus/screen changes. A key released outside the window may need one press/release to clear that barrier when returning.
 
-`GameScreen` builds menus, feedback, cards and a resizable board. Its small inner `Board` translates normalized coordinates to pixels and draws themed shapes. `AssetManager` caches optional classpath images, including missing results, and supplies labeled neutral fallbacks. `Launcher` is the plain main class used by the packaged executable.
+`GameScreen` builds menus, feedback, cards and the centered gameplay assembly. Its inner `Board` translates normalized coordinates to pixels; a separate inner `Scenery` pane renders background/litter transitions behind it. `GameplayHud` reads immutable engine data into fixed right-panel fields and effect rows. These nodes are retained across pause and scenery changes. See [side HUD layout](side-hud-layout.md). `AssetManager` caches optional classpath images, including missing results, and supplies labeled neutral fallbacks. `Launcher` is the plain main class used by the packaged executable.
 
 ## State transitions
 
@@ -107,3 +107,12 @@ CleanupProgress converts correct progress into a quarter stage; it owns no indep
 ## Infinite mode
 
 GameMode separates STANDARD from INFINITE; it is independent of the current visual setting. InfiniteConfig holds balance and generic item IDs. InfiniteScenes owns a five-setting bag, scene ordinal, scene cleanup and CLEANING / CLEAN_HOLD / TRANSITION timing. Its targets come from ordered standard-level data by ordinal. InfiniteSnapshot is an immutable view containing setting/timing/cleanup/speed data. GameEngine retains one sorting path, one Player, one PowerUps instance and one active Trash. It tracks spawn-time cleanup eligibility and finalizes an Infinite score once on death or explicit exit. Storage adds an Infinite board to the compatible version-1 format. See [Infinite rules](infinite-mode.md).
+
+`SceneScenery` draws the approved clean PNG for each setting plus its own normalized litter placement map from `assets/backgrounds/litter.properties`. Gameplay, cleanup review, first-clear reveal and Infinite share this renderer. Aspect-preserving cover transforms apply to both the image and its litter; review uses the complete 16:9 frame. Art, short display names, fonts and dimensions remain entirely in the JavaFX layer; full model names and educational conditions are preserved.
+
+`FallingItemView` presents an immutable ItemView inside the board. It owns only a cached sprite and one name label; it clamps label placement to the falling area without changing columns, y, landing, input or scoring. `GameplayHud` switches between compact and normal presentation on window resize; it reads the same loaded snapshots.
+
+`MenuViews` owns local help tabs, scoreboard filters and responsive card/learning composition. These are JavaFX presentation state, not engine modes. `GameScreen` still owns engine-screen routing; Before/After selection uses one ToggleGroup and never records scores or advances play.
+
+
+`FeedbackPresentation` is disposable JavaFX-layer state, with simulated running time, immutable sort-result identity and attempt-scoped reward sequences. It owns no gameplay rules. `RewardToast` draws the current acquisition from that clock; it has no timer or award callback. The existing focus-aware controller supplies time. See [gameplay/help polish](gameplay-help-polish.md) for timing, queue and preservation evidence.

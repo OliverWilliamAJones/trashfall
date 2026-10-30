@@ -1,0 +1,18 @@
+Generic Dark Pixel UI — Flatus
+Source: https://flatus.itch.io/generic-dark-pixel-ui
+Downloaded 2026-10-30 from the creator's official free sheets.zip (upload 6905485).
+File used: gdp_icons.png, unchanged, 256 x 256 pixels.
+License: Creative Commons Zero v1.0 Universal (CC0), as explicitly listed
+in the creator page's Asset license field and free download page.
+The inspected sheets.zip and GuiAssets.zip contain no separate artwork
+license file; the included font README applies to a font we do NOT ship.
+CC0 legal text is included as CC0-1.0.txt, obtained from:
+https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt
+
+Use: small pause, clock and shield regions, rendered at 2x scale
+without smoothing. The original sheet is not edited. JavaFX viewport
+coordinates are in GameplayHud.java. No Godot theme, scripts or font is used.
+TrashFall's frames, buttons, bin openings and 2x text badge are code/CSS
+placeholders created for this project, not claims about pack contents.
+
+The current red/dark HP hearts are original JavaFX pixel geometry, not modified sheet artwork.
