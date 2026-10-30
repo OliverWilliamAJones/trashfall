@@ -62,15 +62,15 @@ class GuiSmokeTest {
             });
             onFx(() -> {
                 capture("01-menu");
-                click("High Scores"); capture("scores-empty"); click("Back");
-                click("How to Play"); capture("02-help"); click("Back to menu");
+                click("High Scores"); checkScores();capture("scores-empty"); click("Back");
+                click("How to Play"); checkHelp(); capture("02-help"); click("Back to menu");
                 click("Start Game");
                 assertEquals(GameState.LEVEL_SELECTION, game.getState());
                 assertTrue(game.getActiveItem().isEmpty());
                 Button locked = findButton("Level 2 · School\nLocked\nBest: —\nComplete Level 1 to unlock");
                 assertTrue(locked.isDisabled()); locked.fire(); assertTrue(game.getActiveItem().isEmpty());
                 assertTrue(findButton("Infinite Mode\nLocked\nBest: —\nClear all five levels to unlock").isDisabled());
-                capture("selection-normal"); click("Back");
+                capture("selection-normal");screen.resize(1870,1000);capture("selection-maximized");screen.resize(1040,780);click("Back");
                 stage.setWidth(900); stage.setHeight(700); screen.resize(884, 661);
                 capture("menu-minimum"); click("Start Game"); capture("selection-minimum");
                 stage.setWidth(1040); stage.setHeight(819); screen.resize(1040, 780);
@@ -154,7 +154,7 @@ class GuiSmokeTest {
                 }
                 assertEquals(GameState.CAMPAIGN_COMPLETE, game.getState()); assertEquals(expectedCampaignScore, game.getScore());
                 capture("08-campaign-complete"); click("Return to menu");
-                click("High Scores");capture("scores-populated");click("Back");
+                click("High Scores");checkScores();capture("scores-populated");click("Back");
                 assertEquals(GameState.READY, game.getState());
                 var sampleAssets = new AssetManager();
                 assertTrue(sampleAssets.image("/assets/missing.png").isEmpty());
@@ -230,6 +230,7 @@ class GuiSmokeTest {
                 int finalizedCount=game.getHighScores().size();click("Play Again");assertEquals(0,game.getScore());assertEquals(1,game.getInfiniteSnapshot().orElseThrow().sceneOrdinal());
                 assertTrue(game.getActiveEffects().isEmpty());click("Pause");click("Level Select");assertEquals(finalizedCount,game.getHighScores().size());
                 capture("infinite-selection-best");
+                game.returnToMenu();screen.render();click("High Scores");checkScores();capture("developer-scores");click("Back");
                 // Test-only in-memory fixture: exercise all indicators and Shield feedback together.
                 controller.stop();
                 var sample = StandardLevels.all().getFirst();
@@ -275,11 +276,59 @@ class GuiSmokeTest {
                 screen.resize(1870,1000);capture("infinite-effects-maximized");
                 screen.resize(884,661);capture("infinite-effects-minimum");
                 game.pause();screen.render();capture("infinite-effects-pause");
+                game.returnToMenu();screen.render();
+                try {
+                    var repo=new org.binfinite.trashfall.storage.HighScoreRepository(Files.createTempDirectory("trashfall-score-ui-").resolve("scores.properties"));
+                    var entries=new java.util.ArrayList<org.binfinite.trashfall.model.HighScoreEntry>();
+                    for(String id:org.binfinite.trashfall.model.HighScoreEntry.BOARDS)for(int i=0;i<5;i++)entries.add(new org.binfinite.trashfall.model.HighScoreEntry(id,100-i,java.time.Instant.parse("2026-10-30T12:00:00Z").plusSeconds(i)));
+                    repo.save(entries);game.configureHighScores(repo,java.time.Clock.systemUTC());
+                }catch(java.io.IOException failure){throw new AssertionError(failure);}
+                shadeStudy();click("High Scores");checkScores();screen.resize(1040,780);capture("scores-five-normal");screen.resize(884,661);capture("scores-five-minimum");click("Back");
             });
         } finally {
             onFx(() -> { controller.stop(); stage.close(); });
             Platform.exit();
         }
+    }
+    private void shadeStudy() {
+        for(String theme:java.util.List.of("hospital","mall","city")) {
+            var canvas=new javafx.scene.canvas.Canvas(960,540);var g=canvas.getGraphicsContext2D();
+            SceneScenery.paint(g,960,540,theme,new AssetManager(),0);
+            for(int i=0;i<3;i++){g.setFill(javafx.scene.paint.Color.web("#0c2030",.65+i*.10));g.fillRect(i*320+8,35,304,490);g.setFill(javafx.scene.paint.Color.WHITE);g.fillText(Integer.toString(65+i*10)+"%",i*320+20,28);}
+            var old=screen.getCenter();screen.setCenter(new javafx.scene.layout.StackPane(canvas));capture("alpha-study-"+theme);screen.setCenter(old);
+        }
+    }
+    private void checkHelp() {
+        screen.applyCss();screen.layout();
+        var tabs=(javafx.scene.control.TabPane)screen.lookup("#help-tabs");assertEquals(4,tabs.getTabs().size());
+        for(int i=0;i<4;i++){tabs.getSelectionModel().select(i);screen.applyCss();screen.layout();
+            String content=tabs.getTabs().get(i).getContent().toString();assertNotNull(content);capture("help-tab-"+i);
+            var scroll=(javafx.scene.control.ScrollPane)tabs.getTabs().get(i).getContent();
+            var body=(javafx.scene.layout.VBox)scroll.getContent();
+            String required=new String[]{"Instant drop","local or facility","Half falling speed","closing the window"}[i];
+            assertTrue(body.lookupAll(".label").stream().anyMatch(n->n instanceof javafx.scene.control.Label l && l.getText().contains(required)),"Tabs retain full accessible guidance: "+required);
+        }
+        tabs.getSelectionModel().selectFirst();
+    }
+    @SuppressWarnings("unchecked") private void checkScores() {
+        screen.applyCss();screen.layout();
+        var mode=(javafx.scene.control.ComboBox<String>)screen.lookup("#score-mode");
+        var level=(javafx.scene.control.ComboBox<String>)screen.lookup("#score-level");
+        for(String filter:java.util.List.of("Levels","Campaign","Infinite")) {
+            mode.setValue(filter);
+            for(int i=0;i<(filter.equals("Levels")?5:1);i++) {
+                level.getSelectionModel().select(i);screen.applyCss();screen.layout();
+                String id=filter.equals("Levels")?"level-"+(i+1):filter.toLowerCase();
+                var entries=game.getHighScores().stream().filter(e->e.board().equals(id)).toList();
+                var table=(javafx.scene.layout.VBox)screen.lookup("#score-table");
+                var rows=table.lookup(".score-rows");
+                if(entries.isEmpty())assertNull(rows);else assertEquals((entries.size()+1)*3,((javafx.scene.layout.GridPane)rows).getChildren().size());
+                String expected="Best: "+(game.getBest(id).isPresent()?game.getBest(id).getAsInt():"—");
+                assertTrue(table.getChildren().stream().anyMatch(n->n instanceof javafx.scene.control.Label l && l.getText().equals(expected)));
+                for(var n:table.lookupAll(".score-date"))assertTrue(((javafx.scene.control.Label)n).getAccessibleText().contains("["));
+            }
+        }
+        mode.setValue("Levels");level.getSelectionModel().selectFirst();
     }
     private void captureItem(String name, org.binfinite.trashfall.model.ItemView item) {
         screen.render();screen.applyCss();screen.layout();
@@ -308,10 +357,14 @@ class GuiSmokeTest {
     }
     private void click(String text) {
         screen.applyCss(); screen.layout();
-        Button button = findButton(text);
-        button.fire(); screen.render();
+        if(text.equals("Before") || text.equals("After")) {
+            var toggle=(javafx.scene.control.ToggleButton)screen.lookup(text.equals("Before")?"#cleanup-before":"#cleanup-after");toggle.fire();screen.render();
+            assertTrue(toggle.isSelected());assertEquals(1,screen.lookupAll(".toggle-button").stream().filter(n->((javafx.scene.control.ToggleButton)n).isSelected()).count());
+            findButton("Back").requestFocus();assertTrue(toggle.isSelected(),"Focus must not change selected view");
+        } else { Button button=findButton(text);button.fire();screen.render(); }
     }
     private Button findButton(String text) {
+        screen.applyCss();screen.layout();
         return screen.lookupAll(".button").stream().filter(node -> node instanceof Button b && b.getText().equals(text))
             .map(node -> (Button) node).findFirst().orElseThrow(() -> new AssertionError("Missing button: " + text));
     }
@@ -334,6 +387,7 @@ class GuiSmokeTest {
                 var label=(javafx.scene.control.Label)floating;
                 assertEquals(label.getText(),((javafx.scene.text.Text)label.lookup(".text")).getText(),"Full item condition must fit");
             }
+            for(String selector:java.util.List.of(".board",".gameplay-hud",".floating-item-name",".gameplay-controls"))assertEquals(1,screen.lookup(selector).getOpacity(),"Foreground opacity stays intact");
             var bins = screen.lookupAll(".bin");
             assertEquals(4, bins.size());
             for (Node node : bins) {
@@ -349,6 +403,9 @@ class GuiSmokeTest {
                 var rendered = label.lookupAll(".text").stream().filter(n -> n.getParent()==label).map(n -> (javafx.scene.text.Text)n).findFirst().orElseThrow();
                 if (rendered != null) assertEquals(label.getText(), rendered.getText(), "HUD label must not truncate: " + label.getText());
             }
+        }
+        for(Node node:screen.lookupAll(".environment-card .card-heading")) {
+            var label=(javafx.scene.control.Label)node;assertEquals(label.getText(),((javafx.scene.text.Text)label.lookup(".text")).getText(),"Full setting name must fit");
         }
         WritableImage image = screen.snapshot(null, null);
         BufferedImage png = new BufferedImage((int) image.getWidth(), (int) image.getHeight(), BufferedImage.TYPE_INT_ARGB);

@@ -198,4 +198,44 @@
 .button.secondary:hover { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-hover.png'); }
 .button.secondary:focused { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-focused.png'); }
 .button.secondary:pressed { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-pressed.png'); }
-.button.secondary:disabled { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-disabled.png'); }
+.button.secondary:disabled { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-disabled.png'); }/* Scoped menu revamp: neutral navy backdrop, existing Clean Arcade frame resources. */
+.menu-page { -fx-background-color: linear-gradient(to bottom right,#0c2638,#081522); -fx-padding: 18; -fx-border-color: #385e77; -fx-border-width: 2; }
+.menu-page .brand-label { -fx-font-family: "Pixelify Sans"; -fx-font-size: 23px; -fx-text-fill: #7ee6c5; }
+.menu-page .page-title { -fx-font-family: "Pixelify Sans"; -fx-font-size: 40px; -fx-font-weight: bold; }
+.menu-page .section-title, .menu-page .card-heading { -fx-font-family: "Pixelify Sans"; -fx-font-size: 25px; -fx-text-fill: #f3efdf; }
+.menu-page .paragraph { -fx-font-size: 18px; }
+.menu-page .reading-panel { -fx-padding: 18; -fx-spacing: 14; -fx-background-color: #102839; }
+.menu-page .environment-card { -fx-border-image-source: url('../assets/ui/arcade/frames/panel-card.png'); -fx-padding: 14; -fx-min-height: 230; -fx-alignment: top-left; }
+.menu-page .environment-card:hover { -fx-border-color: #8db8cb; }
+.menu-page .environment-card:focused { -fx-border-color: #a1ffe1; -fx-border-width: 3; -fx-border-insets: 0; -fx-padding: 14; }
+.menu-page .environment-card.completed .card-status { -fx-text-fill: #8aebc4; }
+.menu-page .environment-card:disabled { -fx-opacity: .8; }
+.menu-page .card-status { -fx-font-family: "Pixelify Sans"; -fx-font-size: 20px; }
+.menu-page .lock-reason { -fx-font-size: 15px; -fx-text-fill: #bacbd8; }
+.menu-page .developer-section { -fx-padding: 10; -fx-border-color: #375b6d; }
+.menu-page .action-bar { -fx-padding: 10 0 0 0; }
+.menu-page .key-cap { -fx-font-family: "Pixelify Sans"; -fx-font-size: 28px; -fx-background-color: #294657; -fx-border-color: #6c8d9b; -fx-padding: 12 20; }
+.menu-page .bin-example-name { -fx-font-size: 14px; }
+.menu-page .tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: #0a1e2d; }
+.menu-page .tab { -fx-background-color: #1d3a4e; -fx-padding: 10 14; }
+.menu-page .tab .tab-label { -fx-font-family: "Pixelify Sans"; -fx-font-size: 23px; -fx-text-fill: #c8dfeb; }
+.menu-page .tab:selected { -fx-background-color: #2c635e; -fx-border-color: #8eeac5; -fx-border-width: 0 0 3 0; }
+.menu-page .score-number, .menu-page .score-best { -fx-font-family: "Pixelify Sans"; -fx-font-size: 30px; -fx-text-fill: #8fe6c4; }
+.menu-page .score-date { -fx-font-size: 18px; }
+.menu-page .score-rows { -fx-padding: 20; -fx-background-color: #0d2132; }
+.menu-page .continue-action { -fx-border-image-source: url('../assets/ui/arcade/frames/button-primary-normal.png'); -fx-text-fill: #081e27; }
+.cleanup-page .toggle-button { -fx-font-family: "Pixelify Sans"; -fx-font-size: 23px; -fx-padding: 12 24; -fx-background-radius: 0; -fx-background-color: #18384c; -fx-text-fill: #c9deec; -fx-border-color: #527d95; -fx-border-width: 2; }
+.cleanup-page .toggle-button:selected { -fx-background-color: #7be5c0; -fx-text-fill: #092637; }
+.cleanup-page .toggle-button:focused { -fx-border-color: white; -fx-border-width: 2; }
+.playfield .bin .text { -fx-background-color: #0c2030; }
+
+.menu-page .bin-example-name { -fx-font-size: 14px; -fx-min-width: 0; -fx-max-width: infinity; }
+.menu-page .environment-card:disabled .label { -fx-opacity: 1; -fx-text-fill: #b9cedb; }
+.playfield .bin { -fx-background-color: #0c2030; -fx-background-insets: 148 4 4 4; }
+
+.menu-page .environment-card .card-heading { -fx-font-size: 23px; -fx-min-height: 30px; -fx-pref-height: 30px; -fx-max-height: 30px; }
+.menu-page .environment-card:disabled { -fx-opacity: 1; }
+.menu-page .combo-box { -fx-background-color: #244253; -fx-border-color: #668b9d; -fx-background-radius: 0; -fx-padding: 4; }
+.menu-page .combo-box .list-cell { -fx-text-fill: #e8f2ec; -fx-font-family: "Pixelify Sans"; -fx-font-size: 21px; }
+.menu-page .combo-box-popup .list-view .list-cell { -fx-background-color: #18384c; -fx-text-fill: #e8f2ec; }
+.menu-page .combo-box-popup .list-view .list-cell:selected { -fx-background-color: #36796f; }

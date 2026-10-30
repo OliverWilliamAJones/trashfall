@@ -242,6 +242,15 @@ classDiagram
         ~release(KeyCode key)
         ~screenChanged()
     }
+    class MenuViews {
+        ~selection() Node
+        ~help() Node
+        ~scores() Node
+        ~learning() Node
+    }
+    GameScreen --> MenuViews : local presentation
+    MenuViews --> GameEngine : reads and commands
+    MenuViews --> AssetManager
     class GameScreen {
         +render()
         +setActionHandler(Consumer actions)

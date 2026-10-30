@@ -14,7 +14,7 @@ SceneScenery draws background and litter together using one aspect-preserving co
 
 Bundled heart, Pause, Slow Motion, Shield and Double Points PNGs replace earlier sample icons. The bin symbols are part of their PNG artwork; category text remains live and each bin retains its full accessible category label. Eight-pixel nine-slice frames are used by shared buttons, cards, overlays, HUD and the solid footer. Button states retain stable padding. Pixelify Sans is bundled for headings, buttons, bin labels and counters; longer copy keeps the existing readable system font.
 
-Board, HUD, item caption and footer have opaque backings. Feedback and control hints remain readable against every palette. On-screen Left/Right/Drop buttons and fresh-key handling remain; their 52px minimum heights prevent glyph clipping at the minimum window size. Existing pause/game-over overlays and navigation actions are retained. No settings or audio functionality was added merely because spare icons were available.
+The falling-board backing now uses centrally fixed 75% navy alpha (GameScreen.BOARD_BACKING_ALPHA). HUD, item caption, category plates and footer retain opaque backings. Feedback and control hints remain readable against every palette. On-screen Left/Right/Drop buttons and fresh-key handling remain; their 52px minimum heights prevent glyph clipping at the minimum window size. Existing pause/game-over overlays and navigation actions are retained. No settings or audio functionality was added merely because spare icons were available.
 
 ## Verification
 

@@ -52,7 +52,7 @@ class CleanupRenderingTest {
     }
     private void compare(WritableImage before,WritableImage after) {
         int w=(int)before.getWidth(),h=(int)before.getHeight();
-        int sw=(int)Math.floor(Math.min(w-32,(h-90)*16/9.0)),sh=(int)Math.floor(sw*9/16.0),ox=(w-sw)/2,oy=(h-sh)/2;
+        int sw=(int)Math.floor(Math.min(w-24,(h-50)*16/9.0)),sh=(int)Math.floor(sw*9/16.0),ox=(w-sw)/2,oy=(h-sh)/2;
         int changes=0;
         for(int y=0;y<h;y++)for(int x=0;x<w;x++) {
             int a=before.getPixelReader().getArgb(x,y),b=after.getPixelReader().getArgb(x,y);

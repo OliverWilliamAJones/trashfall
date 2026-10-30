@@ -34,10 +34,10 @@ final class CleanupPresentation extends Pane {
         double w=getWidth(),h=getHeight();if(w<=0 || h<=0)return;
         canvas.setWidth(w);canvas.setHeight(h);var g=canvas.getGraphicsContext2D();
         g.setFill(Color.web("#101e2b"));g.fillRect(0,0,w,h);
-        double sw=Math.floor(Math.min(w-32,(h-90)*16/9)),sh=Math.floor(sw*9/16);if(sw<1)return;
+        double sw=Math.floor(Math.min(w-24,(h-50)*16/9)),sh=Math.floor(sw*9/16);if(sw<1)return;
         double x=Math.floor((w-sw)/2),y=Math.floor((h-sh)/2);
         prepareScenes((int)sw,(int)sh);
-        g.setFill(Color.web("#8fe0ca"));g.fillRect(x-6,y-3,sw+12,sh+6);g.fillRect(x-3,y-6,sw+6,sh+12);
+        g.setFill(Color.web("#426d87"));g.fillRect(x-6,y-3,sw+12,sh+6);g.fillRect(x-3,y-6,sw+6,sh+12);
         g.setImageSmoothing(false);g.drawImage(dirtyScene,x,y);
         double revealed=Math.min(sw,Math.floor(sw*wipe/4)*4);
         if(wipe>=1)revealed=sw;
@@ -50,8 +50,8 @@ final class CleanupPresentation extends Pane {
                 if(((col*7+row*3)%20)/20.0>elapsed/1.1)g.fillRect(col*sw/20,row*sh/12,Math.ceil(sw/20),Math.ceil(sh/12));
         }
         if(!review && elapsed>3){g.setFill(Color.web("#f0deb1"));for(int i=0;i<6;i++)g.fillRect((i+1)*sw/7,12+((i*11+(int)(elapsed*5))%4)*4,4,4);}
-        g.restore();g.setFill(Color.WHITE);g.setFont(Font.font("Monospaced",20));
-        String text=preview ? level.setting()+" · Preview (no records)" : review ? level.setting()+" · Before / After" : level.setting()+" cleared!";
+        g.restore();g.setFill(Color.WHITE);g.setFont(Font.font("Pixelify Sans",24));
+        String text=preview ? level.setting()+" · Preview (no records)" : review ? "LEVEL "+level.number()+" · "+level.setting()+" · Before / After" : level.setting()+" cleared!";
         g.fillText(text,Math.max(8,x),Math.max(24,y-18));
         if(!review && lastBoard!=null && elapsed<1.1) {
             // Hold final feedback, then remove square blocks of the frozen board/HUD.

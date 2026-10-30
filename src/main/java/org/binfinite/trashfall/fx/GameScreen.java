@@ -14,6 +14,7 @@ import java.util.function.Consumer;
 
 /** Screen composition only; visual helpers read snapshots and commands go to one engine. */
 public final class GameScreen extends BorderPane {
+    static final double BOARD_BACKING_ALPHA=.75;
     private final GameEngine game;
     private final AssetManager assets;
     private Consumer<Runnable> actions = Runnable::run;
@@ -116,6 +117,7 @@ public final class GameScreen extends BorderPane {
             scenery.draw(); board.draw();
         }
     }
+    private MenuViews menus(){return new MenuViews(game,assets,actions);}
     private void showMenu() {
         Label title = label("TrashFall", "menu-title");
         Button start = button("Start Game", game::showLevelSelection, true);
@@ -127,50 +129,8 @@ public final class GameScreen extends BorderPane {
         setCenter(centered(content));
         start.requestFocus();
     }
-    private void showSelection() {
-        GridPane grid = new GridPane(); grid.setHgap(18); grid.setVgap(18);
-        for (int column = 0; column < 2; column++) {
-            ColumnConstraints constraints = new ColumnConstraints(); constraints.setPercentWidth(50);
-            constraints.setHgrow(Priority.ALWAYS); grid.getColumnConstraints().add(constraints);
-        }
-        int index = 0;
-        for (var level : game.getLevels()) {
-            int number = level.number();
-            boolean available = game.canSelectLevel(number);
-            String status = game.getProfile().isCompleted(number) ? "Completed" : available ? "Available" : "Locked";
-            Button entry = button("Level " + number + " · " + level.setting() + "\n" + status
-                + "\nBest: " + best("level-"+number) + (available ? "" : "\nComplete Level " + (number - 1) + " to unlock"), () -> game.startLevel(number), available);
-            entry.getStyleClass().add("level-entry"); entry.setDisable(!available);
-            entry.setMaxWidth(Double.MAX_VALUE); entry.setWrapText(true);
-            grid.add(entry, index % 2, index / 2); index++;
-        }
-        boolean infiniteAvailable=game.canStartInfinite();
-        Button infinite = button("Infinite Mode\n"+(infiniteAvailable ? "Available" : "Locked")+"\nBest: "+best("infinite")
-            +(infiniteAvailable ? "" : "\nClear all five levels to unlock"), game::startInfinite, infiniteAvailable);
-        infinite.getStyleClass().add("level-entry"); infinite.setDisable(!infiniteAvailable); infinite.setMaxWidth(Double.MAX_VALUE);infinite.setWrapText(true);
-        grid.add(infinite, 1, 2);
-        VBox content = new VBox(22, label("Select Level", "title"), grid, button("Back", game::returnToMenu, false));
-        if(game.isDeveloperMode()) {
-            content.getChildren().add(1,label("Developer Mode","muted"));
-            ComboBox<Integer> preview=new ComboBox<>();preview.getItems().addAll(1,2,3,4,5);preview.setValue(1);
-            HBox previews=new HBox(10,preview,button("Preview cleanup (no records)",()->game.previewCleanup(preview.getValue()),false));
-            previews.setAlignment(Pos.CENTER);content.getChildren().add(previews);
-        }
-        content.setAlignment(Pos.CENTER); content.setMaxWidth(780);
-        setCenter(centered(content));
-    }
-    private void showHelp() {
-        VBox content = new VBox(16, label("How to play", "title"),
-            paragraph("Left / A and Right / D move one lane per press. Release the key before pressing again. Space, Down arrow or S instantly drops one item. Escape pauses or resumes. You can also use the on-screen controls."),
-            paragraph("Correct: +1 point (+2 with Double Points) and +1 toward the level target. Incorrect: -1 HP unless Shield absorbs it; combo resets either way. Every level starts with 3 HP. Retry restores the score from the start of that level."),
-            paragraph("This game uses simplified categories. Actual disposal depends on material, condition, contamination and local or facility rules. Our recycling program accepts the named clean containers; your local program may differ."),
-            paragraph("Hazardous means special collection in this game. Batteries, electronics and infectious clinical waste need different real collection systems. Do not mix them in a real bin. Ordinary hospital packaging here comes from non-clinical areas."),
-            paragraph("Read the learning cards after each level, then choose Continue. Switching windows pauses play. If a key was held while switching, release it before playing again."),
-            paragraph("Correct streaks automatically earn a random power-up at the level's combo interval. Slow Motion halves falling speed for 8 seconds; Shield absorbs one HP penalty; Double Points awards 2 points per correct sort for 10 seconds. Release each drop key between items. Effects pause with gameplay and reset when the attempt ends."),
-            paragraph("Infinite unlocks after all five standard clears. It has no finish target: speed rises every 10 correct sorts. Scenery cleans in cycles while play continues. Game Over or an in-game exit records positive run scores; closing the window does not finalize a run."),
-            button("Back to menu", game::returnToMenu, false));
-        setCenter(scroll(content));
-    }
+    private void showSelection() { setCenter(menus().selection()); }
+    private void showHelp() { setCenter(menus().help()); }
     private void showPlayfield() {
         gameplay = new BorderPane(); gameplay.getStyleClass().add("playfield");
         gameplay.setPadding(new Insets(16)); gameplay.setMaxSize(1180, 940);
@@ -213,19 +173,7 @@ public final class GameScreen extends BorderPane {
         content.getChildren().add(button("Back", game::closeReview, false));
         setCenter(scroll(content));
     }
-    private void showHighScores() {
-        VBox content=new VBox(16,label("High Scores","title"),paragraph("Top five successful level attempts. Campaign totals require a continuous run from Level 1. Infinite ranks runs ended by Game Over or in-game exit. Earlier timestamps win ties."));
-        for(String id:HighScoreEntry.BOARDS) {
-            String heading=id.equals("infinite") ? "Infinite Mode · Run totals" : id.equals("campaign") ? "Full campaign totals" : game.getLevels().get(Integer.parseInt(id.substring(6))-1).setting()+" · Level attempt";
-            VBox card=new VBox(8,label(heading,"card-title"));card.getStyleClass().add("learning-card");
-            var entries=game.getHighScores().stream().filter(e->e.board().equals(id)).toList();
-            if(entries.isEmpty()) card.getChildren().add(paragraph("No completed scores yet."));
-            for(var entry:entries) card.getChildren().add(paragraph(entry.score()+" points · "+java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z").withZone(java.time.ZoneId.systemDefault()).format(entry.recordedAt())));
-            content.getChildren().add(card);
-        }
-        if(game.isDeveloperMode()) content.getChildren().add(label("Developer scores only","muted"));
-        content.getChildren().add(button("Back",game::returnToMenu,false));setCenter(scroll(content));
-    }
+    private void showHighScores() { setCenter(menus().scores()); }
     private void showCelebration(boolean preview) {
         var level=preview ? game.getLevels().get(game.getPreviewLevel()-1) : game.getLevel();
         Runnable done=()->{presentation=null;if(preview)game.returnToLevelSelection();else showLearning();};
@@ -242,27 +190,14 @@ public final class GameScreen extends BorderPane {
     }
     private void showCleanupReview() {
         presentation=new CleanupPresentation(game.getLevel(),assets,()->{},false);presentation.review(false);
-        HBox controls=new HBox(12,button("Before",()->presentation.review(false),false),button("After",()->presentation.review(true),true),button("Back",game::closeCleanup,false));
-        controls.setAlignment(Pos.CENTER);
-        VBox content=new VBox(12,presentation,controls);VBox.setVgrow(presentation,Priority.ALWAYS);setCenter(content);
+        ToggleGroup group=new ToggleGroup();ToggleButton before=new ToggleButton("Before"),after=new ToggleButton("After");
+        before.setToggleGroup(group);after.setToggleGroup(group);before.setSelected(true);before.setId("cleanup-before");after.setId("cleanup-after");
+        Label selected=label("Before · Dirty view","eyebrow");
+        group.selectedToggleProperty().addListener((o,old,value)->{if(value==null){old.setSelected(true);return;}boolean clean=value==after;selected.setText(clean?"After · Clean view":"Before · Dirty view");presentation.review(clean);});
+        HBox controls=new HBox(12,button("Back",game::closeCleanup,false),before,after,selected);controls.setAlignment(Pos.CENTER);
+        VBox content=new VBox(8,presentation,controls);content.getStyleClass().add("cleanup-page");VBox.setVgrow(presentation,Priority.ALWAYS);setCenter(content);
     }
-    private void showLearning() {
-        presentation=null;
-
-        VBox content = new VBox(16,
-            label("LEVEL " + game.getLevel().number() + " COMPLETE", "eyebrow"),
-            label(game.getLevel().setting() + " · Field notes", "title"),
-            paragraph("CORRECT! Target reached. Score: " + game.getScore() + ". Read these three ideas before continuing."));
-        for (LearningFact fact : game.getLevel().facts()) {
-            VBox card = new VBox(6, label(fact.topic(), "card-title"), paragraph(fact.message()));
-            card.getStyleClass().add("learning-card"); content.getChildren().add(card);
-        }
-        if (!game.getMistakes().isEmpty()) content.getChildren().add(button("Review Mistakes", game::reviewMistakes, false));
-        content.getChildren().add(button("View Cleanup",game::viewCleanup,false));
-        content.getChildren().add(button(game.getLevel().number() == 5 ? "Continue to final results" : "Continue to next level", game::continueLevel, true));
-        content.getChildren().add(button("Return to menu", game::returnToMenu, false));
-        setCenter(scroll(content));
-    }
+    private void showLearning() { presentation=null;setCenter(menus().learning()); }
     private void showCompletion() {
         setCenter(centered(new VBox(20, label("CAMPAIGN COMPLETE", "eyebrow"),
             label("Five places. Better habits.", "title"), label("Final score  " + game.getScore(), "hero"),
@@ -354,7 +289,7 @@ public final class GameScreen extends BorderPane {
             canvas.setWidth(width); canvas.setHeight(height);
             GraphicsContext g = canvas.getGraphicsContext2D();
             g.clearRect(0, 0, width, height);
-            g.setFill(Color.web("#0c2030")); g.fillRect(0, 0, width, height);
+            g.setFill(Color.web("#0c2030", BOARD_BACKING_ALPHA)); g.fillRect(0, 0, width, height);
             g.setStroke(Color.web("#557b91")); g.setLineWidth(2); g.strokeRect(1,1,width-2,height-2);
             double laneWidth = width / 4;
             g.setStroke(Color.web("#ffffff", .28)); g.setLineWidth(1);
