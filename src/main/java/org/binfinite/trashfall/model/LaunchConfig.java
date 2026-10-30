@@ -8,6 +8,9 @@ public record LaunchConfig(boolean developerMode, Path normalProgressFile) {
     public Path progressFile() {
         return developerMode ? normalProgressFile.resolveSibling("dev-" + normalProgressFile.getFileName()) : normalProgressFile;
     }
+    public Path highScoreFile() {
+        return progressFile().resolveSibling(developerMode ? "dev-high-scores.properties" : "high-scores.properties");
+    }
     public static LaunchConfig fromSystemProperties(Path normalFile) {
         return new LaunchConfig(Boolean.getBoolean("trashfall.dev"), normalFile);
     }

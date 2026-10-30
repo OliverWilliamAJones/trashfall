@@ -16,7 +16,7 @@ The same `GameEngine` serves the console and JavaFX. Front ends translate user a
 | LearningFact | Immutable topic and message |
 | SortResult | Immutable outcome, selected/correct categories, explanation, actual points and Shield damage prevention |
 | ItemView | Immutable item snapshot without movement methods or a revealed answer |
-| GameState | READY, HELP, LEVEL_SELECTION, RUNNING, PAUSED, FEEDBACK, LEVEL_COMPLETE, REVIEW_MISTAKES, GAME_OVER, CAMPAIGN_COMPLETE |
+| GameState | READY, HELP, LEVEL_SELECTION, HIGH_SCORES, CLEANUP_REVIEW, CLEANUP_PREVIEW, RUNNING, PAUSED, FEEDBACK, LEVEL_COMPLETE, REVIEW_MISTAKES, GAME_OVER, CAMPAIGN_COMPLETE |
 
 Neither model nor engine imports JavaFX, Swing or AWT. Java records provide immutable values; collection inputs are defensively copied.
 
@@ -95,3 +95,10 @@ GameEngine calculates points once, builds SortResult with that same amount, and 
 For running updates, the engine calculates the actual time to landing and integrates slowed and normal portions around Slow Motion expiry. It advances effect clocks using unscaled elapsed time before resolving the landing, so exact Double Points expiry is inactive. Time after landing is discarded. FEEDBACK updates do not advance PowerUps. Lifecycle transitions clear all effect state; pause preserves it. No graphics imports, storage changes or ScoreManager were needed.
 
 The four-argument GameEngine constructor accepts separate trash and reward Random instances for reproducible tests. The three-argument seeded constructor uses a fixed independent reward seed; normal application launches use two fresh random streams. Adding rewards therefore does not consume the trash stream. See [build and testing](build-and-testing.md) for test outputs and isolated launch examples.
+
+
+## Scores and scenery
+
+GameEngine owns campaign eligibility, the attempt score checkpoint, immutable high-score lists, and first-clear status. It records both qualifying scores and completion at the legitimate target event. HighScoreRepository handles bounded versioned file storage and safe replacement. LaunchConfig chooses isolated normal/developer files. Plain seeded engines keep scores in memory unless storage is explicitly configured.
+
+CleanupProgress converts correct progress into a quarter stage; it owns no independent progress counter. SceneScenery renders shared base scenery and removable litter. CleanupPresentation handles the framed wipe, dissolve, modest pixel motion and review using a view-only clock. GameController advances visual time only while focused. GameScreen keeps an attempt ID guard so navigation cannot replay automatic celebrations. Console completion has no visual delay. See [detailed policy](scores-and-cleanup.md).

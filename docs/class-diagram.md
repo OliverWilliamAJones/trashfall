@@ -98,6 +98,9 @@ classDiagram
         READY
         HELP
         LEVEL_SELECTION
+        HIGH_SCORES
+        CLEANUP_REVIEW
+        CLEANUP_PREVIEW
         RUNNING
         PAUSED
         FEEDBACK
@@ -245,7 +248,6 @@ classDiagram
     }
     class Board {
         -draw()
-        -paintTheme(GraphicsContext g, double w, double h)
     }
     class AssetManager {
         +image(String resource) Optional~Image~
@@ -262,4 +264,27 @@ classDiagram
     GameScreen --> GameEngine
     GameScreen --> AssetManager
     GameScreen *-- Board
+    class HighScoreEntry {
+        <<record>>
+        +board() String
+        +score() int
+        +recordedAt() Instant
+    }
+    class HighScoreRepository {
+        +load() List~HighScoreEntry~
+        +save(List entries)
+        +rank(List entries) List~HighScoreEntry~
+    }
+    class CleanupProgress {
+        +stage(int progress, int target) int
+    }
+    class SceneScenery
+    class CleanupPresentation
+    GameEngine --> HighScoreRepository
+    GameEngine ..> HighScoreEntry
+    GameEngine --> CleanupProgress
+    HighScoreRepository ..> HighScoreEntry
+    GameScreen --> CleanupPresentation
+    GameScreen --> SceneScenery
+    CleanupPresentation --> SceneScenery
 ```

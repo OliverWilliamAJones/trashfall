@@ -28,6 +28,16 @@ public final class GameScreen extends BorderPane {
     private BorderPane gameplay;
     private StackPane gameplayLayer;
     private int viewAttempt = -1;
+    private double visualCleanup;
+    private CleanupPresentation presentation;
+    private int celebratedAttempt = -1;
+    /** Focus and engine pause freeze presentation clocks, including litter removal. */
+    public void advancePresentation(double seconds) {
+        if(game.getState()==GameState.RUNNING || game.getState()==GameState.FEEDBACK)
+            visualCleanup=Math.min(game.getCleanupStage(),visualCleanup+seconds/.24);
+        if(presentation!=null) presentation.advance(seconds);
+    }
+
 
     public GameScreen(GameEngine game, AssetManager assets) {
         this.game = game; this.assets = assets;
@@ -43,7 +53,7 @@ public final class GameScreen extends BorderPane {
                 || displayedState == GameState.PAUSED || displayedState == GameState.GAME_OVER;
             if (inPlay) {
                 if (gameplay == null || viewAttempt != game.getAttemptId()) {
-                    viewAttempt = game.getAttemptId(); showPlayfield();
+                    viewAttempt = game.getAttemptId(); visualCleanup = 0; showPlayfield();
                 }
                 setTop(null); setBottom(null); setCenter(gameplayLayer);
                 if (gameplayLayer.getChildren().size() > 1) gameplayLayer.getChildren().remove(1);
@@ -58,12 +68,20 @@ public final class GameScreen extends BorderPane {
                         button("Review Mistakes", game::reviewMistakes, false)));
                 }
             } else {
+                presentation=null;
                 setTop(null); setCenter(null); setBottom(null);
                 switch (displayedState) {
                     case READY -> showMenu();
+                    case HIGH_SCORES -> showHighScores();
+                    case CLEANUP_REVIEW -> showCleanupReview();
+                    case CLEANUP_PREVIEW -> showCelebration(true);
                     case HELP -> showHelp();
                     case LEVEL_SELECTION -> showSelection();
-                    case LEVEL_COMPLETE -> showLearning();
+                    case LEVEL_COMPLETE -> {
+                        if(game.isFirstClear() && celebratedAttempt!=game.getAttemptId()) {
+                            celebratedAttempt=game.getAttemptId(); showCelebration(false);
+                        } else showLearning();
+                    }
                     case REVIEW_MISTAKES -> showReview();
                     case CAMPAIGN_COMPLETE -> showCompletion();
                     default -> { }
@@ -98,7 +116,8 @@ public final class GameScreen extends BorderPane {
         Button start = button("Start Game", game::showLevelSelection, true);
         Button help = button("How to Play", game::showHelp, false);
         start.getStyleClass().add("menu-button"); help.getStyleClass().add("menu-button");
-        VBox content = new VBox(24, title, start, help);
+        Button scores=button("High Scores",game::showHighScores,false);scores.getStyleClass().add("menu-button");
+        VBox content = new VBox(20, title, start, help, scores);
         content.setAlignment(Pos.CENTER);
         setCenter(centered(content));
         start.requestFocus();
@@ -124,7 +143,12 @@ public final class GameScreen extends BorderPane {
         infinite.getStyleClass().add("level-entry"); infinite.setDisable(true); infinite.setMaxWidth(Double.MAX_VALUE);
         grid.add(infinite, 1, 2);
         VBox content = new VBox(22, label("Select Level", "title"), grid, button("Back", game::returnToMenu, false));
-        if (game.isDeveloperMode()) content.getChildren().add(1, label("Developer Mode", "muted"));
+        if(game.isDeveloperMode()) {
+            content.getChildren().add(1,label("Developer Mode","muted"));
+            ComboBox<Integer> preview=new ComboBox<>();preview.getItems().addAll(1,2,3,4,5);preview.setValue(1);
+            HBox previews=new HBox(10,preview,button("Preview cleanup (no records)",()->game.previewCleanup(preview.getValue()),false));
+            previews.setAlignment(Pos.CENTER);content.getChildren().add(previews);
+        }
         content.setAlignment(Pos.CENTER); content.setMaxWidth(780);
         setCenter(centered(content));
     }
@@ -177,7 +201,42 @@ public final class GameScreen extends BorderPane {
         content.getChildren().add(button("Back", game::closeReview, false));
         setCenter(scroll(content));
     }
+    private void showHighScores() {
+        VBox content=new VBox(16,label("High Scores","title"),paragraph("Top five successful level attempts. Campaign totals require a continuous run from Level 1. Earlier timestamps win ties."));
+        for(String id:HighScoreEntry.BOARDS) {
+            String heading=id.equals("campaign") ? "Full campaign totals" : game.getLevels().get(Integer.parseInt(id.substring(6))-1).setting()+" · Level attempt";
+            VBox card=new VBox(8,label(heading,"card-title"));card.getStyleClass().add("learning-card");
+            var entries=game.getHighScores().stream().filter(e->e.board().equals(id)).toList();
+            if(entries.isEmpty()) card.getChildren().add(paragraph("No completed scores yet."));
+            for(var entry:entries) card.getChildren().add(paragraph(entry.score()+" points · "+java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z").withZone(java.time.ZoneId.systemDefault()).format(entry.recordedAt())));
+            content.getChildren().add(card);
+        }
+        if(game.isDeveloperMode()) content.getChildren().add(label("Developer scores only","muted"));
+        content.getChildren().add(button("Back",game::returnToMenu,false));setCenter(scroll(content));
+    }
+    private void showCelebration(boolean preview) {
+        var level=preview ? game.getLevels().get(game.getPreviewLevel()-1) : game.getLevel();
+        Runnable done=()->{presentation=null;if(preview)game.returnToLevelSelection();else showLearning();};
+        presentation=new CleanupPresentation(level,assets,done,preview);
+        if(!preview && gameplay!=null) {
+            stats.setText("HP "+game.getHp()+" / 3    SCORE "+game.getScore()+"    CORRECT "+game.getProgress()+" / "+game.getLevel().target());
+            feedback.setText("CORRECT — Level cleared!");
+            visualCleanup=4;board.draw();gameplay.applyCss();gameplay.layout();
+            presentation.lastBoard(gameplay.snapshot(null,null));
+        }
+        Button skip=button("Skip",done,true);
+        VBox content=new VBox(12,presentation,skip);content.setAlignment(Pos.CENTER);
+        VBox.setVgrow(presentation,Priority.ALWAYS);setCenter(content);skip.requestFocus();
+    }
+    private void showCleanupReview() {
+        presentation=new CleanupPresentation(game.getLevel(),assets,()->{},false);presentation.review(false);
+        HBox controls=new HBox(12,button("Before",()->presentation.review(false),false),button("After",()->presentation.review(true),true),button("Back",game::closeCleanup,false));
+        controls.setAlignment(Pos.CENTER);
+        VBox content=new VBox(12,presentation,controls);VBox.setVgrow(presentation,Priority.ALWAYS);setCenter(content);
+    }
     private void showLearning() {
+        presentation=null;
+
         VBox content = new VBox(16,
             label("LEVEL " + game.getLevel().number() + " COMPLETE", "eyebrow"),
             label(game.getLevel().setting() + " · Field notes", "title"),
@@ -187,6 +246,7 @@ public final class GameScreen extends BorderPane {
             card.getStyleClass().add("learning-card"); content.getChildren().add(card);
         }
         if (!game.getMistakes().isEmpty()) content.getChildren().add(button("Review Mistakes", game::reviewMistakes, false));
+        content.getChildren().add(button("View Cleanup",game::viewCleanup,false));
         content.getChildren().add(button(game.getLevel().number() == 5 ? "Continue to final results" : "Continue to next level", game::continueLevel, true));
         content.getChildren().add(button("Return to menu", game::returnToMenu, false));
         setCenter(scroll(content));
@@ -245,7 +305,7 @@ public final class GameScreen extends BorderPane {
             if (width <= 0 || height <= 0) return;
             canvas.setWidth(width); canvas.setHeight(height);
             GraphicsContext g = canvas.getGraphicsContext2D();
-            paintTheme(g, width, height);
+            SceneScenery.paint(g, width, height, game.getLevel().themeId(), assets, visualCleanup);
             double laneWidth = width / 4;
             g.setStroke(Color.web("#ffffff", .28)); g.setLineWidth(1);
             for (int i = 1; i < 4; i++) g.strokeLine(i * laneWidth, 0, i * laneWidth, height - 85);
@@ -270,51 +330,6 @@ public final class GameScreen extends BorderPane {
                 binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("selected"), i == item.column());
             }
         }
-        private void paintTheme(GraphicsContext g, double w, double h) {
-            String theme = game.getLevel().themeId();
-            Color base = switch (theme) {
-                case "hospital" -> Color.web("#294d60");
-                case "school" -> Color.web("#365b51");
-                case "mall" -> Color.web("#57465e");
-                case "beach" -> Color.web("#246c7b");
-                default -> Color.web("#363f61");
-            };
-            g.setFill(base); g.fillRect(0, 0, w, h);
-            var background = assets.image("/assets/backgrounds/" + theme + ".png");
-            if (background.isPresent()) {
-                g.drawImage(background.get(), 0, 0, w, h);
-                g.setFill(Color.web("#102235", .35)); g.fillRect(0, 0, w, h);
-                return;
-            }
-            g.setFill(Color.web("#ffffff", .07));
-            switch (theme) {
-                case "hospital" -> {
-                    g.fillRoundRect(w * .25, h * .16, w * .5, h * .65, 20, 20);
-                    for (int x = 0; x < 5; x++) for (int y = 0; y < 3; y++)
-                        g.fillRect(w * .29 + x * w * .09, h * .26 + y * h * .17, w * .05, h * .09);
-                }
-                case "school" -> {
-                    for (int i = 0; i < 10; i++) g.fillRoundRect(i * w / 10 + 8, h * (.25 + .04 * (i % 3)), w / 12, h * .55, 6, 6);
-                    g.fillRect(0, h * .82, w, 12);
-                }
-                case "mall" -> {
-                    for (int i = 0; i < 8; i++) {
-                        g.fillRoundRect(i * w / 8 + 10, h * .2, w / 9, h * .6, 12, 12);
-                        g.fillRect(i * w / 8 + 10, h * .2, w / 9, h * .08);
-                    }
-                }
-                case "beach" -> {
-                    g.fillOval(w * .78, h * .08, 80, 80);
-                    g.setFill(Color.web("#bde9e1", .15));
-                    for (int i = 0; i < 5; i++) g.fillOval(i * w / 4 - 80, h * .55, w / 3, h * .55);
-                }
-                default -> {
-                    for (int i = 0; i < 9; i++) {
-                        double roof = h * (.15 + (i % 3) * .12);
-                        g.fillRect(i * w / 9 + 8, roof, w / 11, h - roof);
-                    }
-                }
-            }
-        }
+
     }
 }

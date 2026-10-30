@@ -21,6 +21,7 @@ public final class ConsoleRunner {
                 try {
                     switch (command[0]) {
                         case "start" -> { if (!game.startLevel(command.length > 1 ? Integer.parseInt(command[1]) : 1)) System.out.println("Level locked or run already active."); }
+                        case "scores" -> game.getHighScores().forEach(System.out::println);
                         case "levels" -> game.getLevels().forEach(level -> System.out.println(level.number() + " " + level.setting() + " " + (game.getProfile().isCompleted(level.number()) ? "Completed" : game.getProfile().isAvailable(level.number()) ? "Available" : "Locked")));
                         case "left", "a" -> game.moveLeft();
                         case "right", "d" -> game.moveRight();
@@ -32,7 +33,7 @@ public final class ConsoleRunner {
                         case "retry" -> game.retry();
                         case "menu" -> game.returnToMenu();
                         case "quit" -> { return; }
-                        case "help" -> System.out.println("Use levels to see unlocks, start <1-5> for a fresh run; Infinite Mode is coming soon. Progress is saved locally. Correct streaks automatically earn random Slow Motion (8s), Shield (one mistake), or Double Points (10s). Timers advance with tick during running play only. Sort the named item. tick advances simulated seconds. Wrong sort costs 1 HP; tick 0.5 advances the automatic wrong-sort transition; continue advances cards. Simplified categories: follow local/facility rules in real life.");
+                        case "help" -> System.out.println("Use levels to see unlocks, start <1-5> for a fresh run; Infinite Mode is coming soon. Progress is saved locally. scores lists completed level attempts and continuous full campaigns. Correct streaks automatically earn random Slow Motion (8s), Shield (one mistake), or Double Points (10s). Timers advance with tick during running play only. Sort the named item. tick advances simulated seconds. Wrong sort costs 1 HP; tick 0.5 advances the automatic wrong-sort transition; continue advances cards. Simplified categories: follow local/facility rules in real life.");
                         default -> System.out.println("Unknown command; use help.");
                     }
                 } catch (IllegalArgumentException ex) { System.out.println("Invalid input: " + ex.getMessage()); }
@@ -56,7 +57,7 @@ public final class ConsoleRunner {
             "INCORRECT. " + game.getMistakes().getLast().itemName() + ". Correct: " + result.correctCategory().getLabel() + ". " + result.explanation() + (result.damagePrevented() ? " Shield used — no HP lost." : "")));
         if (game.getState() == GameState.LEVEL_COMPLETE) {
             game.getLevel().facts().forEach(fact -> System.out.println(fact.topic() + ": " + fact.message()));
-            System.out.println("Use continue when ready.");
+            System.out.println("Level score recorded; cleanup complete. Use scores for rankings; continue when ready.");
         }
         if (game.getState() == GameState.GAME_OVER) System.out.println("Use retry to restart this level, or menu.");
     }

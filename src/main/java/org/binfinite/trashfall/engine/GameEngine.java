@@ -40,6 +40,40 @@ public final class GameEngine {
     private final List<Mistake> mistakes = new ArrayList<>();
     private int attemptId;
     private final PowerUps powerUps;
+    private org.binfinite.trashfall.storage.HighScoreRepository scoreRepository;
+    private List<HighScoreEntry> highScores = List.of();
+    private java.time.Clock scoreClock = java.time.Clock.systemUTC();
+    private boolean campaignEligible;
+    private boolean firstClear;
+    private int previewLevel = 1;
+    public List<HighScoreEntry> getHighScores() { return highScores; }
+    public boolean isFirstClear() { return firstClear; }
+    public int getCleanupStage() { return CleanupProgress.stage(progress, getLevel().target()); }
+    public int getPreviewLevel() { return previewLevel; }
+    public void showHighScores() { if (state == GameState.READY) state = GameState.HIGH_SCORES; }
+    public void viewCleanup() { if (state == GameState.LEVEL_COMPLETE) state = GameState.CLEANUP_REVIEW; }
+    public void closeCleanup() { if (state == GameState.CLEANUP_REVIEW) state = GameState.LEVEL_COMPLETE; }
+    public void previewCleanup(int number) {
+        if (developerMode && state == GameState.LEVEL_SELECTION && number >= 1 && number <= levels.size()) {
+            previewLevel = number; state = GameState.CLEANUP_PREVIEW;
+        }
+    }
+    /** Assemble storage once before play; plain seeded engines remain in memory. */
+    public void configureHighScores(org.binfinite.trashfall.storage.HighScoreRepository repository, java.time.Clock clock) {
+        if (state != GameState.READY || scoreRepository != null) throw new IllegalStateException("Configure before play");
+        scoreRepository = Objects.requireNonNull(repository); scoreClock = Objects.requireNonNull(clock);
+        try { highScores = repository.load(); }
+        catch (IOException | SecurityException ex) { warn("High scores could not be loaded. Using session scores."); }
+    }
+    private void recordScores() {
+        var entries = new ArrayList<>(highScores); var time = scoreClock.instant();
+        entries.add(new HighScoreEntry("level-" + getLevel().number(), player.getScore() - levelStartScore, time));
+        if (campaignEligible && levelIndex == 4 && levels.size() == 5)
+            entries.add(new HighScoreEntry("campaign", player.getScore(), time));
+        highScores = org.binfinite.trashfall.storage.HighScoreRepository.rank(entries);
+        if (scoreRepository != null) try { scoreRepository.save(highScores); }
+        catch (IOException | SecurityException ex) { warn("High scores could not be saved. Scores remain available this session."); }
+    }
 
     public GameEngine() { this(StandardLevels.all(), new TrashCatalog(), new Random(), new Random()); }
     /** Seeded callers get a deterministic independent reward stream; production uses two fresh streams. */
@@ -68,6 +102,7 @@ public final class GameEngine {
     public GameEngine(LaunchConfig config) {
         this(new ProgressRepository(config.progressFile()));
         developerMode = config.developerMode();
+        configureHighScores(new org.binfinite.trashfall.storage.HighScoreRepository(config.highScoreFile()), java.time.Clock.systemUTC());
     }
     public boolean isDeveloperMode() { return developerMode; }
     public boolean canSelectLevel(int number) {
@@ -103,6 +138,7 @@ public final class GameEngine {
     public boolean startLevel(int number) {
         if (number < 1 || number > levels.size() || number > 5) throw new IllegalArgumentException("Invalid level number");
         if ((state != GameState.READY && state != GameState.LEVEL_SELECTION) || !canSelectLevel(number)) return false;
+        campaignEligible = number == 1;
         levelIndex = number - 1;
         beginAttempt(0);
         return true;
@@ -122,6 +158,7 @@ public final class GameEngine {
     }
     private void beginAttempt(int startScore) {
         powerUps.clear();
+        firstClear = false;
         attemptId++; mistakes.clear(); transitionRemaining = 0; feedbackRemaining = 0; lastLanding = null;
         levelStartScore = startScore;
         player.resetForLevel(startScore);
@@ -189,7 +226,9 @@ public final class GameEngine {
         if (player.getHp() == 0) { powerUps.clear(); state = GameState.GAME_OVER; }
         else if (progress == getLevel().target()) {
             powerUps.clear();
+            firstClear = !profile.isCompleted(getLevel().number());
             recordCompletion();
+            recordScores();
             state = GameState.LEVEL_COMPLETE;
         }
         else if (!correct) { transitionRemaining = GameTiming.WRONG_TRANSITION_SECONDS; state = GameState.FEEDBACK; }
@@ -208,6 +247,7 @@ public final class GameEngine {
         else { levelIndex++; beginAttempt(player.getScore()); }
     }
     public void returnToMenu() {
+        campaignEligible = false; firstClear = false;
         powerUps.clear();
         mistakes.clear(); lastLanding = null; feedbackRemaining = 0; transitionRemaining = 0;
         state = GameState.READY;

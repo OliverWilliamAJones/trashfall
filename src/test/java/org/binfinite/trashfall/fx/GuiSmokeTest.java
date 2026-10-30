@@ -62,6 +62,7 @@ class GuiSmokeTest {
             });
             onFx(() -> {
                 capture("01-menu");
+                click("High Scores"); capture("scores-empty"); click("Back");
                 click("How to Play"); capture("02-help"); click("Back to menu");
                 click("Start Game");
                 assertEquals(GameState.LEVEL_SELECTION, game.getState());
@@ -126,19 +127,50 @@ class GuiSmokeTest {
                         screen.resize(1284, 861); capture("07-large-size");
                     }
                     while (game.getState() == GameState.RUNNING) {
-                        sort(true); expectedCampaignScore += game.getLastResult().orElseThrow().awardedPoints();
+                        sort(true); screen.advancePresentation(.25); expectedCampaignScore += game.getLastResult().orElseThrow().awardedPoints();
                         if (game.getRewardNotice().isPresent() && game.getCombo() % game.getLevel().powerUpComboInterval() == 0)
                             capture("effects-level-" + level);
                     }
                     assertEquals(GameState.LEVEL_COMPLETE, game.getState());
+                    assertTrue(findButton("Skip").isVisible());
+                    capture("level-" + level + "-celebration");
+                    screen.advancePresentation(2);capture("cleanup-wipe-"+level);
+                    if(level==1)click("Skip");else screen.advancePresentation(3);
                     capture("level-" + level + "-cards");
+                    int savedScore=game.getScore(); var savedEntries=game.getHighScores();
+                    click("View Cleanup");click("After");screen.advancePresentation(.5);capture("cleanup-after-"+level);
+                    click("Before");screen.advancePresentation(.5);capture("cleanup-before-"+level);click("Back");assertEquals(savedScore,game.getScore());assertEquals(savedEntries,game.getHighScores());
                     if (level == 1) { click("Review Mistakes"); capture("review-completed"); click("Back"); assertEquals(GameState.LEVEL_COMPLETE, game.getState()); }
                     click(level == 5 ? "Continue to final results" : "Continue to next level");
                 }
                 assertEquals(GameState.CAMPAIGN_COMPLETE, game.getState()); assertEquals(expectedCampaignScore, game.getScore());
                 capture("08-campaign-complete"); click("Return to menu");
+                click("High Scores");capture("scores-populated");click("Back");
                 assertEquals(GameState.READY, game.getState());
                 assertTrue(new AssetManager().image("/assets/missing.png").isEmpty());
+                // Re-layout does not restart the sequence; review never advances to another screen.
+                var finished=new java.util.concurrent.atomic.AtomicInteger();
+                var visual=new CleanupPresentation(game.getLevels().getFirst(),new AssetManager(),finished::incrementAndGet,false);
+                visual.resize(1040,700);visual.layout();visual.advance(2);
+                visual.resize(884,550);visual.layout();visual.resize(1870,900);visual.layout();
+                visual.advance(2.79);assertEquals(0,finished.get());visual.advance(.02);assertEquals(1,finished.get());
+                visual.advance(100);assertEquals(1,finished.get());
+                var reviewVisual=new CleanupPresentation(game.getLevels().getFirst(),new AssetManager(),finished::incrementAndGet,false);
+                reviewVisual.review(false);reviewVisual.advance(100);reviewVisual.review(true);reviewVisual.advance(100);assertEquals(1,finished.get());
+                // Developer preview is isolated, explicit, and cannot create records.
+                controller.stop();
+                Path previewRoot;
+                try {previewRoot=Files.createTempDirectory("trashfall-preview-test-");} catch(java.io.IOException ex){throw new AssertionError(ex);}
+                game=new GameEngine(new org.binfinite.trashfall.model.LaunchConfig(true,previewRoot.resolve("progress.properties")));
+                screen=new GameScreen(game,new AssetManager());scene=new Scene(screen,1040,780);
+                scene.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());stage.setScene(scene);
+                controller=new GameController(game,screen,scene,stage);screen.render();
+                click("Start Game");click("Preview cleanup (no records)");assertEquals(GameState.CLEANUP_PREVIEW,game.getState());
+                capture("developer-preview-normal");screen.resize(884,661);screen.advancePresentation(2);capture("developer-preview-minimum");
+                screen.resize(1870,1000);capture("developer-preview-maximized");
+                click("Skip");assertEquals(GameState.LEVEL_SELECTION,game.getState());assertTrue(game.getHighScores().isEmpty());assertTrue(game.getProfile().completed().isEmpty());
+                click("Preview cleanup (no records)");screen.advancePresentation(5);screen.render();assertEquals(GameState.LEVEL_SELECTION,game.getState());
+                try(var files=Files.list(previewRoot)){assertEquals(0,files.count());}catch(java.io.IOException ex){throw new AssertionError(ex);}
                 // Test-only in-memory fixture: exercise all indicators and Shield feedback together.
                 controller.stop();
                 var sample = StandardLevels.all().getFirst();
