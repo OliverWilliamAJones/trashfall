@@ -264,6 +264,12 @@ classDiagram
     GameScreen --> GameEngine
     GameScreen --> AssetManager
     GameScreen *-- Board
+    class FallingItemView {
+        ~show(ItemView item, double width, double playableHeight)
+    }
+    Board *-- FallingItemView
+    FallingItemView --> AssetManager
+    FallingItemView ..> ItemView
     class Scenery
     class GameplayHud {
         ~update(GameEngine game)

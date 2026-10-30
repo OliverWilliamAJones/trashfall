@@ -25,3 +25,7 @@ Original TrashFall placeholders (no external asset pack or generated reference i
 - `assets/bins/green.png`, `blue.png`, `gray.png`, `amber.png`: original matched shallow-frontal bins, transparent 32 × 32 PNGs. Category text and symbols are JavaFX content, not embedded in PNGs.
 
 The original source geometry for all seven PNGs is `scripts/draw-sample-art.py`. Reproduction requires Python/Pillow for development only; the game loads bundled PNGs offline. The script uses rectangles/polygons, with no external image inputs, AI image service or third-party art. These are a limited code-native sample, not finished artwork for the whole game. Existing Flatus CC0 icons and their notices are unchanged. No additional packs were downloaded or bundled.
+
+## HUD and item-label polish
+
+The existing original banana peel, bottle and snack wrapper geometry was refined in `scripts/draw-sample-art.py`. The three 32 × 32 canvases remain transparent, with a shared dark outline; bottle highlights/ridges were clarified and the packet now has crimped ends, creases and a small silver inner tear. No brands, text or new classification claims were added. Red filled and dark lost hearts are original JavaFX pixel geometry in GameplayHud, replacing the previously used Flatus heart region. The unchanged Flatus sheet still supplies Pause, clock and Shield icons under the same CC0 notices. No new external artwork or pack was introduced.

@@ -9,8 +9,10 @@ license file; the included font README applies to a font we do NOT ship.
 CC0 legal text is included as CC0-1.0.txt, obtained from:
 https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt
 
-Use: small heart, pause, clock and shield regions, rendered at 2x scale
+Use: small pause, clock and shield regions, rendered at 2x scale
 without smoothing. The original sheet is not edited. JavaFX viewport
 coordinates are in GameplayHud.java. No Godot theme, scripts or font is used.
 TrashFall's frames, buttons, bin openings and 2x text badge are code/CSS
 placeholders created for this project, not claims about pack contents.
+
+The current red/dark HP hearts are original JavaFX pixel geometry, not modified sheet artwork.

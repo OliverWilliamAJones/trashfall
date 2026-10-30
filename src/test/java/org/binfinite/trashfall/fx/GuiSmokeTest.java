@@ -164,7 +164,8 @@ class GuiSmokeTest {
                     assertEquals("",tile.getText()); assertTrue(tile.getStyleClass().contains("sprite-item"));
                     var sprite=(javafx.scene.image.ImageView)tile.getGraphic();
                     assertFalse(sprite.isSmooth());assertTrue(sprite.isPreserveRatio());
-                    assertEquals(64,sprite.getFitWidth());assertEquals("Full condition",tile.getAccessibleText());
+                    assertTrue(Math.max(sprite.getFitWidth(),sprite.getFitHeight())<=84);
+                    assertEquals(Math.floor(sprite.getFitWidth()/sprite.getImage().getWidth()),sprite.getFitWidth()/sprite.getImage().getWidth());assertEquals("Full condition",tile.getAccessibleText());
                 }
                 var icon = (javafx.scene.image.ImageView) sampleAssets.uiIcon(121,23,9,8,2,"HP");
                 assertFalse(icon.isSmooth()); assertEquals(18,icon.getFitWidth());
@@ -254,20 +255,44 @@ class GuiSmokeTest {
                 assertTrue(game.getActiveEffects().isEmpty());assertTrue(game.getRewardNotice().isEmpty());
                 assertTrue(((javafx.scene.control.Label)screen.lookup(".reward-announcement")).getText().isEmpty());
                 capture("retry-hud-clear");sort(true);
-                var nameBox = screen.lookup(".current-item");
-                double reservedNameHeight = nameBox.getLayoutBounds().getHeight();
-                ((javafx.scene.control.Label) nameBox).setText("Used dressing contaminated with blood or body fluids (clinical collection)");
-                capture("long-item-minimum");
-                assertEquals(reservedNameHeight, nameBox.getLayoutBounds().getHeight());
-                var nameText = (javafx.scene.text.Text) nameBox.lookup(".text");
-                assertEquals(((javafx.scene.control.Label) nameBox).getText(), nameText.getText());
+                screen.resize(1040,780);captureItem("bottle-label-normal",new org.binfinite.trashfall.model.ItemView("plastic-bottle","Clean empty PET drink bottle",1,.3));
+                screen.resize(884,661);
+                String longName="Clean empty PET drink bottle, rinsed with no liquid remaining (long condition layout fixture)";
+                captureItem("long-left",new org.binfinite.trashfall.model.ItemView("plastic-bottle",longName,0,0));
+                captureItem("long-right",new org.binfinite.trashfall.model.ItemView("plastic-bottle",longName,3,0));
+                captureItem("long-landing",new org.binfinite.trashfall.model.ItemView("plastic-bottle",longName,3,1));
+                captureItem("fallback-name",new org.binfinite.trashfall.model.ItemView("contaminated-dressing","Blood-contaminated clinical dressing",0,1));
                 game.returnToMenu();screen.render();assertTrue(game.getRewardNotice().isEmpty());
                 game.startCampaign();screen.render();assertTrue(game.getActiveEffects().isEmpty());capture("new-run-hud-clear");
+                controller.stop();
+                game=new GameEngine(StandardLevels.all(),catalog,new Random(42),new Random(){@Override public int nextInt(int bound){return 0;}},
+                    new Random(0),org.binfinite.trashfall.model.InfiniteConfig.standard(),new org.binfinite.trashfall.model.ProgressProfile(5));
+                screen=new GameScreen(game,new AssetManager());scene=new Scene(screen,1040,780);
+                scene.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());stage.setScene(scene);
+                controller=new GameController(game,screen,scene,stage);game.startInfinite();screen.render();
+                for(int i=0;i<36;i++)sort(true);
+                assertEquals(3,game.getActiveEffects().size());screen.resize(1040,780);capture("infinite-effects-normal");
+                screen.resize(1870,1000);capture("infinite-effects-maximized");
+                screen.resize(884,661);capture("infinite-effects-minimum");
+                game.pause();screen.render();capture("infinite-effects-pause");
             });
         } finally {
             onFx(() -> { controller.stop(); stage.close(); });
             Platform.exit();
         }
+    }
+    private void captureItem(String name, org.binfinite.trashfall.model.ItemView item) {
+        screen.render();screen.applyCss();screen.layout();
+        var board=(javafx.scene.layout.Pane)screen.lookup(".board");
+        var original=(FallingItemView)screen.lookup(".falling-item-view");
+        var fixture=new FallingItemView(new AssetManager());
+        // Replace only the visual node for this screenshot; no live engine state or user save is changed.
+        board.getChildren().remove(original);board.getChildren().add(fixture);
+        screen.applyCss();screen.layout();
+        fixture.show(item,board.getWidth(),board.getHeight()-214);
+        capture(name);
+        assertEquals(item.name(),((javafx.scene.control.Label)screen.lookup(".floating-item-name")).getText());
+        board.getChildren().remove(fixture);board.getChildren().add(original);
     }
     private void route(boolean correct) {
         int column = catalog.create(game.getActiveItem().orElseThrow().id(), 0, 6).getCorrectBinType().ordinal();
@@ -296,9 +321,17 @@ class GuiSmokeTest {
             var boardBounds = board.localToScene(board.getBoundsInLocal());
             var hudBounds = hud.localToScene(hud.getBoundsInLocal());
             assertTrue(hudBounds.getMinX() > boardBounds.getMaxX(), "HUD stays to the right");
-            assertEquals(244, hudBounds.getWidth(), .1, "HUD stays readable at every size");
+            assertEquals(screen.getWidth()<1000 || screen.getHeight()<720 ? 244 : 280, hudBounds.getWidth(), .1, "HUD stays readable at every size");
             assertTrue(hudBounds.getMaxY() <= screen.getHeight(), "HUD stays inside the window");
             assertTrue(boardBounds.getWidth() <= 890, "Wide windows add scenery, not oversized lanes");
+            var floating=screen.lookup(".floating-item-name");
+            if(floating!=null && floating.isVisible()) {
+                var bounds=floating.localToScene(floating.getBoundsInLocal());
+                assertTrue(bounds.getMinX()>=boardBounds.getMinX() && bounds.getMaxX()<=boardBounds.getMaxX()+1,"Name stays within board horizontally");
+                assertTrue(bounds.getMinY()>=boardBounds.getMinY() && bounds.getMaxY()<=boardBounds.getMaxY()-214+1,"Name stays above bins");
+                var label=(javafx.scene.control.Label)floating;
+                assertEquals(label.getText(),((javafx.scene.text.Text)label.lookup(".text")).getText(),"Full item condition must fit");
+            }
             var bins = screen.lookupAll(".bin");
             assertEquals(4, bins.size());
             for (Node node : bins) {

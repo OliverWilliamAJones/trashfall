@@ -116,3 +116,27 @@
 .playfield .bin:incorrect { -fx-background-color: #a7353566; -fx-border-color: #ff9a8b; }
 
 .playfield .bin { -fx-background-image: none; -fx-padding: 0 4 4 4; }
+
+/* Object labels and responsive HUD polish; scoped to gameplay only. */
+.gameplay-hud .label { -fx-font-size: 17px; }
+.gameplay-hud .hud-number { -fx-font-size: 30px; }
+.gameplay-hud .hud-hp { -fx-font-size: 13px; }
+.gameplay-hud .hud-details, .gameplay-hud .hud-next { -fx-font-size: 15px; }
+.gameplay-hud .hud-setting { -fx-font-size: 24px; }
+.gameplay-hud .effect-name, .gameplay-hud .effect-value { -fx-font-size: 15px; }
+.gameplay-hud .hud-metric { -fx-background-color: transparent; -fx-border-color: transparent transparent #2c4658 transparent; -fx-padding: 2 4; }
+.gameplay-hud .effect-row { -fx-background-color: transparent; -fx-border-color: transparent; }
+.gameplay-hud .effect-row:active { -fx-background-color: #203e48; -fx-border-color: transparent; }
+.gameplay-hud:compact .label { -fx-font-size: 14px; }
+.gameplay-hud:compact .hud-number { -fx-font-size: 26px; }
+.gameplay-hud:compact .hud-hp { -fx-font-size: 12px; }
+.gameplay-hud:compact .hud-setting { -fx-font-size: 21px; }
+.gameplay-hud:compact .hud-details, .gameplay-hud:compact .hud-next { -fx-font-size: 13px; }
+.gameplay-hud:compact .effect-name, .gameplay-hud:compact .effect-value { -fx-font-size: 13px; }
+.playfield .floating-item-name {
+    -fx-background-color: #102333; -fx-border-color: #90b3bd; -fx-border-width: 1;
+    -fx-padding: 7 9; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #f2eedf;
+}
+.playfield .fallback-item-name { -fx-background-color: #e9e4d6; -fx-text-fill: #172c3b; -fx-border-color: #faf4e4; }
+.playfield .bin { -fx-font-size: 13px; }
+.playfield .bin-symbol { -fx-font-size: 23px; }

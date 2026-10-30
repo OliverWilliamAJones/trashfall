@@ -40,3 +40,9 @@ The unchanged Flatus icon sheet lives at `assets/ui/flatus/gdp_icons.png`, with 
 Three 32 × 32 transparent PNGs now replace tiles for banana peel, clean empty PET drink bottle and multilayer plastic snack wrapper. They render at integer 2× scale with smoothing disabled; all other items retain neutral labels. Missing/corrupt PNGs fall back to labeled tiles. Full conditions always remain above the lanes.
 
 The four bin PNGs use 32 × 32 source pixels, displayed at integer 3× scale. Their full accessible labels and symbols are JavaFX text. Original PNG geometry lives in `scripts/draw-sample-art.py`; this optional authoring script is not needed to build or play. School uses `SchoolScenery` rather than a flattened background PNG, with separate base/litter passes shared by all School appearances. Other settings keep their prior scenery. See [gameplay art sample](gameplay-art-sample.md).
+
+## Current visible-art sizing and labels
+
+`AssetManager.sprite` caches a copy trimmed to nontransparent pixel bounds, then uses the largest whole-number scale fitting the requested width/height. Trash fits an 84-pixel box and bin art fits each lane minus 18 pixels and a 144-pixel art height. Both preserve aspect ratio with smoothing disabled; the original PNG canvases are retained unchanged except the three intentionally refined item drawings. These common rules apply to future art with transparent margins.
+
+The large top name bar has been replaced by `FallingItemView`: full names follow the object, preferring its right side and flipping left near the right edge. Names wrap at up to 246 pixels, clamp above the bins and use an above/below placement when neither side fits. Missing sprites produce one neutral name tile without a duplicate caption. See [HUD and item labels](hud-and-item-labels.md). Prior fixed-name-area descriptions describe the earlier sample, not the current interface.

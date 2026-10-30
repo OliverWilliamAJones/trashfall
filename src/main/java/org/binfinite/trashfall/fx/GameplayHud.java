@@ -15,7 +15,11 @@ import java.util.Locale;
 /** A fixed-width readout. It reads immutable engine data and never owns gameplay rules. */
 final class GameplayHud extends VBox {
     private final Label hp = text("", "hud-hp");
-    private final Node[] hearts = new Node[3];
+    private final javafx.scene.canvas.Canvas[] hearts = new javafx.scene.canvas.Canvas[3];
+    private final java.util.List<HBox> metrics = new java.util.ArrayList<>();
+    private HBox top;
+    private boolean compact = false;
+    private int shownHp = -1;
     private final Label score = text("", "hud-number");
     private final Label best = text("", "hud-number");
     private final Label combo = text("", "hud-number");
@@ -34,7 +38,7 @@ final class GameplayHud extends VBox {
         setMaxHeight(USE_PREF_SIZE);
         HBox indicators = new HBox(3);
         for (int i = 0; i < hearts.length; i++) {
-            hearts[i] = assets.uiIcon(121, 23, 9, 8, 2, "♥");
+            hearts[i] = new javafx.scene.canvas.Canvas(24,24);
             indicators.getChildren().add(hearts[i]);
         }
         VBox health = new VBox(2, indicators, hp);
@@ -42,12 +46,12 @@ final class GameplayHud extends VBox {
         pause.setGraphic(assets.uiIcon(184, 60, 10, 10, 2, "Ⅱ"));
         pause.getStyleClass().add("hud-pause");
         Region gap = new Region(); HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox top = new HBox(4, health, gap, pause); top.setAlignment(Pos.CENTER);
+        top = new HBox(4, health, gap, pause); top.setAlignment(Pos.CENTER);
         top.setMinHeight(40); top.setPrefHeight(40); top.setMaxHeight(40);
         getChildren().addAll(top, metric("Score", score), metric("Best", best), metric("Combo", combo));
         VBox context = new VBox(3, mode, setting, details);
         context.getStyleClass().add("hud-context");
-        context.setMinHeight(126); context.setPrefHeight(126); context.setMaxHeight(126);
+        context.setMinHeight(USE_PREF_SIZE);
         progress.setMaxWidth(Double.MAX_VALUE);
         nextReward.setMinHeight(38); nextReward.setPrefHeight(38); nextReward.setMaxHeight(38);
         getChildren().addAll(context, progress, nextReward);
@@ -69,7 +73,10 @@ final class GameplayHud extends VBox {
 
     void update(GameEngine game) {
         hp.setText("HP " + game.getHp() + " / 3");
-        for (int i = 0; i < hearts.length; i++) hearts[i].setOpacity(i < game.getHp() ? 1 : .2);
+        if(shownHp!=game.getHp()) {
+            shownHp=game.getHp();
+            for(int i=0;i<hearts.length;i++) paintHeart(hearts[i],i<shownHp);
+        }
         score.setText(Integer.toString(game.getScore()));
         best.setText(game.getBest(game.getScoreboardId()).isPresent()
             ? Integer.toString(game.getBest(game.getScoreboardId()).getAsInt()) : "—");
@@ -102,7 +109,27 @@ final class GameplayHud extends VBox {
         HBox row = new HBox(6, text(name, "hud-metric-name"), gap, value);
         row.setAlignment(Pos.CENTER_LEFT); row.getStyleClass().add("hud-metric");
         row.setMinHeight(38); row.setPrefHeight(38); row.setMaxHeight(38);
-        return row;
+        metrics.add(row);return row;
+    }
+
+    void setCompact(boolean value) {
+        if(compact==value && getPrefWidth()==(value ? 244 : 280))return;
+        compact=value;
+        pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("compact"),value);
+        double width=value ? 244 : 280;setMinWidth(width);setPrefWidth(width);setMaxWidth(width);
+        setSpacing(value ? 4 : 6);
+        double topHeight=value ? 44 : 50;top.setMinHeight(topHeight);top.setPrefHeight(topHeight);top.setMaxHeight(topHeight);
+        for(HBox row:metrics){double h=value ? 38 : 46;row.setMinHeight(h);row.setPrefHeight(h);row.setMaxHeight(h);}
+        for(HBox row:effectRows.values()){double h=value ? 36 : 44;row.setMinHeight(h);row.setPrefHeight(h);row.setMaxHeight(h);}
+        double nextHeight=value ? 38 : 44;nextReward.setMinHeight(nextHeight);nextReward.setPrefHeight(nextHeight);nextReward.setMaxHeight(nextHeight);
+    }
+    private static void paintHeart(javafx.scene.canvas.Canvas heart,boolean filled) {
+        String[] pixels={".##.##.","#######","#######",".#####.","..###..","...#..."};
+        var g=heart.getGraphicsContext2D();g.clearRect(0,0,24,24);
+        for(int y=0;y<pixels.length;y++)for(int x=0;x<7;x++)if(pixels[y].charAt(x)=='#') {
+            g.setFill(javafx.scene.paint.Color.web(!filled ? "#364956" : y<2 ? "#ff7a83" : "#e74759"));
+            g.fillRect(x*3+1,y*3+3,3,3);
+        }
     }
 
     private static Label text(String value, String style) {
