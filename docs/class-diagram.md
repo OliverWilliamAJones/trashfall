@@ -348,4 +348,17 @@ classDiagram
     InfiniteSnapshot --> LevelConfig
     GameScreen ..> InfiniteSnapshot
     ConsoleRunner ..> InfiniteSnapshot
+    class FeedbackPresentation {
+        +observe(int attemptId, GameState state, SortResult result, RewardNotice notice)
+        +advance(double seconds, boolean running)
+        +clear()
+    }
+    class RewardToast {
+        +refresh(FeedbackPresentation clock)
+    }
+    GameScreen *-- FeedbackPresentation
+    GameScreen *-- RewardToast
+    FeedbackPresentation ..> SortResult
+    FeedbackPresentation ..> RewardNotice
+    RewardToast --> AssetManager
 ```

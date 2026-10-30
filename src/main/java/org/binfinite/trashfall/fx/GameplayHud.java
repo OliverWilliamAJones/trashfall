@@ -55,7 +55,7 @@ final class GameplayHud extends VBox {
         context.getStyleClass().add("hud-context");
         context.setMinHeight(USE_PREF_SIZE);
         progress.setMaxWidth(Double.MAX_VALUE);
-        nextReward.setMinHeight(38); nextReward.setPrefHeight(38); nextReward.setMaxHeight(38);
+        nextReward.setMinHeight(48); nextReward.setPrefHeight(48); nextReward.setMaxHeight(48);
         getChildren().addAll(context, progress, nextReward);
         for (PowerUpType type : PowerUpType.values()) {
             Node icon = switch (type) {
@@ -123,7 +123,7 @@ final class GameplayHud extends VBox {
         double topHeight=value ? 44 : 50;top.setMinHeight(topHeight);top.setPrefHeight(topHeight);top.setMaxHeight(topHeight);
         for(HBox row:metrics){double h=value ? 38 : 46;row.setMinHeight(h);row.setPrefHeight(h);row.setMaxHeight(h);}
         for(HBox row:effectRows.values()){double h=value ? 36 : 44;row.setMinHeight(h);row.setPrefHeight(h);row.setMaxHeight(h);}
-        double nextHeight=value ? 38 : 44;nextReward.setMinHeight(nextHeight);nextReward.setPrefHeight(nextHeight);nextReward.setMaxHeight(nextHeight);
+        double nextHeight=48;nextReward.setMinHeight(nextHeight);nextReward.setPrefHeight(nextHeight);nextReward.setMaxHeight(nextHeight);
     }
     private void paintHeart(javafx.scene.canvas.Canvas heart,boolean filled) {
         var g=heart.getGraphicsContext2D();g.clearRect(0,0,24,24);g.setImageSmoothing(false);

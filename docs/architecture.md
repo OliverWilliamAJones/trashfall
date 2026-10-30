@@ -113,3 +113,6 @@ GameMode separates STANDARD from INFINITE; it is independent of the current visu
 `FallingItemView` presents an immutable ItemView inside the board. It owns only a cached sprite and one name label; it clamps label placement to the falling area without changing columns, y, landing, input or scoring. `GameplayHud` switches between compact and normal presentation on window resize; it reads the same loaded snapshots.
 
 `MenuViews` owns local help tabs, scoreboard filters and responsive card/learning composition. These are JavaFX presentation state, not engine modes. `GameScreen` still owns engine-screen routing; Before/After selection uses one ToggleGroup and never records scores or advances play.
+
+
+`FeedbackPresentation` is disposable JavaFX-layer state, with simulated running time, immutable sort-result identity and attempt-scoped reward sequences. It owns no gameplay rules. `RewardToast` draws the current acquisition from that clock; it has no timer or award callback. The existing focus-aware controller supplies time. See [gameplay/help polish](gameplay-help-polish.md) for timing, queue and preservation evidence.

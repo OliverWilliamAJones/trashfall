@@ -139,3 +139,8 @@ The 76 non-GUI checks passed in the integration run. Real-window GUI and cleanup
 ## Menu and cleanup polish — 2026-10-31
 
 See menu-and-cleanup-polish.md for the starting audit, final protected-file comparison, implementation, commands and screenshot evidence. Both affected GUI suites passed with separate toolkit lifetimes. Local tabs/filters and ToggleGroup selection are JavaFX-only; 75% board backing alpha is central and no foreground opacity is changed. All 146 protected starting hashes matched after implementation. Existing artwork, licenses, engine/model/storage/console, input/overlay behavior, scripts, dependencies, educational sources and save rules are preserved. Packaging supplies the final core regression run; build-info.txt identifies its source revision. Physical input/display scaling remain manual checks.
+
+
+## Gameplay/help polish — 2026-10-31
+
+Started clean at 666e95e. The 146 recorded protected hashes matched before and after implementation; no protected-file exceptions. See [audit, focused tests and visual evidence](gameplay-help-polish.md). The seven simulated-time presentation tests and opt-in GUI flow test passed. The focused GUI follow-up caught and fixed retained canvas width, two-line correction height and button glyph clipping, then passed at minimum/normal/large sizes. The full GUI campaign was not rerun after those isolated footer fixes; only affected checks were repeated. The unchanged packaging script supplies the final core regression. Physical held keys and school-PC scaling remain unverified.

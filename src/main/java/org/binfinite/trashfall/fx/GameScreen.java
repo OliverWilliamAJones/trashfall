@@ -22,8 +22,11 @@ public final class GameScreen extends BorderPane {
     private GameplayHud hud;
     private Scenery scenery;
     private int displayedScene=-1;
-    private Label rewardAnnouncement;
+    private RewardToast rewardToast;
+    private final FeedbackPresentation feedbackClock = new FeedbackPresentation();
+    private final java.util.Map<String,String> shortItemNames = new java.util.HashMap<>();
     private Label feedback;
+    private Label controlHint;
     private Board board;
     private BorderPane gameplay;
     private StackPane gameplayLayer;
@@ -35,6 +38,10 @@ public final class GameScreen extends BorderPane {
     /** Focus and engine pause freeze presentation clocks, including litter removal. */
     public void advancePresentation(double seconds) {
         synchronizeScene();
+        observeFeedback();
+        // A frame that began in the mistake transition must not spend its excess time here.
+        feedbackClock.advance(seconds, game.getState()==GameState.RUNNING && displayedState==GameState.RUNNING);
+        if(rewardToast!=null) rewardToast.refresh(feedbackClock);
         if(game.getState()==GameState.RUNNING || (game.getState()==GameState.FEEDBACK && game.getMode()==GameMode.STANDARD))
             visualCleanup=Math.min(game.getCleanupStage(),visualCleanup+seconds/.24);
         if(presentation!=null) presentation.advance(seconds);
@@ -50,15 +57,24 @@ public final class GameScreen extends BorderPane {
     private String correctStatus(){return game.getMode()==GameMode.INFINITE ? Integer.toString(game.getProgress()) : game.getProgress()+" / "+game.getLevel().target();}
     public GameScreen(GameEngine game, AssetManager assets) {
         this.game = game; this.assets = assets;
+        var catalog = new org.binfinite.trashfall.engine.TrashCatalog();
+        for(String id:catalog.ids()) {
+            var item=catalog.create(id,0,6);
+            shortItemNames.put(item.getName(),AssetManager.displayName(id,item.getName()));
+        }
         getStyleClass().add("game-root");
         setPadding(new Insets(26));
         setFocusTraversable(true);
         widthProperty().addListener(observable -> resizeHud());
         heightProperty().addListener(observable -> resizeHud());
+        sceneProperty().addListener((observable,oldScene,newScene)->{
+            if(newScene==null) { feedbackClock.clear(); if(rewardToast!=null)rewardToast.refresh(feedbackClock); }
+        });
     }
     private void resizeHud() { if(hud!=null) hud.setCompact(getWidth()<1000 || getHeight()<720); }
     public void setActionHandler(Consumer<Runnable> actions) { this.actions = actions; }
     public void render() {
+        observeFeedback();
         if (displayedState != game.getState()) {
             displayedState = game.getState();
             boolean inPlay = displayedState == GameState.RUNNING || displayedState == GameState.FEEDBACK
@@ -105,17 +121,24 @@ public final class GameScreen extends BorderPane {
                 || displayedState == GameState.PAUSED || displayedState == GameState.GAME_OVER)) {
             synchronizeScene();
             hud.setCompact(getWidth()<1000 || getHeight()<720); hud.update(game);
-            rewardAnnouncement.setText(game.getRewardNotice().map(notice -> "POWER-UP · " + notice.type().getLabel()).orElse(""));
+            rewardToast.refresh(feedbackClock);
+            controlHint.setVisible(feedbackClock.current()==null);
             var result = game.getLastResult().orElse(null);
             feedback.setText(result != null && game.isFeedbackVisible()
                 ? result.correct() ? "CORRECT  +" + result.awardedPoints() + "  |  Good sorting!"
                 : "Incorrect — " + game.getDisplayItem().map(ItemView::name).orElse("") + " belongs in " + result.correctCategory().getLabel() + "."
                 : "Choose the bin that fits this item's condition.");
             // The feedback names the landed item, even after a new item has spawned.
-            if (result != null && !result.correct() && game.isFeedbackVisible() && !game.getMistakes().isEmpty())
-                feedback.setText("Incorrect — " + game.getMistakes().getLast().itemName() + " belongs in " + result.correctCategory().getLabel() + "." + (result.damagePrevented() ? " Shield used — no HP lost." : ""));
+            if (result != null && !result.correct() && game.isFeedbackVisible() && !game.getMistakes().isEmpty()) {
+                String fullName=game.getMistakes().getLast().itemName();
+                feedback.setText("Incorrect — " + shortItemNames.getOrDefault(fullName,fullName) + " belongs in " + result.correctCategory().getLabel() + "." + (result.damagePrevented() ? " Shield used — no HP lost." : ""));
+                feedback.setAccessibleText(fullName+". "+result.explanation());
+            } else feedback.setAccessibleText(feedback.getText());
             scenery.draw(); board.draw();
         }
+    }
+    private void observeFeedback() {
+        feedbackClock.observe(game.getAttemptId(),game.getState(),game.getLastResult().orElse(null),game.getRewardNotice().orElse(null));
     }
     private MenuViews menus(){return new MenuViews(game,assets,actions);}
     private void showMenu() {
@@ -142,9 +165,8 @@ public final class GameScreen extends BorderPane {
         board = new Board(); VBox.setVgrow(board, Priority.ALWAYS);
         feedback = label("", "feedback"); feedback.setAlignment(Pos.CENTER);
         feedback.setMaxWidth(Double.MAX_VALUE);
-        feedback.setMinHeight(60); feedback.setPrefHeight(60); feedback.setMaxHeight(60);
-        rewardAnnouncement = label("", "reward-announcement"); rewardAnnouncement.setAlignment(Pos.CENTER);
-        rewardAnnouncement.setMinHeight(22); rewardAnnouncement.setPrefHeight(22); rewardAnnouncement.setMaxHeight(22);
+        feedback.setMinHeight(52); feedback.setPrefHeight(52); feedback.setMaxHeight(52);
+        rewardToast = new RewardToast(assets);
         HBox controls = new HBox(8,
             button("←  Left / A", game::moveLeft, false),
             button("Right / D  →", game::moveRight, false),
@@ -154,8 +176,10 @@ public final class GameScreen extends BorderPane {
         for (Node control : controls.getChildren()) if (control instanceof Button button) {
             button.setMinHeight(52); button.setPrefHeight(52); button.setMaxHeight(52);
         }
-        Label hint = label("Fresh press to move or drop · Esc pauses", "control-hint");
-        VBox footer = new VBox(2, feedback, rewardAnnouncement, controls, hint);
+        controlHint = label("Release keys between actions · Esc pauses", "control-hint");
+        // A brief acquisition replaces the hint in one fixed slot; controls never move.
+        StackPane noticeSlot=new StackPane(controlHint,rewardToast);
+        VBox footer = new VBox(2, feedback, controls, noticeSlot);
         footer.getStyleClass().add("gameplay-footer"); footer.setAlignment(Pos.CENTER);
         VBox left = new VBox(6, board, footer); left.setMinWidth(0);
         HBox.setHgrow(left, Priority.ALWAYS);
@@ -297,8 +321,8 @@ public final class GameScreen extends BorderPane {
             bins.resizeRelocate(0, height - 214, width, 210);
             var item = game.getDisplayItem().orElse(null);
             for (int i = 0; i < 4; i++) {
-                var result = game.getLastResult().orElse(null);
-                boolean wrong = result != null && !result.correct() && game.isFeedbackVisible();
+                var result = feedbackClock.highlighted();
+                boolean wrong = result != null;
                 binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("incorrect"), wrong && result.selectedCategory().ordinal() == i);
                 binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("answer"), wrong && result.correctCategory().ordinal() == i);
             }

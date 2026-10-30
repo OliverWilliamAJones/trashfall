@@ -60,14 +60,38 @@ final class MenuViews {
     Node help(){
         TabPane tabs=new TabPane();tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);tabs.setId("help-tabs");
         VBox controls=new VBox(14,text("Keyboard controls","section-title"),bar(key("← / A"),key("→ / D")),text("Move one lane per fresh press.","paragraph"),bar(key("SPACE"),key("↓ / S")),text("Instant drop. Release keys between actions.","paragraph"),bar(key("ESC"),text("Pause / Resume","paragraph")),text("You can also use the on-screen controls. Switching windows pauses play. If a key was held while switching, release it before playing again.","paragraph"));
-        Node controlsLayout=pair(controls,new VBox(14,text("Choose the matching bin","section-title"),assets.itemTile("plastic-bottle","Clean empty PET drink bottle"),binExample()));
-        VBox sorting=new VBox(14,binExample(),assets.itemTile("plastic-bottle","Clean empty PET drink bottle"),text("Correct: +1 point (+2 with Double Points) and +1 toward the level target. Incorrect: -1 HP unless Shield absorbs it; combo resets either way. Every level starts with 3 HP. Retry restores the score from the start of that level.","paragraph"),text("This game uses simplified categories. Actual disposal depends on material, condition, contamination and local or facility rules. Our recycling program accepts the named clean containers; your local program may differ.","paragraph"),text("Hazardous means special collection in this game. Batteries, electronics and infectious clinical waste need different real collection systems. Do not mix them in a real bin. Ordinary hospital packaging here comes from non-clinical areas.","paragraph"),text("Read the learning cards after each level, then choose Continue. Advancement is explicit.","paragraph"));
-        VBox powers=new VBox(14,text("Automatic combo rewards","section-title"),text("Level intervals: "+game.getLevels().stream().map(l->l.number()+": "+l.powerUpComboInterval()).collect(java.util.stream.Collectors.joining(" · "))+" consecutive correct sorts. Infinite: 12.","paragraph"));
-        for(PowerUpType type:PowerUpType.values())powers.getChildren().add(text(type.getLabel()+" — "+switch(type){case SLOW_MOTION->"Half falling speed for 8 running seconds.";case SHIELD->"Absorbs one HP penalty. A protected mistake still resets combo and is recorded.";case DOUBLE_POINTS->"2 points per correct sort for 10 running seconds; progress still increases by 1.";},"paragraph"));
-        powers.getChildren().add(text("Rewards are random among inactive effects. Different effects can overlap; active effects are neither duplicated nor refreshed. Effects and reward timing pause with gameplay, including mistake transitions, and reset when the attempt ends. Retry restores the score from the start of the level. Release each drop key between items.","paragraph"));
+        Node controlsLayout=pair(controls,controlDemo());
+        VBox sorting=new VBox(18,categoryCards(),
+            text("Points, HP and retry","section-title"),
+            text("Correct: +1 point (+2 with Double Points) and +1 toward the level target. Incorrect: -1 HP unless Shield absorbs it; combo resets either way. Every level starts with 3 HP. Retry restores the score from the start of that level.","paragraph"),
+            text("Check real collection rules","section-title"),
+            text("This game uses simplified categories. Actual disposal depends on material, condition, contamination and local or facility rules. Our recycling program accepts the named clean containers; your local program may differ.","paragraph"),
+            text("Hazardous means special collection in this game. Batteries, electronics and infectious clinical waste need different real collection systems. Do not mix them in a real bin. Ordinary hospital packaging here comes from non-clinical areas.","paragraph"),
+            text("Read the learning cards after each level, then choose Continue. Advancement is explicit.","paragraph"));
+        VBox powers=new VBox(14,text("Automatic combo rewards","section-title"),
+            text("Build a streak by sorting correctly without a mistake. At each streak milestone, a random inactive power-up can activate automatically. No button is needed.","paragraph"));
+        for(PowerUpType type:PowerUpType.values()) {
+            VBox copy=new VBox(4,text(type==PowerUpType.SHIELD?"Shield":type.getLabel(),"card-heading"),text(switch(type){
+                case SLOW_MOTION -> "Trash falls at half speed for 8 seconds of active play. Instant drop still works normally.";
+                case SHIELD -> "Blocks the next 1-HP penalty. The mistake still resets your streak and appears in Review Mistakes.";
+                case DOUBLE_POINTS -> "Earn 2 points per correct sort for 10 seconds of active play. Each correct sort still adds only 1 toward cleanup.";
+            },"paragraph"));
+            copy.setMinWidth(0);HBox.setHgrow(copy,Priority.ALWAYS);
+            HBox row=new HBox(12,assets.icon(RewardToast.icon(type),""),copy);row.setAlignment(Pos.TOP_LEFT);row.getStyleClass().add("help-card");powers.getChildren().add(row);
+        }
+        powers.getChildren().add(text("Correct sorts needed for each reward","section-title"));
+        GridPane milestones=new GridPane();milestones.setHgap(20);milestones.setVgap(8);milestones.setId("reward-milestones");
+        int row=0;for(var level:game.getLevels()) milestones.addRow(row++,text("Level "+level.number(),"paragraph"),text(level.setting(),"paragraph"),text("Every "+level.powerUpComboInterval(),"paragraph"));
+        milestones.addRow(row,text("Infinite","paragraph"),text("","paragraph"),text("Every "+InfiniteConfig.standard().rewardInterval(),"paragraph"));
+        powers.getChildren().addAll(milestones,
+            text("In School, rewards can trigger at streaks of 6, 12 and 18. A mistake resets your streak.","paragraph"),
+            text("Overlap and skipped rewards","section-title"),
+            text("Different effects can overlap. Already-active effects are not duplicated or refreshed. If all effects are active, no new reward is added. A level-clearing item does not create an extra reward.","paragraph"),
+            text("Timers and fresh attempts","section-title"),
+            text("Effects and reward timing freeze during pause, focus loss and mistake transitions. Effects reset when the attempt ends. Retry restores the score from the start of the level. Release each drop key between items.","paragraph"));
         VBox infinite=new VBox(14,text("An uninterrupted run","section-title"),text("Infinite unlocks after all five standard clears. It has no finish target: speed rises every 10 correct sorts, starting at 3.5 seconds per fall and capped at 1.6 seconds. Scenery cleans in cycles while play continues. Scene cleanup targets are 15, 25, 30, 40, then 50 for every later scene. Transition items still score but do not clean the next scene.","paragraph"),text("Game Over or an in-game exit records positive run scores; closing the window does not finalize a run. Play Again starts fresh. Standard-level Retry restores the level-start score. Standard levels retain learning cards and explicit Continue.","paragraph"));
         String[] names={"Controls","Sorting","Power-ups","Infinite"};VBox[] bodies={controls,sorting,powers,infinite};
-        for(int i=0;i<names.length;i++){bodies[i].getStyleClass().add("reading-panel");tabs.getTabs().add(new Tab(names[i],reading(i==0?new VBox(controlsLayout):bodies[i])));}
+        for(int i=0;i<names.length;i++){bodies[i].getStyleClass().add("reading-panel");tabs.getTabs().add(new Tab(names[i],reading(i==0?readingBody(controlsLayout):bodies[i])));}
         return page("How to Play",tabs,bar(button("Back to menu",game::returnToMenu)));
     }
     private static Node pair(Node left,Node right){
@@ -76,9 +100,39 @@ final class MenuViews {
         grid.widthProperty().addListener(o->layout.run());layout.run();return grid;
     }
     private Label key(String key){return text(key,"key-cap");}
-    private Node binExample(){HBox bins=new HBox(10);for(int i=0;i<4;i++){
-        String id=new String[]{"green","blue","gray","amber"}[i];VBox box=new VBox(3);assets.sprite("/assets/bins/"+id+".png",90,90).ifPresent(box.getChildren()::add);box.getChildren().add(text(WasteType.values()[i].getLabel(),"bin-example-name"));box.setMaxWidth(Double.MAX_VALUE);box.setMinWidth(0);box.setPrefWidth(1);HBox.setHgrow(box,Priority.ALWAYS);bins.getChildren().add(box);
-    }return bins;}
+    private static VBox readingBody(Node content) {
+        VBox body=new VBox(content);body.getStyleClass().add("reading-panel");return body;
+    }
+    private Node sprite(String path,double size) {
+        StackPane slot=new StackPane();slot.setMinSize(0,size);slot.setPrefHeight(size);slot.setMaxHeight(size);
+        assets.sprite(path,size,size).ifPresent(slot.getChildren()::add);return slot;
+    }
+    private Node categoryCards() {
+        GridPane grid=new GridPane();grid.setId("sorting-cards");grid.setHgap(12);grid.setVgap(12);
+        String[] ids={"banana-peel","plastic-bottle","snack-wrapper","battery"};
+        String[] colors={"green","blue","gray","amber"};
+        var catalog=new org.binfinite.trashfall.engine.TrashCatalog();
+        for(int i=0;i<4;i++) {
+            var item=catalog.create(ids[i],0,6);
+            VBox card=new VBox(8,sprite("/assets/bins/"+colors[i]+".png",90),text(WasteType.values()[i].getLabel(),"card-heading"),
+                text(item.getSortingExplanation(),"paragraph"),sprite("/assets/trash/"+ids[i]+".png",64),text(item.getName(),"example-caption"));
+            card.setMinWidth(0);card.setMaxHeight(Region.USE_PREF_SIZE);card.setAlignment(Pos.TOP_CENTER);GridPane.setValignment(card,javafx.geometry.VPos.TOP);card.getStyleClass().add("help-card");grid.getChildren().add(card);
+        }
+        Runnable reflow=()->{int columns=grid.getWidth()>=1050?4:2;grid.getColumnConstraints().clear();for(int i=0;i<columns;i++){var col=new ColumnConstraints();col.setPercentWidth(100.0/columns);col.setFillWidth(true);grid.getColumnConstraints().add(col);}for(int i=0;i<4;i++)GridPane.setConstraints(grid.getChildren().get(i),i%columns,i/columns);};
+        grid.widthProperty().addListener(o->reflow.run());reflow.run();return grid;
+    }
+    private Node controlDemo() {
+        GridPane lanes=new GridPane();lanes.setId("controls-demo");lanes.getStyleClass().add("help-card");lanes.setHgap(4);lanes.setVgap(10);
+        for(int i=0;i<4;i++){var col=new ColumnConstraints();col.setPercentWidth(25);lanes.getColumnConstraints().add(col);}
+        Node bottle=sprite("/assets/trash/plastic-bottle.png",80);bottle.setAccessibleText("Clean empty PET drink bottle above Recyclable");lanes.add(bottle,1,0);
+        String[] colors={"green","blue","gray","amber"};
+        for(int i=0;i<4;i++) {
+            VBox bin=new VBox(4,sprite("/assets/bins/"+colors[i]+".png",72),text(WasteType.values()[i].getLabel(),"bin-example-name"));
+            bin.setAlignment(Pos.TOP_CENTER);bin.setMinWidth(0);lanes.add(bin,i,1);
+        }
+        VBox demo=new VBox(12,text("Choose the matching bin","section-title"),lanes,text("Clean empty bottle → Recyclable. Read each item's condition before choosing.","paragraph"));
+        demo.setMinWidth(0);demo.setMaxHeight(Region.USE_PREF_SIZE);return demo;
+    }
     Node scores(){
         ComboBox<String> mode=new ComboBox<>();mode.getItems().addAll("Levels","Campaign","Infinite");mode.setValue("Levels");mode.setAccessibleText("Scoreboard type");mode.setId("score-mode");
         ComboBox<String> level=new ComboBox<>();game.getLevels().forEach(l->level.getItems().add("Level "+l.number()+" · "+l.setting()));level.getSelectionModel().selectFirst();level.setAccessibleText("Scoreboard level");level.setId("score-level");

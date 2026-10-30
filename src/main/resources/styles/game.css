@@ -239,3 +239,24 @@
 .menu-page .combo-box .list-cell { -fx-text-fill: #e8f2ec; -fx-font-family: "Pixelify Sans"; -fx-font-size: 21px; }
 .menu-page .combo-box-popup .list-view .list-cell { -fx-background-color: #18384c; -fx-text-fill: #e8f2ec; }
 .menu-page .combo-box-popup .list-view .list-cell:selected { -fx-background-color: #36796f; }
+
+/* Pixel typography applies to reading copy and popup controls as well as headings. */
+.root, .label, .button, .toggle-button, .list-cell, .tab-label, .tooltip,
+.text-input, .combo-box, .level-entry { -fx-font-family: "Pixelify Sans"; }
+.paragraph, .menu-page .paragraph { -fx-font-size: 20px; -fx-font-weight: normal; -fx-line-spacing: 3; }
+.muted, .control-hint, .example-caption, .menu-page .lock-reason,
+.menu-page .bin-example-name { -fx-font-size: 16px; -fx-font-weight: normal; }
+.tooltip, .combo-box-popup .list-cell { -fx-font-family: "Pixelify Sans"; -fx-font-size: 18px; }
+.gameplay-hud .hud-hp, .gameplay-hud:compact .hud-hp,
+.gameplay-hud:compact .hud-details, .gameplay-hud:compact .hud-next,
+.gameplay-hud:compact .effect-name, .gameplay-hud:compact .effect-value { -fx-font-size: 16px; }
+.gameplay-hud .hud-pause { -fx-font-size: 16px; }
+.gameplay-footer .feedback { -fx-font-family: "Pixelify Sans"; -fx-font-size: 18px; -fx-font-weight: normal; -fx-padding: 0 8; }
+.gameplay-footer .control-hint { -fx-font-family: "Pixelify Sans"; -fx-font-size: 16px; }
+.gameplay-footer .reward-announcement { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #b6ffdc; }
+.reward-badge { -fx-background-color: #17394a; -fx-border-color: #79cdb6; -fx-border-width: 1; -fx-padding: 1 12; }
+.help-card { -fx-background-color: #0c2030; -fx-border-color: #466b83; -fx-border-width: 1; -fx-padding: 14; }
+.help-card .card-heading { -fx-font-size: 22px; }
+.help-card .example-caption { -fx-text-fill: #bcd8dc; }
+.help-card .bin-example-name { -fx-alignment: center; }
+.eyebrow, .best-score, .infinite-details, .power-up-status { -fx-font-size: 16px; }

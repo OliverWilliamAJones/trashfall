@@ -305,9 +305,36 @@ class GuiSmokeTest {
             String content=tabs.getTabs().get(i).getContent().toString();assertNotNull(content);capture("help-tab-"+i);
             var scroll=(javafx.scene.control.ScrollPane)tabs.getTabs().get(i).getContent();
             var body=(javafx.scene.layout.VBox)scroll.getContent();
-            String required=new String[]{"Instant drop","local or facility","Half falling speed","closing the window"}[i];
+            String required=new String[]{"Instant drop","local or facility","half speed","closing the window"}[i];
             assertTrue(body.lookupAll(".label").stream().anyMatch(n->n instanceof javafx.scene.control.Label l && l.getText().contains(required)),"Tabs retain full accessible guidance: "+required);
+            for(double[] size:new double[][]{{884,661},{1040,780},{1870,1000}}) {
+                screen.resize(size[0],size[1]);screen.applyCss();screen.layout();
+                for(var node:body.lookupAll(".label")) {
+                    var label=(javafx.scene.control.Label)node;
+                    assertEquals("Pixelify Sans",label.getFont().getFamily(),label.getText());
+                    assertTrue(label.getFont().getSize()>=16,label.getText());
+                }
+                if(i==1) {
+                    var cards=(javafx.scene.layout.GridPane)screen.lookup("#sorting-cards");assertEquals(4,cards.getChildren().size());
+                    for(var card:cards.getChildren()) {
+                        assertTrue(card.getBoundsInParent().getHeight()<650,"No vertically expanding bin row");
+                        assertTrue(card.getBoundsInParent().getMaxX()<=cards.getWidth()+1,"Cards fit their grid");
+                    }
+                    assertTrue(body.lookupAll(".item-tile").isEmpty(),"Education uses transparent sprites");
+                }
+                if(i==0) {
+                    var demo=(javafx.scene.layout.GridPane)screen.lookup("#controls-demo");
+                    for(var child:demo.getChildren())assertTrue(child.getBoundsInParent().getMaxX()<=demo.getWidth()+1,"Demo contained horizontally");
+                }
+                if(i==2) {
+                    var values=(javafx.scene.layout.GridPane)screen.lookup("#reward-milestones");assertEquals(18,values.getChildren().size());
+                    for(String expected:java.util.List.of("Every 5","Every 6","Every 8","Every 10","Every 12"))
+                        assertTrue(values.getChildren().stream().anyMatch(n->n instanceof javafx.scene.control.Label l && l.getText().equals(expected)));
+                }
+                capture("polish-help-"+i+"-"+(int)size[0]);
+            }
         }
+        screen.resize(1040,780);
         tabs.getSelectionModel().selectFirst();
     }
     @SuppressWarnings("unchecked") private void checkScores() {
@@ -370,6 +397,7 @@ class GuiSmokeTest {
     }
     private void capture(String name) {
         screen.applyCss(); screen.layout();
+        for(var node:screen.lookupAll(".label"))if(node.isVisible())assertEquals("Pixelify Sans",((javafx.scene.control.Label)node).getFont().getFamily(),node.toString());
         Node board = screen.lookup(".board");
         if (board != null && screen.lookup(".gameplay-hud") != null) {
             var hud = screen.lookup(".gameplay-hud");
