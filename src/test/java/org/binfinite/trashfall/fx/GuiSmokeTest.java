@@ -46,7 +46,7 @@ class GuiSmokeTest {
         });
         try {
             onFx(() -> {
-                click("Start Game"); click("Level 1 · Hospital\nAvailable"); game.update(1);
+                click("Start Game"); click("Level 1 · Hospital\nAvailable\nBest: —"); game.update(1);
                 focusWindow = new Stage(); focusWindow.setTitle("TrashFall focus test");
                 focusWindow.setScene(new Scene(new javafx.scene.layout.StackPane(), 200, 100));
                 focusWindow.show(); focusWindow.requestFocus();
@@ -67,14 +67,14 @@ class GuiSmokeTest {
                 click("Start Game");
                 assertEquals(GameState.LEVEL_SELECTION, game.getState());
                 assertTrue(game.getActiveItem().isEmpty());
-                Button locked = findButton("Level 2 · School\nLocked\nComplete Level 1 to unlock");
+                Button locked = findButton("Level 2 · School\nLocked\nBest: —\nComplete Level 1 to unlock");
                 assertTrue(locked.isDisabled()); locked.fire(); assertTrue(game.getActiveItem().isEmpty());
-                assertTrue(findButton("Infinite Mode\nComing soon").isDisabled());
+                assertTrue(findButton("Infinite Mode\nLocked\nBest: —\nClear all five levels to unlock").isDisabled());
                 capture("selection-normal"); click("Back");
                 stage.setWidth(900); stage.setHeight(700); screen.resize(884, 661);
                 capture("menu-minimum"); click("Start Game"); capture("selection-minimum");
                 stage.setWidth(1040); stage.setHeight(819); screen.resize(1040, 780);
-                Button levelButton = findButton("Level 1 · Hospital\nAvailable");
+                Button levelButton = findButton("Level 1 · Hospital\nAvailable\nBest: —");
                 levelButton.requestFocus();
                 Event.fireEvent(levelButton, new KeyEvent(KeyEvent.KEY_PRESSED, " ", " ", KeyCode.SPACE, false, false, false, false));
                 Event.fireEvent(levelButton, new KeyEvent(KeyEvent.KEY_RELEASED, " ", " ", KeyCode.SPACE, false, false, false, false));
@@ -171,6 +171,41 @@ class GuiSmokeTest {
                 click("Skip");assertEquals(GameState.LEVEL_SELECTION,game.getState());assertTrue(game.getHighScores().isEmpty());assertTrue(game.getProfile().completed().isEmpty());
                 click("Preview cleanup (no records)");screen.advancePresentation(5);screen.render();assertEquals(GameState.LEVEL_SELECTION,game.getState());
                 try(var files=Files.list(previewRoot)){assertEquals(0,files.count());}catch(java.io.IOException ex){throw new AssertionError(ex);}
+                // Infinite reuses this same board while scenery changes around the active item.
+                screen.resize(1040,780);capture("infinite-selection-developer");
+                Button infiniteButton=findButton("Infinite Mode\nAvailable\nBest: —");infiniteButton.requestFocus();
+                Event.fireEvent(infiniteButton,new KeyEvent(KeyEvent.KEY_PRESSED," "," ",KeyCode.SPACE,false,false,false,false));
+                Event.fireEvent(infiniteButton,new KeyEvent(KeyEvent.KEY_RELEASED," "," ",KeyCode.SPACE,false,false,false,false));
+                screen.render();assertEquals(0,game.getScore());assertEquals(0,game.getActiveItem().orElseThrow().y());
+                assertEquals(org.binfinite.trashfall.model.GameMode.INFINITE,game.getMode());
+                var infiniteBoard=screen.lookup(".board");
+                capture("infinite-normal");screen.resize(884,661);capture("infinite-minimum");
+                screen.resize(1870,1000);capture("infinite-maximized");screen.resize(1040,780);
+                for(int sceneNumber=1;sceneNumber<=7;sceneNumber++) {
+                    while(game.getInfiniteSnapshot().orElseThrow().phase()==org.binfinite.trashfall.model.CleanupPhase.CLEANING)sort(true);
+                    assertEquals(sceneNumber,game.getInfiniteSnapshot().orElseThrow().sceneOrdinal());
+                    capture("infinite-hold-"+sceneNumber);
+                    var activeBefore=game.getActiveItem().orElseThrow();
+                    game.update(1);screen.render();game.update(.3);screen.render();
+                    assertEquals(activeBefore.id(),game.getActiveItem().orElseThrow().id());assertSame(infiniteBoard,screen.lookup(".board"));
+                    capture("infinite-transition-"+sceneNumber);
+                    if(sceneNumber==1) {
+                        click("Pause / Esc");var pausedScene=game.getInfiniteSnapshot();var pausedItem=game.getActiveItem();
+                        game.update(10);screen.advancePresentation(10);screen.resize(884,661);capture("infinite-pause-minimum");
+                        assertEquals(pausedScene,game.getInfiniteSnapshot());assertEquals(pausedItem,game.getActiveItem());
+                        click("Resume");screen.resize(1040,780);
+                    }
+                    sort(true); // A fresh generic item stays alive across the incoming boundary.
+                    game.update(.3);screen.render();assertEquals(sceneNumber+1,game.getInfiniteSnapshot().orElseThrow().sceneOrdinal());
+                    assertSame(infiniteBoard,screen.lookup(".board"));assertEquals(0,game.getInfiniteSnapshot().orElseThrow().cleanupProgress());
+                    sort(true);assertEquals(0,game.getInfiniteSnapshot().orElseThrow().cleanupProgress());
+                }
+                while(game.getState()!=GameState.GAME_OVER){sort(false);game.update(.5);screen.render();}
+                capture("infinite-gameover");screen.resize(884,661);capture("infinite-gameover-minimum");screen.resize(1040,780);
+                assertTrue(game.getBest("infinite").isPresent());click("Review Mistakes");click("Back");
+                int finalizedCount=game.getHighScores().size();click("Play Again");assertEquals(0,game.getScore());assertEquals(1,game.getInfiniteSnapshot().orElseThrow().sceneOrdinal());
+                assertTrue(game.getActiveEffects().isEmpty());click("Pause / Esc");click("Level Select");assertEquals(finalizedCount,game.getHighScores().size());
+                capture("infinite-selection-best");
                 // Test-only in-memory fixture: exercise all indicators and Shield feedback together.
                 controller.stop();
                 var sample = StandardLevels.all().getFirst();

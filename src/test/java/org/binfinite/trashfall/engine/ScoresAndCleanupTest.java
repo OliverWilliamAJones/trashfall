@@ -34,7 +34,7 @@ class ScoresAndCleanupTest {
         for(String bad:List.of("version=2\ncount=0","version=1\ncount=31","version=1\ncount=1", "version=1\ncount=-1")) {
             Files.writeString(file,bad);assertThrows(java.io.IOException.class,repo::load);
         }
-        assertThrows(IllegalArgumentException.class,()->new HighScoreEntry("infinite",0,Instant.EPOCH));
+        assertThrows(IllegalArgumentException.class,()->new HighScoreEntry("unknown-mode",0,Instant.EPOCH));
         assertThrows(IllegalArgumentException.class,()->new HighScoreEntry("campaign",-1,Instant.EPOCH));
         assertThrows(IllegalArgumentException.class,()->new HighScoreEntry("level-1",1,Instant.EPOCH.minusSeconds(1)));
         Files.writeString(file,"version=1\ncount=1\n0.board=level-1\n0.score=1\n0.time=broken");assertThrows(java.io.IOException.class,repo::load);

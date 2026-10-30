@@ -47,7 +47,7 @@ Consecutive correct sorts automatically activate randomized Slow Motion, Shield,
 
 High Scores ranks the top five successful attempts per level and continuous full campaigns. Background litter clears in quarters; first clears show a skippable pixel reveal before the cards. [Score, storage, and cleanup details](docs/scores-and-cleanup.md).
 
-Clearing levels saves unlocks locally. Previously unlocked levels remain replayable. Selecting a level starts with score 0; Continue carries score forward, and retry restores the failed level’s starting score. Read the learning cards before advancing. Infinite Mode is marked Coming soon and is not playable.
+Clearing levels saves unlocks locally. Previously unlocked levels remain replayable. Selecting a level starts with score 0; Continue carries score forward, and retry restores the failed level’s starting score. Read the learning cards before advancing. Clearing all five unlocks Infinite Mode: mixed settings, capped speed increases, continuous cleanup cycles, and a separate best score. Developer mode bypasses its lock. See [Infinite rules](docs/infinite-mode.md).
 
 These are simplified teaching categories. Actual disposal follows local or facility rules; batteries and infectious clinical waste require different real collection systems. See the [educational sources](docs/educational-sources.md).
 
@@ -78,7 +78,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run-dev.ps1
 powershell -ExecutionPolicy Bypass -File .\dist\TrashFall\run-packaged-dev.ps1
 ```
 
-Developer mode makes all five implemented levels selectable without marking them completed. Its progress file is separate from normal progress. Build the package before using its launcher.
+Developer mode makes all five standard levels and Infinite selectable without marking them completed. Its progress file is separate from normal progress. Build the package before using its launcher.
 
 ## More detail
 

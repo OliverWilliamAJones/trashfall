@@ -30,18 +30,18 @@ Only RUNNING updates falling positions. Pause, failure, mistake review, learning
 
 ## Deferred extensions
 
-No bonus items, separate combo bonuses, soft drop, infinite mode or permanent within-level acceleration are implemented.
+Bonus items, separate combo bonuses and soft drop remain deferred. Standard levels retain constant speeds; Infinite has its own capped progression.
 
 - Automatic Slow Motion, Shield and Double Points are implemented through engine-owned PowerUps state. Future effects should preserve the configured base speed.
-- Saved level/campaign scores use HighScoreEntry and HighScoreRepository. Infinite Mode has no board.
+- Saved level/campaign scores use HighScoreEntry and HighScoreRepository. Infinite has its own run-score board.
 - Background cleanliness derives from correct progress in four quarters. First clears and Before/After review are implemented; see [scores and cleanup](scores-and-cleanup.md).
-- Infinite mode would need its own progression policy and capped speed curve. Add this only when requested and after the five-level game is stable.
+- Infinite Mode is implemented with an independent scene scheduler and capped speed curve. See [Infinite rules](infinite-mode.md).
 
 No empty extension classes have been added.
 
 ## Level selection and saved unlocks
 
-The centered main menu contains TrashFall, Start Game, How to Play and High Scores. Start Game enters LEVEL_SELECTION with no active item. HELP is also a separate non-playing state. Selection shows five standard entries with Available/Locked/Completed status, plus disabled Infinite Mode / Coming soon.
+The centered main menu contains TrashFall, Start Game, How to Play and High Scores. Start Game enters LEVEL_SELECTION with no active item. HELP is also a separate non-playing state. Selection shows five standard entries with Available/Locked/Completed status, plus Infinite Mode, locked until all five actual clears or available through developer access. Each entry shows its own saved best.
 
 ProgressProfile records actual completed level IDs; its count accessor returns the contiguous completed prefix. Availability is derived, with Level 1 always available. GameEngine validates identifiers and locks even for commands issued outside JavaFX. Selecting an unlocked level starts a fresh zero-score run at that level; Continue still carries score, and retry uses the existing score checkpoint. Completion is recorded once at the target, before leaving the cards, and replay cannot reduce it.
 

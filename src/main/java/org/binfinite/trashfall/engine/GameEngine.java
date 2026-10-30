@@ -40,6 +40,36 @@ public final class GameEngine {
     private final List<Mistake> mistakes = new ArrayList<>();
     private int attemptId;
     private final PowerUps powerUps;
+    private GameMode mode=GameMode.STANDARD;
+    private final InfiniteConfig infiniteConfig;
+    private final Random backgroundRandom;
+    private InfiniteScenes scenes;
+    private int itemCleanupScene;
+    private String poolKey="";
+    private boolean infiniteFinalized;
+    private double itemFallSeconds;
+    public GameMode getMode(){return mode;}
+    public boolean canStartInfinite(){return levels.size()==5 && levels.stream().map(LevelConfig::themeId).distinct().count()==5 && (developerMode || profile.completed().containsAll(List.of(1,2,3,4,5)));}
+    public java.util.OptionalInt getBest(String board) {
+        if(!HighScoreEntry.BOARDS.contains(board))throw new IllegalArgumentException("Unknown scoreboard");
+        return highScores.stream().filter(e->e.board().equals(board)).mapToInt(HighScoreEntry::score).max();
+    }
+    public String getScoreboardId(){return mode==GameMode.INFINITE ? "infinite" : "level-"+getLevel().number();}
+    public LevelConfig getSetting(){return mode==GameMode.INFINITE ? scenes.setting() : getLevel();}
+    public Optional<InfiniteSnapshot> getInfiniteSnapshot(){return mode==GameMode.INFINITE ? Optional.of(scenes.snapshot(progress,itemFallSeconds)) : Optional.empty();}
+    public int getRewardInterval(){return mode==GameMode.INFINITE ? infiniteConfig.rewardInterval() : getLevel().powerUpComboInterval();}
+    public boolean startInfinite() {
+        if((state!=GameState.READY && state!=GameState.LEVEL_SELECTION) || !canStartInfinite())return false;
+        var nextScenes=new InfiniteScenes(levels,infiniteConfig,backgroundRandom);
+        mode=GameMode.INFINITE;campaignEligible=false;infiniteFinalized=false;
+        scenes=nextScenes;beginAttempt(0);return true;
+    }
+    private void finalizeInfinite() {
+        if(mode!=GameMode.INFINITE || infiniteFinalized)return;
+        infiniteFinalized=true;
+        if(player.getScore()>0){var entries=new ArrayList<>(highScores);entries.add(new HighScoreEntry("infinite",player.getScore(),scoreClock.instant()));saveScores(entries);}
+    }
+
     private org.binfinite.trashfall.storage.HighScoreRepository scoreRepository;
     private List<HighScoreEntry> highScores = List.of();
     private java.time.Clock scoreClock = java.time.Clock.systemUTC();
@@ -48,7 +78,7 @@ public final class GameEngine {
     private int previewLevel = 1;
     public List<HighScoreEntry> getHighScores() { return highScores; }
     public boolean isFirstClear() { return firstClear; }
-    public int getCleanupStage() { return CleanupProgress.stage(progress, getLevel().target()); }
+    public int getCleanupStage() { return mode==GameMode.INFINITE ? CleanupProgress.stage(scenes.progress(),scenes.target()) : CleanupProgress.stage(progress, getLevel().target()); }
     public int getPreviewLevel() { return previewLevel; }
     public void showHighScores() { if (state == GameState.READY) state = GameState.HIGH_SCORES; }
     public void viewCleanup() { if (state == GameState.LEVEL_COMPLETE) state = GameState.CLEANUP_REVIEW; }
@@ -70,17 +100,33 @@ public final class GameEngine {
         entries.add(new HighScoreEntry("level-" + getLevel().number(), player.getScore() - levelStartScore, time));
         if (campaignEligible && levelIndex == 4 && levels.size() == 5)
             entries.add(new HighScoreEntry("campaign", player.getScore(), time));
+        saveScores(entries);
+    }
+    private void saveScores(List<HighScoreEntry> entries) {
         highScores = org.binfinite.trashfall.storage.HighScoreRepository.rank(entries);
         if (scoreRepository != null) try { scoreRepository.save(highScores); }
         catch (IOException | SecurityException ex) { warn("High scores could not be saved. Scores remain available this session."); }
     }
 
-    public GameEngine() { this(StandardLevels.all(), new TrashCatalog(), new Random(), new Random()); }
-    /** Seeded callers get a deterministic independent reward stream; production uses two fresh streams. */
+    public GameEngine() { this(StandardLevels.all(), new TrashCatalog(), new Random(), new Random(), new Random(), InfiniteConfig.standard()); }
+    /** Seeded callers get a deterministic independent reward stream; production uses three fresh streams. */
     public GameEngine(List<LevelConfig> levels, TrashCatalog catalog, Random random) {
         this(levels, catalog, random, new Random(0));
     }
     public GameEngine(List<LevelConfig> levels, TrashCatalog catalog, Random random, Random rewardRandom) {
+        this(levels,catalog,random,rewardRandom,new Random(0),InfiniteConfig.standard());
+    }
+    public GameEngine(List<LevelConfig> levels, TrashCatalog catalog, Random random, Random rewardRandom,
+            Random backgroundRandom, InfiniteConfig infiniteConfig) {
+        this(levels,catalog,random,rewardRandom,backgroundRandom,infiniteConfig,new ProgressProfile(0));
+    }
+    /** Immutable starting profile and independent streams make mode rules reproducible without disk. */
+    public GameEngine(List<LevelConfig> levels, TrashCatalog catalog, Random random, Random rewardRandom,
+            Random backgroundRandom, InfiniteConfig infiniteConfig, ProgressProfile profile) {
+        this.profile=Objects.requireNonNull(profile);
+        this.backgroundRandom=Objects.requireNonNull(backgroundRandom);
+        this.infiniteConfig=Objects.requireNonNull(infiniteConfig);
+        if(!catalog.ids().containsAll(infiniteConfig.genericItemIds()))throw new IllegalArgumentException("Unknown generic items");
         powerUps = new PowerUps(rewardRandom);
         this.levels = List.copyOf(levels);
         this.catalog = Objects.requireNonNull(catalog);
@@ -111,7 +157,7 @@ public final class GameEngine {
     public List<ActiveEffect> getActiveEffects() { return powerUps.snapshots(); }
     public Optional<RewardNotice> getRewardNotice() { return powerUps.notice(); }
     public long getNextPowerUpCombo() {
-        int interval = getLevel().powerUpComboInterval();
+        int interval = getRewardInterval();
         return ((long) player.getCombo() / interval + 1) * interval;
     }
     public int getAttemptId() { return attemptId; }
@@ -138,6 +184,7 @@ public final class GameEngine {
     public boolean startLevel(int number) {
         if (number < 1 || number > levels.size() || number > 5) throw new IllegalArgumentException("Invalid level number");
         if ((state != GameState.READY && state != GameState.LEVEL_SELECTION) || !canSelectLevel(number)) return false;
+        mode=GameMode.STANDARD;
         campaignEligible = number == 1;
         levelIndex = number - 1;
         beginAttempt(0);
@@ -165,19 +212,24 @@ public final class GameEngine {
         progress = 0;
         lastResult = null;
         lastItemId = null;
-        bag.clear();
+        bag.clear();poolKey="";
         spawn();
     }
     private void spawn() {
+        List<String> pool=mode==GameMode.INFINITE ? scenes.pool() : getLevel().itemIds();
+        String key=mode==GameMode.INFINITE ? scenes.ordinal()+":"+(scenes.phase()==CleanupPhase.CLEANING ? "themed" : "generic") : "standard-"+levelIndex;
+        if(!poolKey.equals(key)){bag.clear();poolKey=key;}
         if (bag.isEmpty()) {
-            bag.addAll(getLevel().itemIds());
+            bag.addAll(pool);
             Collections.shuffle(bag, random);
             // Avoid a duplicate at the boundary between two shuffled bags.
             int next = bag.size() - 1;
             if (next > 0 && bag.get(next).equals(lastItemId)) Collections.swap(bag, 0, next);
         }
         lastItemId = bag.removeLast();
-        active = catalog.create(lastItemId, random.nextInt(4), getLevel().fallSeconds());
+        itemCleanupScene=mode==GameMode.INFINITE ? scenes.spawnEligibility() : -1;
+        itemFallSeconds=mode==GameMode.INFINITE ? infiniteConfig.fallSeconds(progress) : getLevel().fallSeconds();
+        active = catalog.create(lastItemId, random.nextInt(4), itemFallSeconds);
         state = GameState.RUNNING;
     }
     public void moveLeft() { if (state == GameState.RUNNING) active.move(-1); }
@@ -200,6 +252,7 @@ public final class GameEngine {
         double elapsed = Math.min(deltaSeconds, landingTime);
         double slowed = Math.min(elapsed, slowLeft);
         active.update(slowed * 0.5 + elapsed - slowed);
+        if(mode==GameMode.INFINITE)scenes.update(elapsed);
         powerUps.elapse(elapsed); // At exact expiry the effect is inactive for this landing.
         feedbackRemaining = Math.max(0, feedbackRemaining - elapsed);
         if (deltaSeconds >= landingTime) { active.hardDrop(); resolveLanding(); }
@@ -221,10 +274,10 @@ public final class GameEngine {
         feedbackRemaining = correct ? GameTiming.CORRECT_DISPLAY_SECONDS : GameTiming.INCORRECT_DISPLAY_SECONDS;
         if (!correct) mistakes.add(new Mistake(active.getName(), selected.type(), active.getCorrectBinType(), active.getSortingExplanation()));
         active = null; // Remove ownership before making any transition: this item cannot resolve twice.
-        if (correct) { player.correctSort(points); progress++; }
+        if (correct) { player.correctSort(points); progress++; if(mode==GameMode.INFINITE)scenes.correct(itemCleanupScene); }
         else player.wrongSort(shieldUsed);
-        if (player.getHp() == 0) { powerUps.clear(); state = GameState.GAME_OVER; }
-        else if (progress == getLevel().target()) {
+        if (player.getHp() == 0) { powerUps.clear(); finalizeInfinite(); state = GameState.GAME_OVER; }
+        else if (mode==GameMode.STANDARD && progress == getLevel().target()) {
             powerUps.clear();
             firstClear = !profile.isCompleted(getLevel().number());
             recordCompletion();
@@ -233,20 +286,26 @@ public final class GameEngine {
         }
         else if (!correct) { transitionRemaining = GameTiming.WRONG_TRANSITION_SECONDS; state = GameState.FEEDBACK; }
         else {
-            if (player.getCombo() > 0 && player.getCombo() % getLevel().powerUpComboInterval() == 0) powerUps.award();
+            if (player.getCombo() > 0 && player.getCombo() % getRewardInterval() == 0) powerUps.award();
             spawn();
         } // Correct feedback is nonblocking; the front end briefly shows lastResult.
     }
     public void pause() { if (state == GameState.RUNNING || state == GameState.FEEDBACK) { pausedState = state; state = GameState.PAUSED; } }
     public void resume() { if (state == GameState.PAUSED) state = pausedState; }
     public void togglePause() { if (state == GameState.PAUSED) resume(); else pause(); }
-    public void retry() { if (state == GameState.GAME_OVER) beginAttempt(levelStartScore); }
+    public void retry() {
+        if(state!=GameState.GAME_OVER)return;
+        if(mode==GameMode.INFINITE){infiniteFinalized=false;scenes=new InfiniteScenes(levels,infiniteConfig,backgroundRandom);beginAttempt(0);}
+        else beginAttempt(levelStartScore);
+    }
     public void continueLevel() {
         if (state != GameState.LEVEL_COMPLETE) return;
         if (levelIndex == levels.size() - 1) state = GameState.CAMPAIGN_COMPLETE;
         else { levelIndex++; beginAttempt(player.getScore()); }
     }
     public void returnToMenu() {
+        finalizeInfinite();
+        mode=GameMode.STANDARD;scenes=null;poolKey="";
         campaignEligible = false; firstClear = false;
         powerUps.clear();
         mistakes.clear(); lastLanding = null; feedbackRemaining = 0; transitionRemaining = 0;

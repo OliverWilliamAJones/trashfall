@@ -19,6 +19,8 @@ public final class GameScreen extends BorderPane {
     private Consumer<Runnable> actions = Runnable::run;
     private GameState displayedState;
     private Label stats;
+    private Label headingTitle, bestScore, modeDetails;
+    private int displayedScene=-1;
     private Label itemName;
     private Label powerUpStatus;
     private Label rewardAnnouncement;
@@ -33,12 +35,20 @@ public final class GameScreen extends BorderPane {
     private int celebratedAttempt = -1;
     /** Focus and engine pause freeze presentation clocks, including litter removal. */
     public void advancePresentation(double seconds) {
-        if(game.getState()==GameState.RUNNING || game.getState()==GameState.FEEDBACK)
+        synchronizeScene();
+        if(game.getState()==GameState.RUNNING || (game.getState()==GameState.FEEDBACK && game.getMode()==GameMode.STANDARD))
             visualCleanup=Math.min(game.getCleanupStage(),visualCleanup+seconds/.24);
         if(presentation!=null) presentation.advance(seconds);
     }
 
 
+    private void synchronizeScene() {
+        game.getInfiniteSnapshot().ifPresent(snapshot->{
+            if(displayedScene!=snapshot.sceneOrdinal()){displayedScene=snapshot.sceneOrdinal();visualCleanup=0;}
+        });
+    }
+    private String best(String board){return game.getBest(board).isPresent() ? Integer.toString(game.getBest(board).getAsInt()) : "—";}
+    private String correctStatus(){return game.getMode()==GameMode.INFINITE ? Integer.toString(game.getProgress()) : game.getProgress()+" / "+game.getLevel().target();}
     public GameScreen(GameEngine game, AssetManager assets) {
         this.game = game; this.assets = assets;
         getStyleClass().add("game-root");
@@ -53,17 +63,17 @@ public final class GameScreen extends BorderPane {
                 || displayedState == GameState.PAUSED || displayedState == GameState.GAME_OVER;
             if (inPlay) {
                 if (gameplay == null || viewAttempt != game.getAttemptId()) {
-                    viewAttempt = game.getAttemptId(); visualCleanup = 0; showPlayfield();
+                    viewAttempt = game.getAttemptId(); visualCleanup = 0; displayedScene=-1; showPlayfield();
                 }
                 setTop(null); setBottom(null); setCenter(gameplayLayer);
                 if (gameplayLayer.getChildren().size() > 1) gameplayLayer.getChildren().remove(1);
                 gameplay.setDisable(displayedState == GameState.PAUSED || displayedState == GameState.GAME_OVER);
                 if (displayedState == GameState.PAUSED) gameplayLayer.getChildren().add(new GameplayOverlay("Paused", "",
-                    button("Resume", game::resume, true), button("Return to Menu", game::returnToMenu, false)));
+                    button("Resume", game::resume, true), button("Return to Menu", game::returnToMenu, false), button("Level Select", game::returnToLevelSelection, false)));
                 if (displayedState == GameState.GAME_OVER) {
-                    Button retry = button("Retry", game::retry, true);
+                    Button retry = button(game.getMode()==GameMode.INFINITE ? "Play Again" : "Retry", game::retry, true);
                     Button select = button("Level Select", game::returnToLevelSelection, false);
-                    String details = "Score " + game.getScore() + " · Correct " + game.getProgress() + " / " + game.getLevel().target();
+                    String details = "Score " + game.getScore() + " · Correct " + correctStatus() + " · Best: " + best(game.getScoreboardId());
                     gameplayLayer.getChildren().add(new GameplayOverlay("Game Over", details, retry, select,
                         button("Review Mistakes", game::reviewMistakes, false)));
                 }
@@ -91,14 +101,20 @@ public final class GameScreen extends BorderPane {
         }
         if (gameplay != null && (displayedState == GameState.RUNNING || displayedState == GameState.FEEDBACK
                 || displayedState == GameState.PAUSED || displayedState == GameState.GAME_OVER)) {
+            synchronizeScene();
+            headingTitle.setText(game.getMode()==GameMode.INFINITE ? "INFINITE · "+game.getSetting().setting() : "LEVEL "+game.getLevel().number()+" / 5 · "+game.getLevel().setting());
+            bestScore.setText("Best: "+best(game.getScoreboardId()));
+            game.getInfiniteSnapshot().ifPresent(snapshot->modeDetails.setText("Scene "+snapshot.sceneOrdinal()+" · Cleanup "+snapshot.cleanupProgress()+" / "+snapshot.cleanupTarget()
+                +" · "+snapshot.phase().getLabel()+" · Speed tier "+snapshot.speedTier()+" · "+String.format(java.util.Locale.ROOT,"%.2fs",snapshot.fallSeconds())));
             stats.setText("HP  " + game.getHp() + " / 3       SCORE  " + game.getScore()
-                + "       COMBO  " + game.getCombo() + "       CORRECT  " + game.getProgress() + " / " + game.getLevel().target());
+                + "       COMBO  " + game.getCombo() + "       CORRECT  " + correctStatus());
             String effects = game.getActiveEffects().stream().map(effect -> effect.type().getLabel()
                 + (effect.type() == PowerUpType.SHIELD ? "" : " · " + (int) Math.ceil(effect.remainingSeconds()) + "s"))
                 .collect(java.util.stream.Collectors.joining("   |   "));
             powerUpStatus.setText("Next power-up: combo " + game.getNextPowerUpCombo() + (effects.isEmpty() ? "" : "   |   " + effects));
             rewardAnnouncement.setText(game.getRewardNotice().map(notice -> notice.type().getLabel() + "!").orElse(""));
-            progress.setProgress((double) game.getProgress() / game.getLevel().target());
+            progress.setProgress(game.getInfiniteSnapshot().map(snapshot->(double)snapshot.cleanupProgress()/snapshot.cleanupTarget())
+                .orElse((double)game.getProgress()/game.getLevel().target()));
             game.getDisplayItem().ifPresent(item -> itemName.setText(item.name()));
             var result = game.getLastResult().orElse(null);
             feedback.setText(result != null && game.isFeedbackVisible()
@@ -134,13 +150,15 @@ public final class GameScreen extends BorderPane {
             boolean available = game.canSelectLevel(number);
             String status = game.getProfile().isCompleted(number) ? "Completed" : available ? "Available" : "Locked";
             Button entry = button("Level " + number + " · " + level.setting() + "\n" + status
-                + (available ? "" : "\nComplete Level " + (number - 1) + " to unlock"), () -> game.startLevel(number), available);
+                + "\nBest: " + best("level-"+number) + (available ? "" : "\nComplete Level " + (number - 1) + " to unlock"), () -> game.startLevel(number), available);
             entry.getStyleClass().add("level-entry"); entry.setDisable(!available);
             entry.setMaxWidth(Double.MAX_VALUE); entry.setWrapText(true);
             grid.add(entry, index % 2, index / 2); index++;
         }
-        Button infinite = button("Infinite Mode\nComing soon", () -> { }, false);
-        infinite.getStyleClass().add("level-entry"); infinite.setDisable(true); infinite.setMaxWidth(Double.MAX_VALUE);
+        boolean infiniteAvailable=game.canStartInfinite();
+        Button infinite = button("Infinite Mode\n"+(infiniteAvailable ? "Available" : "Locked")+"\nBest: "+best("infinite")
+            +(infiniteAvailable ? "" : "\nClear all five levels to unlock"), game::startInfinite, infiniteAvailable);
+        infinite.getStyleClass().add("level-entry"); infinite.setDisable(!infiniteAvailable); infinite.setMaxWidth(Double.MAX_VALUE);infinite.setWrapText(true);
         grid.add(infinite, 1, 2);
         VBox content = new VBox(22, label("Select Level", "title"), grid, button("Back", game::returnToMenu, false));
         if(game.isDeveloperMode()) {
@@ -160,22 +178,27 @@ public final class GameScreen extends BorderPane {
             paragraph("Hazardous means special collection in this game. Batteries, electronics and infectious clinical waste need different real collection systems. Do not mix them in a real bin. Ordinary hospital packaging here comes from non-clinical areas."),
             paragraph("Read the learning cards after each level, then choose Continue. Switching windows pauses play. If a key was held while switching, release it before playing again."),
             paragraph("Correct streaks automatically earn a random power-up at the level's combo interval. Slow Motion halves falling speed for 8 seconds; Shield absorbs one HP penalty; Double Points awards 2 points per correct sort for 10 seconds. Release each drop key between items. Effects pause with gameplay and reset when the attempt ends."),
+            paragraph("Infinite unlocks after all five standard clears. It has no finish target: speed rises every 10 correct sorts. Scenery cleans in cycles while play continues. Game Over or an in-game exit records positive run scores; closing the window does not finalize a run."),
             button("Back to menu", game::returnToMenu, false));
         setCenter(scroll(content));
     }
     private void showPlayfield() {
         gameplay = new BorderPane(); gameplay.getStyleClass().add("playfield"); gameplayLayer = new StackPane(gameplay);
-        Label title = label("LEVEL " + game.getLevel().number() + " / 5   ·   " + game.getLevel().setting(), "title");
+        headingTitle = label("", "title");
+        bestScore=label("", "best-score");
+        VBox headingInfo=new VBox(3,headingTitle,bestScore);
         stats = label("", "stats");
         progress = new ProgressBar(0); progress.setMaxWidth(Double.MAX_VALUE);
         itemName = label("", "current-item"); itemName.setWrapText(true);
-        HBox heading = new HBox(16, title, button("Pause / Esc", game::pause, false));
-        HBox.setHgrow(title, Priority.ALWAYS); title.setMaxWidth(Double.MAX_VALUE);
+        HBox heading = new HBox(16, headingInfo, button("Pause / Esc", game::pause, false));
+        HBox.setHgrow(headingInfo, Priority.ALWAYS); headingInfo.setMaxWidth(Double.MAX_VALUE);
         heading.setAlignment(Pos.CENTER_LEFT);
         powerUpStatus = label("", "power-up-status");
         rewardAnnouncement = label("", "reward-announcement");
-        rewardAnnouncement.setMinHeight(18);
-        VBox header = new VBox(8, heading, stats, powerUpStatus, rewardAnnouncement, progress, itemName);
+        rewardAnnouncement.setMinHeight(game.getMode()==GameMode.INFINITE ? 14 : 18);
+        modeDetails=label("", "infinite-details");
+        modeDetails.setManaged(game.getMode()==GameMode.INFINITE);modeDetails.setVisible(game.getMode()==GameMode.INFINITE);
+        VBox header = new VBox(game.getMode()==GameMode.INFINITE ? 4 : 6, heading, stats, modeDetails, powerUpStatus, rewardAnnouncement, progress, itemName);
         header.setPadding(new Insets(0, 0, 14, 0));
         gameplay.setTop(header);
         board = new Board(); gameplay.setCenter(board);
@@ -202,9 +225,9 @@ public final class GameScreen extends BorderPane {
         setCenter(scroll(content));
     }
     private void showHighScores() {
-        VBox content=new VBox(16,label("High Scores","title"),paragraph("Top five successful level attempts. Campaign totals require a continuous run from Level 1. Earlier timestamps win ties."));
+        VBox content=new VBox(16,label("High Scores","title"),paragraph("Top five successful level attempts. Campaign totals require a continuous run from Level 1. Infinite ranks runs ended by Game Over or in-game exit. Earlier timestamps win ties."));
         for(String id:HighScoreEntry.BOARDS) {
-            String heading=id.equals("campaign") ? "Full campaign totals" : game.getLevels().get(Integer.parseInt(id.substring(6))-1).setting()+" · Level attempt";
+            String heading=id.equals("infinite") ? "Infinite Mode · Run totals" : id.equals("campaign") ? "Full campaign totals" : game.getLevels().get(Integer.parseInt(id.substring(6))-1).setting()+" · Level attempt";
             VBox card=new VBox(8,label(heading,"card-title"));card.getStyleClass().add("learning-card");
             var entries=game.getHighScores().stream().filter(e->e.board().equals(id)).toList();
             if(entries.isEmpty()) card.getChildren().add(paragraph("No completed scores yet."));
@@ -287,7 +310,7 @@ public final class GameScreen extends BorderPane {
         private Label tile;
         private String tileId;
         Board() {
-            setMinHeight(220);
+            setMinHeight(game.getMode()==GameMode.INFINITE ? 200 : 220);
             getStyleClass().add("board");
             for (TrashBin bin : game.getBins()) {
                 Label label = label((bin.column() + 1) + "  " + bin.type().getLabel(), "bin");
@@ -299,13 +322,25 @@ public final class GameScreen extends BorderPane {
             }
             getChildren().addAll(canvas, bins);
         }
+        private void paintScenery(GraphicsContext g,double width,double height) {
+            var snapshot=game.getInfiniteSnapshot().orElse(null);
+            double cleaned=snapshot!=null && snapshot.phase()!=CleanupPhase.CLEANING ? 4 : visualCleanup;
+            SceneScenery.paint(g,width,height,game.getSetting().themeId(),assets,cleaned);
+            if(snapshot!=null && snapshot.phase()==CleanupPhase.TRANSITION) {
+                g.save();g.beginPath();
+                for(int row=0;row<12;row++)for(int col=0;col<24;col++)
+                    if(((row*24+col)*137)%288 < snapshot.phaseProgress()*288)
+                        g.rect(Math.floor(col*width/24),Math.floor(row*height/12),Math.ceil(width/24)+1,Math.ceil(height/12)+1);
+                g.clip();SceneScenery.paint(g,width,height,snapshot.incoming().orElseThrow().themeId(),assets,0);g.restore();
+            }
+        }
         @Override protected void layoutChildren() { draw(); }
         void draw() {
             double width = getWidth(), height = getHeight();
             if (width <= 0 || height <= 0) return;
             canvas.setWidth(width); canvas.setHeight(height);
             GraphicsContext g = canvas.getGraphicsContext2D();
-            SceneScenery.paint(g, width, height, game.getLevel().themeId(), assets, visualCleanup);
+            paintScenery(g,width,height);
             double laneWidth = width / 4;
             g.setStroke(Color.web("#ffffff", .28)); g.setLineWidth(1);
             for (int i = 1; i < 4; i++) g.strokeLine(i * laneWidth, 0, i * laneWidth, height - 85);

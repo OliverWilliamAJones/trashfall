@@ -16,7 +16,7 @@ public final class HighScoreRepository {
             p.load(reader);
             if (!"1".equals(p.getProperty("version"))) throw new IllegalArgumentException("Version");
             int count = Integer.parseInt(p.getProperty("count"));
-            if (count < 0 || count > 30 || p.size() != 2 + count * 3) throw new IllegalArgumentException("Length");
+            if (count < 0 || count > HighScoreEntry.BOARDS.size()*5 || p.size() != 2 + count * 3) throw new IllegalArgumentException("Length");
             List<HighScoreEntry> entries = new ArrayList<>();
             for (int i=0; i<count; i++) entries.add(new HighScoreEntry(p.getProperty(i+".board"),
                 Integer.parseInt(p.getProperty(i+".score")), Instant.parse(p.getProperty(i+".time"))));

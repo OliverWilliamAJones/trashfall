@@ -94,7 +94,7 @@ GameEngine calculates points once, builds SortResult with that same amount, and 
 
 For running updates, the engine calculates the actual time to landing and integrates slowed and normal portions around Slow Motion expiry. It advances effect clocks using unscaled elapsed time before resolving the landing, so exact Double Points expiry is inactive. Time after landing is discarded. FEEDBACK updates do not advance PowerUps. Lifecycle transitions clear all effect state; pause preserves it. No graphics imports, storage changes or ScoreManager were needed.
 
-The four-argument GameEngine constructor accepts separate trash and reward Random instances for reproducible tests. The three-argument seeded constructor uses a fixed independent reward seed; normal application launches use two fresh random streams. Adding rewards therefore does not consume the trash stream. See [build and testing](build-and-testing.md) for test outputs and isolated launch examples.
+The four-argument GameEngine constructor accepts separate trash and reward Random instances for reproducible tests. The three-argument seeded constructor uses a fixed independent reward seed; normal application launches use three fresh random streams. Adding rewards therefore does not consume the trash stream. See [build and testing](build-and-testing.md) for test outputs and isolated launch examples.
 
 
 ## Scores and scenery
@@ -102,3 +102,8 @@ The four-argument GameEngine constructor accepts separate trash and reward Rando
 GameEngine owns campaign eligibility, the attempt score checkpoint, immutable high-score lists, and first-clear status. It records both qualifying scores and completion at the legitimate target event. HighScoreRepository handles bounded versioned file storage and safe replacement. LaunchConfig chooses isolated normal/developer files. Plain seeded engines keep scores in memory unless storage is explicitly configured.
 
 CleanupProgress converts correct progress into a quarter stage; it owns no independent progress counter. SceneScenery renders shared base scenery and removable litter. CleanupPresentation handles the framed wipe, dissolve, modest pixel motion and review using a view-only clock. GameController advances visual time only while focused. GameScreen keeps an attempt ID guard so navigation cannot replay automatic celebrations. Console completion has no visual delay. See [detailed policy](scores-and-cleanup.md).
+
+
+## Infinite mode
+
+GameMode separates STANDARD from INFINITE; it is independent of the current visual setting. InfiniteConfig holds balance and generic item IDs. InfiniteScenes owns a five-setting bag, scene ordinal, scene cleanup and CLEANING / CLEAN_HOLD / TRANSITION timing. Its targets come from ordered standard-level data by ordinal. InfiniteSnapshot is an immutable view containing setting/timing/cleanup/speed data. GameEngine retains one sorting path, one Player, one PowerUps instance and one active Trash. It tracks spawn-time cleanup eligibility and finalizes an Infinite score once on death or explicit exit. Storage adds an Infinite board to the compatible version-1 format. See [Infinite rules](infinite-mode.md).

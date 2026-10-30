@@ -287,4 +287,41 @@ classDiagram
     GameScreen --> CleanupPresentation
     GameScreen --> SceneScenery
     CleanupPresentation --> SceneScenery
+    class GameMode {
+        <<enumeration>>
+        STANDARD
+        INFINITE
+    }
+    class CleanupPhase {
+        <<enumeration>>
+        CLEANING
+        CLEAN_HOLD
+        TRANSITION
+    }
+    class InfiniteConfig {
+        <<record>>
+        +standard() InfiniteConfig
+        +tier(int totalCorrect) int
+        +fallSeconds(int totalCorrect) double
+    }
+    class InfiniteSnapshot {
+        <<record>>
+        +sceneOrdinal() int
+        +cleanupTarget() int
+        +phase() CleanupPhase
+    }
+    class InfiniteScenes {
+        +correct(int spawnedScene)
+        +update(double seconds)
+        +snapshot(int totalCorrect, double itemFallSeconds) InfiniteSnapshot
+    }
+    GameEngine --> GameMode
+    GameEngine *-- InfiniteScenes
+    GameEngine --> InfiniteConfig
+    InfiniteScenes --> InfiniteConfig
+    InfiniteScenes --> CleanupPhase
+    InfiniteScenes ..> InfiniteSnapshot
+    InfiniteSnapshot --> LevelConfig
+    GameScreen ..> InfiniteSnapshot
+    ConsoleRunner ..> InfiniteSnapshot
 ```
