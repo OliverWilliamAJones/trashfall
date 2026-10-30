@@ -34,3 +34,9 @@ Restart after replacing assets because images are cached for the session. Rebuil
 The current litter overlays and pixel cleanup frame are drawn in SceneScenery and CleanupPresentation. No image assets are required. Both gameplay and Before/After use the same scenery renderer.
 
 The unchanged Flatus icon sheet lives at `assets/ui/flatus/gdp_icons.png`, with source/license notices alongside it. `GameplayHud` selects viewport regions at integer 2× scale. Do not stretch these tiny icons into larger artwork. The frame/button/bin treatment is CSS; there is no sprite dependency for it. Item and UI images disable smoothing, and absent resources retain working text fallbacks.
+
+## Current School sample
+
+Three 32 × 32 transparent PNGs now replace tiles for banana peel, clean empty PET drink bottle and multilayer plastic snack wrapper. They render at integer 2× scale with smoothing disabled; all other items retain neutral labels. Missing/corrupt PNGs fall back to labeled tiles. Full conditions always remain above the lanes.
+
+The four bin PNGs use 32 × 32 source pixels, displayed at integer 3× scale. Their full accessible labels and symbols are JavaFX text. Original PNG geometry lives in `scripts/draw-sample-art.py`; this optional authoring script is not needed to build or play. School uses `SchoolScenery` rather than a flattened background PNG, with separate base/litter passes shared by all School appearances. Other settings keep their prior scenery. See [gameplay art sample](gameplay-art-sample.md).

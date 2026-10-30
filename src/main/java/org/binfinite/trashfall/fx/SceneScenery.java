@@ -5,6 +5,9 @@ import javafx.scene.paint.Color;
 final class SceneScenery {
     private SceneScenery() { }
     static void paint(GraphicsContext g, double w, double h, String theme, AssetManager assets, double cleaned) {
+        if (theme.equals("school")) {
+            SchoolScenery.base(g,w,h); SchoolScenery.litter(g,w,h,cleaned,assets); return;
+        }
         base(g,w,h,theme,assets);
         for(int i=0;i<16;i++) {
             double visible=1-Math.clamp(cleaned-i/4,0,1);

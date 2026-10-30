@@ -30,7 +30,7 @@ final class GameplayHud extends VBox {
     GameplayHud(Button pause, AssetManager assets) {
         super(4);
         getStyleClass().add("gameplay-hud");
-        setMinWidth(224); setPrefWidth(224); setMaxWidth(224);
+        setMinWidth(244); setPrefWidth(244); setMaxWidth(244);
         setMaxHeight(USE_PREF_SIZE);
         HBox indicators = new HBox(3);
         for (int i = 0; i < hearts.length; i++) {
@@ -47,9 +47,9 @@ final class GameplayHud extends VBox {
         getChildren().addAll(top, metric("Score", score), metric("Best", best), metric("Combo", combo));
         VBox context = new VBox(3, mode, setting, details);
         context.getStyleClass().add("hud-context");
-        context.setMinHeight(110); context.setPrefHeight(110); context.setMaxHeight(110);
+        context.setMinHeight(126); context.setPrefHeight(126); context.setMaxHeight(126);
         progress.setMaxWidth(Double.MAX_VALUE);
-        nextReward.setMinHeight(32); nextReward.setPrefHeight(32); nextReward.setMaxHeight(32);
+        nextReward.setMinHeight(38); nextReward.setPrefHeight(38); nextReward.setMaxHeight(38);
         getChildren().addAll(context, progress, nextReward);
         for (PowerUpType type : PowerUpType.values()) {
             Node icon = switch (type) {
@@ -62,7 +62,7 @@ final class GameplayHud extends VBox {
             Region space = new Region(); HBox.setHgrow(space, Priority.ALWAYS);
             HBox row = new HBox(6, icon, name, space, value); row.setAlignment(Pos.CENTER_LEFT);
             row.getStyleClass().add("effect-row");
-            row.setMinHeight(34); row.setPrefHeight(34); row.setMaxHeight(34);
+            row.setMinHeight(38); row.setPrefHeight(38); row.setMaxHeight(38);
             effectValues.put(type, value); effectRows.put(type, row); getChildren().add(row);
         }
     }
@@ -101,7 +101,7 @@ final class GameplayHud extends VBox {
         Region gap = new Region(); HBox.setHgrow(gap, Priority.ALWAYS);
         HBox row = new HBox(6, text(name, "hud-metric-name"), gap, value);
         row.setAlignment(Pos.CENTER_LEFT); row.getStyleClass().add("hud-metric");
-        row.setMinHeight(32); row.setPrefHeight(32); row.setMaxHeight(32);
+        row.setMinHeight(38); row.setPrefHeight(38); row.setMaxHeight(38);
         return row;
     }
 

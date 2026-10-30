@@ -124,7 +124,11 @@ class GuiSmokeTest {
                 sort(false); game.update(GameTiming.WRONG_TRANSITION_SECONDS); screen.render();
                 int expectedCampaignScore = 0;
                 for (int level = 1; level <= 5; level++) {
+                    if(level==2)screen.resize(1040,780);
                     capture("level-" + level + "-play");
+                    if (level == 2) {
+                        capture("school-normal"); screen.resize(884,661);capture("school-minimum");screen.resize(1040,780);
+                    }
                     if (level == 1) {
                         stage.setWidth(900); stage.setHeight(700);
                         screen.resize(884, 661); capture("06-minimum-size");
@@ -155,6 +159,13 @@ class GuiSmokeTest {
                 var sampleAssets = new AssetManager();
                 assertTrue(sampleAssets.image("/assets/missing.png").isEmpty());
                 assertTrue(sampleAssets.image("/assets/ui/flatus/gdp_icons.png").isPresent());
+                for(String id:java.util.List.of("banana-peel","plastic-bottle","snack-wrapper")) {
+                    var tile=sampleAssets.itemTile(id,"Full condition");
+                    assertEquals("",tile.getText()); assertTrue(tile.getStyleClass().contains("sprite-item"));
+                    var sprite=(javafx.scene.image.ImageView)tile.getGraphic();
+                    assertFalse(sprite.isSmooth());assertTrue(sprite.isPreserveRatio());
+                    assertEquals(64,sprite.getFitWidth());assertEquals("Full condition",tile.getAccessibleText());
+                }
                 var icon = (javafx.scene.image.ImageView) sampleAssets.uiIcon(121,23,9,8,2,"HP");
                 assertFalse(icon.isSmooth()); assertEquals(18,icon.getFitWidth());
                 assertEquals("Unknown sample",sampleAssets.itemTile("missing","Unknown sample").getText());
@@ -199,6 +210,8 @@ class GuiSmokeTest {
                     game.update(1);screen.render();game.update(.3);screen.render();
                     assertEquals(activeBefore.id(),game.getActiveItem().orElseThrow().id());assertSame(infiniteBoard,screen.lookup(".board"));
                     capture("infinite-transition-"+sceneNumber);
+                    var scenery = game.getInfiniteSnapshot().orElseThrow();
+                    if(scenery.setting().themeId().equals("school") || scenery.incoming().orElseThrow().themeId().equals("school")) capture("school-infinite-transition");
                     if(sceneNumber==1) {
                         click("Pause");var pausedScene=game.getInfiniteSnapshot();var pausedItem=game.getActiveItem();
                         game.update(10);screen.advancePresentation(10);screen.resize(884,661);capture("infinite-pause-minimum");
@@ -219,7 +232,7 @@ class GuiSmokeTest {
                 // Test-only in-memory fixture: exercise all indicators and Shield feedback together.
                 controller.stop();
                 var sample = StandardLevels.all().getFirst();
-                game = new GameEngine(java.util.List.of(new org.binfinite.trashfall.model.LevelConfig(1,"Hospital","hospital",100,100,1,
+                game = new GameEngine(java.util.List.of(new org.binfinite.trashfall.model.LevelConfig(1,"School","school",100,100,1,
                     java.util.List.of("banana-peel"),sample.facts())),catalog,new Random(42),new Random() {
                         @Override public int nextInt(int bound) { return 0; }
                     });
@@ -231,6 +244,7 @@ class GuiSmokeTest {
                 stage.setWidth(1056);stage.setHeight(819);screen.resize(1040,780);capture("all-effects-normal");
                 stage.setMaximized(true);screen.resize(1870,1000);capture("all-effects-maximized");stage.setMaximized(false);
                 stage.setWidth(900);stage.setHeight(700);screen.resize(884,661);capture("all-effects-minimum");
+                game.pause(); screen.render();capture("school-pause");game.resume();screen.render();
                 sort(false);assertTrue(game.getLastResult().orElseThrow().damagePrevented());
                 assertTrue(screen.lookupAll(".feedback").stream().anyMatch(node -> node instanceof javafx.scene.control.Label label && label.getText().contains("Shield used")));
                 capture("shield-correction-minimum");
@@ -282,22 +296,22 @@ class GuiSmokeTest {
             var boardBounds = board.localToScene(board.getBoundsInLocal());
             var hudBounds = hud.localToScene(hud.getBoundsInLocal());
             assertTrue(hudBounds.getMinX() > boardBounds.getMaxX(), "HUD stays to the right");
-            assertEquals(224, hudBounds.getWidth(), .1, "HUD stays readable at every size");
+            assertEquals(244, hudBounds.getWidth(), .1, "HUD stays readable at every size");
             assertTrue(hudBounds.getMaxY() <= screen.getHeight(), "HUD stays inside the window");
-            assertTrue(boardBounds.getWidth() <= 830, "Wide windows add scenery, not oversized lanes");
+            assertTrue(boardBounds.getWidth() <= 890, "Wide windows add scenery, not oversized lanes");
             var bins = screen.lookupAll(".bin");
             assertEquals(4, bins.size());
             for (Node node : bins) {
                 assertEquals(boardBounds.getWidth() / 4, node.getBoundsInParent().getWidth(), 1);
                 var label = (javafx.scene.control.Label) node;
-                var rendered = (javafx.scene.text.Text) label.lookup(".text");
+                var rendered = label.lookupAll(".text").stream().filter(n -> n.getParent()==label).map(n -> (javafx.scene.text.Text)n).findFirst().orElseThrow();
                 assertEquals(label.getText(), rendered.getText(), "Full bin labels must fit without ellipsis");
             }
             assertEquals(3, screen.lookupAll(".effect-row").size(), "Reserve all effect rows even when inactive");
             assertEquals(1, screen.lookupAll(".hud-pause").size(), "Exactly one gameplay Pause button");
             for (Node node : screen.lookupAll(".gameplay-hud .label")) {
                 var label = (javafx.scene.control.Label) node;
-                var rendered = (javafx.scene.text.Text) label.lookup(".text");
+                var rendered = label.lookupAll(".text").stream().filter(n -> n.getParent()==label).map(n -> (javafx.scene.text.Text)n).findFirst().orElseThrow();
                 if (rendered != null) assertEquals(label.getText(), rendered.getText(), "HUD label must not truncate: " + label.getText());
             }
         }

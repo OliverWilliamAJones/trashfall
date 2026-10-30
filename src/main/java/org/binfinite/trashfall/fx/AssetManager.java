@@ -30,7 +30,9 @@ public final class AssetManager {
         tile.setAlignment(Pos.CENTER);
         image("/assets/trash/" + id + ".png").ifPresent(image -> {
             ImageView sprite = new ImageView(image);
-            sprite.setFitWidth(48); sprite.setFitHeight(48); sprite.setPreserveRatio(true); sprite.setSmooth(false);
+            double scale = Math.max(1, Math.floor(64 / Math.max(image.getWidth(), image.getHeight())));
+            sprite.setFitWidth(image.getWidth()*scale); sprite.setFitHeight(image.getHeight()*scale); sprite.setPreserveRatio(true); sprite.setSmooth(false);
+            tile.getStyleClass().add("sprite-item");
             tile.setText(""); // The fixed name area above the board still shows the full condition.
             tile.setGraphic(sprite);
         });

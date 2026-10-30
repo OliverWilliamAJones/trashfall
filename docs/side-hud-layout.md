@@ -2,7 +2,7 @@
 
 This presentation revision keeps all engine, console, scoring, persistence and input policies unchanged. It does not replace final artwork or redesign menus and educational screens.
 
-- A centered gameplay assembly is capped at 1100 × 760 logical pixels. The four-lane board uses the remaining width beside a 224-pixel right HUD, separated by 14 pixels. Bigger windows reveal surrounding scenery rather than very wide lanes. The existing 900 × 700 minimum window remains supported.
+- A centered gameplay assembly is capped at 1180 × 940 logical pixels. The four-lane board uses the remaining width beside a 244-pixel right HUD, separated by 14 pixels. Bigger windows reveal surrounding scenery rather than very wide lanes. The existing 900 × 700 minimum window remains supported.
 - The HUD distinguishes Score, Best and Combo; displays three HP indicators plus the only Pause button; and reads standard progress or Infinite scene/cleanup/total-correct/difficulty information. Its three fixed effect rows show inactive dashes, Ready for Shield, or remaining seconds. Values use already-loaded engine data.
 - The item name has a fixed 62-pixel area above the lanes. Full conditions wrap there, including when an optional sprite is present. Corrections have 60 reserved pixels below the board, followed by a separate 22-pixel reward notice and compact movement/drop controls. These areas do not grow with each spawn or result.
 - Scenery/litter are behind the navy board; lanes, items and bins are separate nodes/layers. Infinite pixel transitions repaint only scenery. The board and HUD are retained when pausing, losing focus, showing Game Over, or changing scenes. The first-clear snapshot includes the surrounding scenery.

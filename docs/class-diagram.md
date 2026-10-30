@@ -287,6 +287,8 @@ classDiagram
     class CleanupProgress {
         +stage(int progress, int target) int
     }
+    class SchoolScenery
+    SceneScenery --> SchoolScenery : School base and litter
     class SceneScenery
     class CleanupPresentation
     GameEngine --> HighScoreRepository

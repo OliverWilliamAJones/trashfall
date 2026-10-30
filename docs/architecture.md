@@ -107,3 +107,5 @@ CleanupProgress converts correct progress into a quarter stage; it owns no indep
 ## Infinite mode
 
 GameMode separates STANDARD from INFINITE; it is independent of the current visual setting. InfiniteConfig holds balance and generic item IDs. InfiniteScenes owns a five-setting bag, scene ordinal, scene cleanup and CLEANING / CLEAN_HOLD / TRANSITION timing. Its targets come from ordered standard-level data by ordinal. InfiniteSnapshot is an immutable view containing setting/timing/cleanup/speed data. GameEngine retains one sorting path, one Player, one PowerUps instance and one active Trash. It tracks spawn-time cleanup eligibility and finalizes an Infinite score once on death or explicit exit. Storage adds an Infinite board to the compatible version-1 format. See [Infinite rules](infinite-mode.md).
+
+`SchoolScenery` provides the original School base and litter passes through `SceneScenery`, so gameplay, cleanup review, first-clear reveal and Infinite use identical scenery. Art and dimensions remain entirely in the JavaFX layer.

@@ -172,7 +172,7 @@ public final class GameScreen extends BorderPane {
     }
     private void showPlayfield() {
         gameplay = new BorderPane(); gameplay.getStyleClass().add("playfield");
-        gameplay.setPadding(new Insets(16)); gameplay.setMaxSize(1100, 760);
+        gameplay.setPadding(new Insets(16)); gameplay.setMaxSize(1180, 940);
         scenery = new Scenery(); scenery.setMouseTransparent(true);
         gameplaySurface = new StackPane(scenery, gameplay);
         gameplayLayer = new StackPane(gameplaySurface);
@@ -327,10 +327,19 @@ public final class GameScreen extends BorderPane {
                 label.getStyleClass().add("bin-" + bin.column());
                 label.setAlignment(Pos.TOP_CENTER); label.setMinWidth(0); label.setPrefWidth(1);
                 label.setMaxWidth(Double.MAX_VALUE); label.setMaxHeight(Double.MAX_VALUE);
-                Region opening = new Region(); opening.getStyleClass().add("bin-opening");
-                opening.setMinHeight(12); opening.setPrefHeight(12); opening.setMaxHeight(12);
-                opening.prefWidthProperty().bind(label.widthProperty().subtract(32));
-                label.setGraphic(opening); label.setContentDisplay(ContentDisplay.TOP); label.setGraphicTextGap(8);
+                label.setAlignment(Pos.TOP_CENTER);
+                label.setAccessibleText((bin.column()+1)+" "+bin.type().getLabel());
+                String symbol = switch(bin.column()) { case 0 -> "♧"; case 1 -> "♻"; case 2 -> "▤"; default -> "!"; };
+                Label mark = label(symbol,"bin-symbol");
+                String art = new String[]{"green","blue","gray","amber"}[bin.column()];
+                StackPane visual = new StackPane(); visual.setMinSize(96,96); visual.setMaxSize(96,96);
+                assets.image("/assets/bins/"+art+".png").ifPresent(image -> {
+                    var sprite = new javafx.scene.image.ImageView(image);
+                    sprite.setFitWidth(96); sprite.setFitHeight(96); sprite.setSmooth(false); sprite.setPreserveRatio(true);
+                    visual.getChildren().add(sprite);
+                });
+                mark.setTranslateY(14); visual.getChildren().add(mark);
+                label.setGraphic(visual); label.setContentDisplay(ContentDisplay.TOP); label.setGraphicTextGap(0);
                 HBox.setHgrow(label, Priority.ALWAYS);
                 bins.getChildren().add(label); binLabels[bin.column()] = label;
             }
@@ -347,8 +356,8 @@ public final class GameScreen extends BorderPane {
             g.setStroke(Color.web("#557b91")); g.setLineWidth(2); g.strokeRect(1,1,width-2,height-2);
             double laneWidth = width / 4;
             g.setStroke(Color.web("#ffffff", .28)); g.setLineWidth(1);
-            for (int i = 1; i < 4; i++) g.strokeLine(i * laneWidth, 0, i * laneWidth, height - 104);
-            bins.resizeRelocate(0, height - 104, width, 100);
+            for (int i = 1; i < 4; i++) g.strokeLine(i * laneWidth, 0, i * laneWidth, height - 164);
+            bins.resizeRelocate(0, height - 164, width, 160);
             var item = game.getDisplayItem().orElse(null);
             for (int i = 0; i < 4; i++) {
                 var result = game.getLastResult().orElse(null);
@@ -364,7 +373,7 @@ public final class GameScreen extends BorderPane {
             }
             double tileWidth = Math.min(156, Math.floor(laneWidth - 20));
             tile.resizeRelocate(Math.floor(item.column() * laneWidth + (laneWidth - tileWidth) / 2),
-                Math.floor(10 + item.y() * Math.max(0, height - 198)), tileWidth, 84);
+                Math.floor(10 + item.y() * Math.max(0, height - 258)), tileWidth, 84);
             for (int i = 0; i < 4; i++) {
                 binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("selected"), i == item.column());
             }

@@ -15,3 +15,13 @@ The navy/teal frames, matching button states, bin openings, Double Points text b
 Runtime components are OpenJDK (the selected packaging JDK) and OpenJFX. Preserve their bundled runtime legal notices when distributing the app folder. Maven and JUnit are development dependencies, not artwork.
 
 When adding outside assets, record the title, creator, original URL, license, modifications and required attribution here before distributing a new package.
+
+## School gameplay art sample
+
+Original TrashFall placeholders (no external asset pack or generated reference image):
+
+- `SchoolScenery.java`: grid-drawn classroom wings, windows, planters, trees, benches and paving; a separate removable litter pass uses the sample bottle/wrapper images.
+- `assets/trash/banana-peel.png`, `plastic-bottle.png`, `snack-wrapper.png`: original transparent 32 × 32 integer-grid designs representing the existing named items. No names, conditions or classifications changed.
+- `assets/bins/green.png`, `blue.png`, `gray.png`, `amber.png`: original matched shallow-frontal bins, transparent 32 × 32 PNGs. Category text and symbols are JavaFX content, not embedded in PNGs.
+
+The original source geometry for all seven PNGs is `scripts/draw-sample-art.py`. Reproduction requires Python/Pillow for development only; the game loads bundled PNGs offline. The script uses rectangles/polygons, with no external image inputs, AI image service or third-party art. These are a limited code-native sample, not finished artwork for the whole game. Existing Flatus CC0 icons and their notices are unchanged. No additional packs were downloaded or bundled.
