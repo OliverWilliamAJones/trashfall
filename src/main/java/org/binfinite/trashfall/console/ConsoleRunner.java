@@ -12,7 +12,7 @@ public final class ConsoleRunner {
     public static void main(String[] args) {
         GameEngine game = new GameEngine(org.binfinite.trashfall.model.LaunchConfig.fromSystemProperties(
             org.binfinite.trashfall.storage.ProgressRepository.defaultPath()));
-        System.out.println("TrashFall | start [level], levels, left/a, right/d, drop, tick <seconds>, pause, continue, retry, menu, help, quit");
+        System.out.println("TrashFall | start [level|infinite], levels, scores, left/a, right/d, drop, tick <seconds>, pause, continue, retry, menu, help, quit");
         System.out.println("Bins: 0 Biodegradable | 1 Recyclable | 2 Residual / Non-recyclable | 3 Hazardous");
         try (Scanner input = new Scanner(System.in)) {
             print(game);
@@ -20,8 +20,12 @@ public final class ConsoleRunner {
                 String[] command = input.nextLine().strip().toLowerCase(Locale.ROOT).split("\\s+");
                 try {
                     switch (command[0]) {
-                        case "start" -> { if (!game.startLevel(command.length > 1 ? Integer.parseInt(command[1]) : 1)) System.out.println("Level locked or run already active."); }
-                        case "levels" -> game.getLevels().forEach(level -> System.out.println(level.number() + " " + level.setting() + " " + (game.getProfile().isCompleted(level.number()) ? "Completed" : game.getProfile().isAvailable(level.number()) ? "Available" : "Locked")));
+                        case "start" -> { if (!(command.length>1 && command[1].equals("infinite") ? game.startInfinite() : game.startLevel(command.length > 1 ? Integer.parseInt(command[1]) : 1))) System.out.println("Level locked or run already active."); }
+                        case "scores" -> game.getHighScores().forEach(System.out::println);
+                        case "levels" -> {
+                            game.getLevels().forEach(level -> System.out.println(level.number()+" "+level.setting()+" "+(game.getProfile().isCompleted(level.number()) ? "Completed" : game.canSelectLevel(level.number()) ? "Available" : "Locked")+" | Best: "+best(game,"level-"+level.number())));
+                            System.out.println("Infinite | "+(game.canStartInfinite() ? "Available" : "Locked: clear all five levels")+" | Best: "+best(game,"infinite"));
+                        }
                         case "left", "a" -> game.moveLeft();
                         case "right", "d" -> game.moveRight();
                         case "drop" -> game.hardDrop();
@@ -31,8 +35,8 @@ public final class ConsoleRunner {
                         case "review" -> game.getMistakes().forEach(System.out::println);
                         case "retry" -> game.retry();
                         case "menu" -> game.returnToMenu();
-                        case "quit" -> { return; }
-                        case "help" -> System.out.println("Use levels to see unlocks, start <1-5> for a fresh run; Infinite Mode is coming soon. Progress is saved locally. Correct streaks automatically earn random Slow Motion (8s), Shield (one mistake), or Double Points (10s). Timers advance with tick during running play only. Sort the named item. tick advances simulated seconds. Wrong sort costs 1 HP; tick 0.5 advances the automatic wrong-sort transition; continue advances cards. Simplified categories: follow local/facility rules in real life.");
+                        case "quit" -> { game.returnToMenu(); return; }
+                        case "help" -> System.out.println("Use levels to see unlocks, start <1-5> for a fresh run; start infinite begins an unlocked Infinite run; menu or quit finalizes it. Closing the OS window does not finalize. Progress is saved locally. scores lists completed level attempts and continuous full campaigns. Correct streaks automatically earn random Slow Motion (8s), Shield (one mistake), or Double Points (10s). Timers advance with tick during running play only. Sort the named item. tick advances simulated seconds. Wrong sort costs 1 HP; tick 0.5 advances the automatic wrong-sort transition; continue advances cards. Simplified categories: follow local/facility rules in real life.");
                         default -> System.out.println("Unknown command; use help.");
                     }
                 } catch (IllegalArgumentException ex) { System.out.println("Invalid input: " + ex.getMessage()); }
@@ -40,15 +44,23 @@ public final class ConsoleRunner {
             }
         }
     }
+    private static String best(GameEngine game,String board) {
+        var value=game.getBest(board);return value.isPresent() ? Integer.toString(value.getAsInt()) : "none";
+    }
     static void print(GameEngine game) {
         var notice = game.getRewardNotice().orElse(null);
         if (notice != null && !notice.equals(lastNotice)) System.out.println("POWER-UP: " + notice.type().getLabel() + "!");
         lastNotice = notice;
-        System.out.println("Reward interval " + game.getLevel().powerUpComboInterval() + " | Next combo " + game.getNextPowerUpCombo());
+        System.out.println("Reward interval " + game.getRewardInterval() + " | Next combo " + game.getNextPowerUpCombo());
         game.getActiveEffects().forEach(effect -> System.out.println(effect.type().getLabel() +
             (effect.type() == org.binfinite.trashfall.model.PowerUpType.SHIELD ? "" : " | " + String.format(Locale.ROOT,"%.1fs",effect.remainingSeconds()))));
         game.takeProgressWarning().ifPresent(System.out::println);
-        System.out.printf("%s | L%d %s | HP %d | Score %d | Combo %d | Correct %d/%d%n",
+        if(game.getMode()==org.binfinite.trashfall.model.GameMode.INFINITE) {
+            System.out.println("INFINITE | HP "+game.getHp()+" | Score "+game.getScore()+" | Combo "+game.getCombo()+" | Best "+best(game,"infinite"));
+            game.getInfiniteSnapshot().ifPresent(snapshot->System.out.println("Setting "+snapshot.setting().setting()+" | Scene "+snapshot.sceneOrdinal()
+                +" | Cleanup "+snapshot.cleanupProgress()+"/"+snapshot.cleanupTarget()+" "+snapshot.phase().getLabel()
+                +" | Total correct "+snapshot.totalCorrect()+" | Speed tier "+snapshot.speedTier()+" ("+snapshot.fallSeconds()+"s)"));
+        } else System.out.printf("%s | L%d %s | HP %d | Score %d | Combo %d | Correct %d/%d%n",
             game.getState(), game.getLevel().number(), game.getLevel().setting(), game.getHp(),
             game.getScore(), game.getCombo(), game.getProgress(), game.getLevel().target());
         game.getDisplayItem().ifPresent(item -> System.out.printf("%s | column %d | y %.3f%n", item.name(), item.column(), item.y()));
@@ -56,7 +68,7 @@ public final class ConsoleRunner {
             "INCORRECT. " + game.getMistakes().getLast().itemName() + ". Correct: " + result.correctCategory().getLabel() + ". " + result.explanation() + (result.damagePrevented() ? " Shield used — no HP lost." : "")));
         if (game.getState() == GameState.LEVEL_COMPLETE) {
             game.getLevel().facts().forEach(fact -> System.out.println(fact.topic() + ": " + fact.message()));
-            System.out.println("Use continue when ready.");
+            System.out.println("Level score recorded; cleanup complete. Use scores for rankings; continue when ready.");
         }
         if (game.getState() == GameState.GAME_OVER) System.out.println("Use retry to restart this level, or menu.");
     }

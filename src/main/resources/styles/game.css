@@ -42,3 +42,6 @@
 .playfield:disabled .label, .playfield:disabled .button, .playfield:disabled .progress-bar { -fx-opacity: 1; }
 .power-up-status { -fx-font-size: 13px; -fx-text-fill: #d0dfe7; }
 .reward-announcement { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #a5ead5; }
+
+.best-score { -fx-font-size: 14px; -fx-text-fill: #a5ead5; }
+.infinite-details { -fx-font-size: 12px; -fx-text-fill: #d0dfe7; }

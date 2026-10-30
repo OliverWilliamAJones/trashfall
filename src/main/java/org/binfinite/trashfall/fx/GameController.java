@@ -40,7 +40,7 @@ public final class GameController {
                 double elapsed = previousFrame == 0 ? 0 : (now - previousFrame) / 1_000_000_000.0;
                 previousFrame = now;
                 // A stalled window must not suddenly punish the player on the next frame.
-                if (focused && elapsed <= 0.25) game.update(elapsed);
+                if (focused && elapsed <= 0.25) { game.update(elapsed); screen.advancePresentation(elapsed); }
                 refresh();
             }
         };

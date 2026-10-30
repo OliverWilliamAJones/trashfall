@@ -32,7 +32,7 @@ That example intentionally uses a generated test location. Normal saves belong o
 
 `scripts/run-dev.ps1` and `scripts/run-packaged-dev.ps1` enable `-Dtrashfall.dev=true`. The packaged launcher is copied beside `TrashFall.exe`; the repository launcher opens the standard package. Both restore their process environment after launching.
 
-With an injected progress path, developer mode prepends `dev-` to the filename. This keeps its writes separate from normal play even during isolated testing. Infinite Mode stays disabled.
+With an injected progress path, developer mode prepends `dev-` to the filename. This keeps its writes separate from normal play even during isolated testing. Infinite Mode is available in developer mode without creating false clears; normal access requires all five actual standard clears.
 
 ## Packaging details
 

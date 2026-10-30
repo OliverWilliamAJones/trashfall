@@ -30,3 +30,5 @@ All trash images should have transparent margins and remain recognizable at roug
 IDs match `TrashCatalog` and theme IDs match `StandardLevels`. To add an item, implement a shallow `Trash` subclass, register its constructor, research its explanation, add it to appropriate level pools and update tests/docs. Add credit and license details for any external art.
 
 Restart after replacing assets because images are cached for the session. Rebuild the Windows package after any code, CSS or image change.
+
+The current litter overlays and pixel cleanup frame are drawn in SceneScenery and CleanupPresentation. No image assets are required. Both gameplay and Before/After use the same scenery renderer.
