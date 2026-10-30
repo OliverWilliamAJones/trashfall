@@ -96,7 +96,8 @@ final class MenuViews {
     }
     private static Node pair(Node left,Node right){
         GridPane grid=new GridPane();grid.setHgap(24);grid.setVgap(16);grid.getChildren().addAll(left,right);
-        Runnable layout=()->{boolean wide=grid.getWidth()>=850;grid.getColumnConstraints().clear();for(int i=0;i<(wide?2:1);i++){var col=new ColumnConstraints();col.setPercentWidth(wide?50:100);grid.getColumnConstraints().add(col);}GridPane.setConstraints(left,0,0);GridPane.setConstraints(right,wide?1:0,wide?0:1);};
+        // The four full bin names need more width than the keyboard diagrams.
+        Runnable layout=()->{boolean wide=grid.getWidth()>=850;grid.getColumnConstraints().clear();for(int i=0;i<(wide?2:1);i++){var col=new ColumnConstraints();col.setPercentWidth(wide?(i==0?40:60):100);grid.getColumnConstraints().add(col);}GridPane.setConstraints(left,0,0);GridPane.setConstraints(right,wide?1:0,wide?0:1);GridPane.setValignment(left,javafx.geometry.VPos.TOP);GridPane.setValignment(right,javafx.geometry.VPos.TOP);};
         grid.widthProperty().addListener(o->layout.run());layout.run();return grid;
     }
     private Label key(String key){return text(key,"key-cap");}

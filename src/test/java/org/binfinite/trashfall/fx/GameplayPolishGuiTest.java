@@ -51,6 +51,10 @@ class GameplayPolishGuiTest {
                 tabs.getSelectionModel().select(i);var scroll=(ScrollPane)tabs.getTabs().get(i).getContent();
                 for(double width:new double[]{884,1040,1870}) {
                     screen.resize(width,width==1870?1000:780);scroll.setVvalue(1);screen.applyCss();screen.layout();
+                    if(i==0)for(var node:screen.lookupAll(".bin-example-name")) {
+                        var label=(Label)node;var word=new javafx.scene.text.Text(label.getText().equals("Residual / Non-recyclable")?"Non-recyclable":label.getText());word.setFont(label.getFont());
+                        assertTrue(label.getWidth()>=word.getLayoutBounds().getWidth(),"Demo must not split bin names inside words: "+label.getText());
+                    }
                     capture("help-bottom-"+i+"-"+(int)width);
                 }
             }
