@@ -31,3 +31,7 @@ Generic Dark Pixel UI by Flatus, CC0: https://flatus.itch.io/generic-dark-pixel-
 ## Runtime
 
 OpenJDK and OpenJFX retain their bundled legal notices in the application runtime. Maven and JUnit are development dependencies, not artwork.
+
+## Power-up effect additions
+
+The transparent shield, snow, gold-border and plaque PNGs under assets/effects are project pixel-grid drawings prepared to follow the user-approved effect reference. The reference sheet is not bundled and no background-removal cutout is used. The repeatable authoring source is scripts/draw-powerup-effects.py. No third-party authorship or license is asserted for these new drawings; existing artwork and font notices are retained unchanged.

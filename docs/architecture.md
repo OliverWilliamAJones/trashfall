@@ -116,3 +116,6 @@ GameMode separates STANDARD from INFINITE; it is independent of the current visu
 
 
 `FeedbackPresentation` is disposable JavaFX-layer state, with simulated running time, immutable sort-result identity and attempt-scoped reward sequences. It owns no gameplay rules. `RewardToast` draws the current acquisition from that clock; it has no timer or award callback. The existing focus-aware controller supplies time. See [gameplay/help polish](gameplay-help-polish.md) for timing, queue and preservation evidence.
+
+
+`EffectPresentation` reads immutable active-effect and sort-result snapshots. It owns only visual time and a short Shield-block transient. `PlayfieldEffects` draws cached PNGs and live labels on a mouse-transparent layer behind `FallingItemView`. The layer clips itself at the actual bin row; it never clips or moves the existing item/name. FallingItemView exposes only read-only rendered bounds for this purpose. Existing controller focus timing drives the visuals. See [power-up visuals](powerup-visuals.md).

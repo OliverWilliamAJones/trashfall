@@ -361,4 +361,19 @@ classDiagram
     FeedbackPresentation ..> SortResult
     FeedbackPresentation ..> RewardNotice
     RewardToast --> AssetManager
+    class EffectPresentation {
+        +observe(int attemptId, GameState state, List effects, SortResult result, ItemView landed)
+        +advance(double delta, boolean running)
+        +clear()
+    }
+    class PlayfieldEffects {
+        +draw(double width, double height, Bounds object, Bounds name)
+    }
+    GameScreen *-- EffectPresentation
+    GameScreen *-- PlayfieldEffects
+    PlayfieldEffects --> EffectPresentation
+    PlayfieldEffects --> AssetManager
+    PlayfieldEffects ..> FallingItemView : rendered bounds
+    EffectPresentation ..> ActiveEffect
+    EffectPresentation ..> SortResult
 ```

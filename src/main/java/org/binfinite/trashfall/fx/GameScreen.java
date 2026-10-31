@@ -24,6 +24,7 @@ public final class GameScreen extends BorderPane {
     private int displayedScene=-1;
     private RewardToast rewardToast;
     private final FeedbackPresentation feedbackClock = new FeedbackPresentation();
+    private final EffectPresentation effectClock = new EffectPresentation();
     private final java.util.Map<String,String> shortItemNames = new java.util.HashMap<>();
     private Label feedback;
     private Label controlHint;
@@ -41,6 +42,7 @@ public final class GameScreen extends BorderPane {
         observeFeedback();
         // A frame that began in the mistake transition must not spend its excess time here.
         feedbackClock.advance(seconds, game.getState()==GameState.RUNNING && displayedState==GameState.RUNNING);
+        effectClock.advance(seconds, game.getState()==GameState.RUNNING && displayedState==GameState.RUNNING);
         if(rewardToast!=null) rewardToast.refresh(feedbackClock);
         if(game.getState()==GameState.RUNNING || (game.getState()==GameState.FEEDBACK && game.getMode()==GameMode.STANDARD))
             visualCleanup=Math.min(game.getCleanupStage(),visualCleanup+seconds/.24);
@@ -68,7 +70,7 @@ public final class GameScreen extends BorderPane {
         widthProperty().addListener(observable -> resizeHud());
         heightProperty().addListener(observable -> resizeHud());
         sceneProperty().addListener((observable,oldScene,newScene)->{
-            if(newScene==null) { feedbackClock.clear(); if(rewardToast!=null)rewardToast.refresh(feedbackClock); }
+            if(newScene==null) { feedbackClock.clear(); effectClock.clear(); if(rewardToast!=null)rewardToast.refresh(feedbackClock); }
         });
     }
     private void resizeHud() { if(hud!=null) hud.setCompact(getWidth()<1000 || getHeight()<720); }
@@ -139,6 +141,7 @@ public final class GameScreen extends BorderPane {
     }
     private void observeFeedback() {
         feedbackClock.observe(game.getAttemptId(),game.getState(),game.getLastResult().orElse(null),game.getRewardNotice().orElse(null));
+        effectClock.observe(game.getAttemptId(),game.getState(),game.getActiveEffects(),game.getLastResult().orElse(null),game.getDisplayItem().orElse(null));
     }
     private MenuViews menus(){return new MenuViews(game,assets,actions);}
     private void showMenu() {
@@ -280,6 +283,7 @@ public final class GameScreen extends BorderPane {
         private final HBox bins = new HBox(0);
         private final Label[] binLabels = new Label[4];
         private final FallingItemView itemView = new FallingItemView(assets);
+        private final PlayfieldEffects effects = new PlayfieldEffects(assets,effectClock);
         private final javafx.scene.image.ImageView[] binArt = new javafx.scene.image.ImageView[4];
         Board() {
             setMinHeight(250); setMinWidth(500);
@@ -304,7 +308,7 @@ public final class GameScreen extends BorderPane {
                 HBox.setHgrow(label, Priority.ALWAYS);
                 bins.getChildren().add(label); binLabels[bin.column()] = label;
             }
-            getChildren().addAll(canvas, bins, itemView);
+            getChildren().addAll(canvas, effects, bins, itemView);
         }
         @Override protected void layoutChildren() { draw(); }
         void draw() {
@@ -328,8 +332,10 @@ public final class GameScreen extends BorderPane {
             }
             for(int i=0;i<4;i++) if(binArt[i]!=null) AssetManager.fitSprite(binArt[i],laneWidth-18,144);
             itemView.setVisible(item!=null);
-            if (item == null) return;
+            double fallingHeight=Math.max(0,bins.getLayoutY());
+            if (item == null) { effects.draw(width,fallingHeight,null,null);return; }
             itemView.show(item,width,Math.max(100,height-214));
+            effects.draw(width,fallingHeight,itemView.objectBounds(),itemView.nameBounds());
             for (int i = 0; i < 4; i++) {
                 binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("selected"), i == item.column());
             }

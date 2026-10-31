@@ -16,3 +16,7 @@ AssetManager trims transparent margins in memory and fits art inside its target 
 Board, HUD, item label and footer must stay opaque. Frames use 8px nine-slice borders. Keep control padding consistent across focus/press states. Gameplay cover cropping and litter coordinates must share the same transform; cleanup review uses the complete scene.
 
 See [integration notes](approved-art-integration.md), [credits](asset-credits.md) and [architecture](architecture.md). Older sample-layout documents describe the previous art; this document and integration notes supersede their asset dimensions and placeholder status.
+
+## Active power-up visuals
+
+`assets/effects/` contains 11 clean transparent PNGs: three aligned 64×80 shield frames, three 8×8 snow shapes, a 16×16 gold corner and 8×6 repeatable edge, and three 72×24 title frames. Text is live Pixelify Sans. These are precise project pixel-grid drawings following the approved reference, without importing its shaded background. `scripts/draw-powerup-effects.py` reproduces only this new directory using standard Python. See [effect geometry, scaling and evidence](powerup-visuals.md).
