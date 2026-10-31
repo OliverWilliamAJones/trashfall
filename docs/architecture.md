@@ -119,3 +119,6 @@ GameMode separates STANDARD from INFINITE; it is independent of the current visu
 
 
 `EffectPresentation` reads immutable active-effect and sort-result snapshots. It owns only visual time and a short Shield-block transient. `PlayfieldEffects` draws cached PNGs and live labels on a mouse-transparent layer behind `FallingItemView`. The layer clips itself at the actual bin row; it never clips or moves the existing item/name. FallingItemView exposes only read-only rendered bounds for this purpose. Existing controller focus timing drives the visuals. See [power-up visuals](powerup-visuals.md).
+
+
+The [power-up refinement](powerup-refinement.md) splits the raised title from the clipped falling layer. RaisedEffectTitle uses the existing permanent top gutter and checks sprite/name/Shield bounds. SnowField supplies a bounded stratified field from the existing active clock without consuming engine randomness. PixelFrame draws crisp shared frame details. These helpers do not own gameplay or introduce a second loop.

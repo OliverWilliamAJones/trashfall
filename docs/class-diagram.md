@@ -376,4 +376,19 @@ classDiagram
     PlayfieldEffects ..> FallingItemView : rendered bounds
     EffectPresentation ..> ActiveEffect
     EffectPresentation ..> SortResult
+    class RaisedEffectTitle {
+        +show(double width, boolean slow, boolean gold, Bounds obstacles) Bounds
+    }
+    class SnowField {
+        +position(double width, double height, double seconds)
+        +count() int
+    }
+    class PixelFrame {
+        +fill(GraphicsContext g, double x, double y, double w, double h, Color color)
+        +ring(GraphicsContext g, double x, double y, double w, double h, double thickness, Color color)
+    }
+    PlayfieldEffects *-- RaisedEffectTitle
+    PlayfieldEffects *-- SnowField
+    PlayfieldEffects ..> PixelFrame
+    RaisedEffectTitle ..> PixelFrame
 ```

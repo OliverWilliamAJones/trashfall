@@ -10,25 +10,28 @@ import javafx.scene.layout.Pane;
 import javafx.scene.shape.Rectangle;
 import org.binfinite.trashfall.model.PowerUpType;
 
-/** Decorative layer behind the existing item. Its own clip ends at the bins' upper edge. */
+/** Snow/border/shield clip above the bins; the centered title uses the permanent outer gutter. */
 final class PlayfieldEffects extends Pane {
     private static final int[] BREAK_X={-30,30,-30,30,-18,18,-8,8};
     private static final int[] BREAK_Y={-100,-100,-65,-65,-35,-35,-12,-12};
     private final EffectPresentation clock;
     private final Canvas canvas=new Canvas();
     private final Rectangle clip=new Rectangle();
-    private final Label plaque=title("effect-plaque",16);
+    private final RaisedEffectTitle raisedTitle=new RaisedEffectTitle();
+    private final Pane fallingLayer=new Pane();
+    private final SnowField snow=new SnowField();
+    private boolean snowActive;
+    private double snowStarted;
     private final Label blocked=title("shield-blocked",18);
-    private final Image[] shields=new Image[3],snow=new Image[3],plaques=new Image[3];
-    private final Image corner,edge;
+    private final Image[] shields=new Image[3];
     private Bounds shieldBounds;
     PlayfieldEffects(AssetManager assets,EffectPresentation clock) {
-        this.clock=clock;setManaged(false);setMouseTransparent(true);setClip(clip);
+        this.clock=clock;setManaged(false);setMouseTransparent(true);
+        fallingLayer.setId("effect-falling-layer");fallingLayer.setManaged(false);fallingLayer.setClip(clip);
         getStyleClass().add("powerup-effects");canvas.setId("effect-canvas");
-        for(int i=0;i<3;i++){shields[i]=load(assets,"shield-"+i);snow[i]=load(assets,"snow-"+i);}
-        for(int i=0;i<3;i++)plaques[i]=load(assets,"plaque-"+new String[]{"mint","gold","combined"}[i]);
-        corner=load(assets,"gold-corner");edge=load(assets,"gold-edge");
-        getChildren().addAll(canvas,plaque,blocked);
+        for(int i=0;i<3;i++)shields[i]=load(assets,"shield-"+i);
+        fallingLayer.getChildren().addAll(canvas,blocked);
+        getChildren().addAll(fallingLayer,raisedTitle);
     }
     private static Image load(AssetManager assets,String name) {return assets.image("/assets/effects/"+name+".png").orElse(null);}
     private static Label title(String id,int size) {
@@ -37,12 +40,15 @@ final class PlayfieldEffects extends Pane {
         label.setVisible(false);return label;
     }
     void draw(double width,double height,Bounds object,Bounds name) {
-        resizeRelocate(0,0,width,height);clip.setWidth(width);clip.setHeight(height);
+        resizeRelocate(0,0,width,height);fallingLayer.resizeRelocate(0,0,width,height);clip.setWidth(width);clip.setHeight(height);
         canvas.setWidth(width);canvas.setHeight(height);
         var g=canvas.getGraphicsContext2D();g.clearRect(0,0,width,height);g.setImageSmoothing(false);
-        shieldBounds=null;plaque.setVisible(false);blocked.setVisible(false);
+        shieldBounds=null;blocked.setVisible(false);
         if(width<=0 || height<=0)return;
-        if(clock.has(PowerUpType.SLOW_MOTION))drawSnow(g,width,height);
+        if(clock.has(PowerUpType.SLOW_MOTION)) {
+            if(!snowActive)snowStarted=clock.seconds();
+            snowActive=true;drawSnow(g,width,height);
+        } else snowActive=false;
         if(clock.has(PowerUpType.DOUBLE_POINTS))drawGold(g,width,height);
         if(clock.has(PowerUpType.SHIELD) && object!=null) {
             double w=Math.min(width-4,Math.max(64,Math.ceil((object.getWidth()+20)/2)*2));
@@ -53,14 +59,7 @@ final class PlayfieldEffects extends Pane {
             image(g,shields[clock.shieldFrame()],x,y,w,h);
         }
         boolean slow=clock.has(PowerUpType.SLOW_MOTION),gold=clock.has(PowerUpType.DOUBLE_POINTS);
-        Bounds plaqueBounds=null;
-        if(slow || gold) {
-            plaque.setText(slow && gold?(width<800?"SLOW\nDOUBLE POINTS":"SLOW · DOUBLE POINTS"):slow?"SLOW":"DOUBLE POINTS");plaque.setVisible(true);plaque.applyCss();
-            double w=Math.ceil(plaque.prefWidth(-1)),h=Math.ceil(plaque.prefHeight(w));
-            plaqueBounds=place(width,height,w,h,false,object,name,shieldBounds);
-            plaque.resizeRelocate(plaqueBounds.getMinX(),plaqueBounds.getMinY(),w,h);
-            frame(g,plaques[slow && gold?2:gold?1:0],plaqueBounds);
-        }
+        Bounds plaqueBounds=raisedTitle.show(width,slow,gold,object,name,shieldBounds);
         if(clock.blockedColumn()>=0) {
             double cx=(clock.blockedColumn()+.5)*width/4;
             g.setFill(javafx.scene.paint.Color.web("#64efc6"));
@@ -76,34 +75,27 @@ final class PlayfieldEffects extends Pane {
         }
     }
     private void drawSnow(GraphicsContext g,double width,double height) {
-        int count=particleCount(width);g.setGlobalAlpha(.42);
-        for(int i=0;i<count;i++) {
-            double x=8+((i*67+19)%101)/101.0*(width-24)+Math.floor(Math.sin(clock.seconds()*.35+i)*2);
-            double y=((i*43+7)%103)/103.0*height+clock.seconds()*(7+i%3);
-            image(g,snow[i%3],Math.floor(x),Math.floor(y%height),8,8);
+        snow.position(width,height,Math.max(0,clock.seconds()-snowStarted));
+        for(int i=0;i<snow.count();i++) {
+            int x=snow.x(i),y=snow.y(i),size=snow.size(i);
+            g.setGlobalAlpha(.62+(i%3)*.08);g.setFill(javafx.scene.paint.Color.web("#c9f5ff"));
+            if(size==3)g.fillRect(x,y,3,3);
+            else {
+                int middle=size/2;g.fillRect(x+middle-1,y,3,size);g.fillRect(x,y+middle-1,size,3);
+                g.setFill(javafx.scene.paint.Color.web("#f0ffff"));g.fillRect(x+middle-1,y+middle-1,3,3);
+            }
         }
         g.setGlobalAlpha(1);
     }
-    static int particleCount(double width) {return width<650?8:width<800?10:12;}
+    static int particleCount(double width) {return SnowField.countForWidth(width);}
     private void drawGold(GraphicsContext g,double w,double h) {
-        for(int x=16;x<w-16;x+=8) {image(g,edge,x,0,8,6);image(g,edge,x,h-6,8,6);}
-        for(int y=16;y<h-16;y+=8) {
-            g.save();g.translate(6,y);g.rotate(90);image(g,edge,0,0,8,6);g.restore();
-            g.save();g.translate(w,y);g.rotate(90);image(g,edge,0,0,8,6);g.restore();
-        }
-        for(int i=0;i<4;i++) {
-            g.save();g.translate(i==1 || i==2?w:0,i>=2?h:0);g.rotate(i*90);image(g,corner,0,0,16,16);g.restore();
-        }
+        PixelFrame.ring(g,0,0,w,h,6,PixelFrame.OUTLINE);
+        PixelFrame.ring(g,1,1,w-2,h-2,4,PixelFrame.AMBER);
+        PixelFrame.ring(g,2,2,w-4,h-4,3,PixelFrame.GOLD);
+        PixelFrame.ring(g,2,2,w-4,h-4,1,PixelFrame.PALE);
     }
     private static void image(GraphicsContext g,Image image,double x,double y,double w,double h) {
         if(image!=null)g.drawImage(image,Math.floor(x),Math.floor(y),Math.floor(w),Math.floor(h));
-    }
-    /** Nine-slice keeps the plaque's pixel corners intact while live text changes width. */
-    private static void frame(GraphicsContext g,Image image,Bounds b) {
-        if(image==null)return;
-        double[] sx={0,8,image.getWidth()-8,image.getWidth()},sy={0,8,image.getHeight()-8,image.getHeight()};
-        double[] dx={b.getMinX(),b.getMinX()+8,b.getMaxX()-8,b.getMaxX()},dy={b.getMinY(),b.getMinY()+8,b.getMaxY()-8,b.getMaxY()};
-        for(int y=0;y<3;y++)for(int x=0;x<3;x++)g.drawImage(image,sx[x],sy[y],sx[x+1]-sx[x],sy[y+1]-sy[y],dx[x],dy[y],dx[x+1]-dx[x],dy[y+1]-dy[y]);
     }
     private static Bounds place(double width,double height,double w,double h,boolean bottom,Bounds... obstacles) {
         // Search the highest free top slot (or lowest free BLOCKED slot), without moving the item.

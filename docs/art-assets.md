@@ -20,3 +20,6 @@ See [integration notes](approved-art-integration.md), [credits](asset-credits.md
 ## Active power-up visuals
 
 `assets/effects/` contains 11 clean transparent PNGs: three aligned 64×80 shield frames, three 8×8 snow shapes, a 16×16 gold corner and 8×6 repeatable edge, and three 72×24 title frames. Text is live Pixelify Sans. These are precise project pixel-grid drawings following the approved reference, without importing its shaded background. `scripts/draw-powerup-effects.py` reproduces only this new directory using standard Python. See [effect geometry, scaling and evidence](powerup-visuals.md).
+
+
+The subsequent [power-up refinement](powerup-refinement.md) retains every original effect PNG unchanged. Shield still uses its three aligned images. The thicker border and raised plaque now use precise JavaFX pixel-grid drawing; SnowField draws 3px dots and occasional 7/9px crosses. The old snow/border/plaque PNGs remain bundled as reference/replacement assets. No new image cutouts, fonts or licenses were introduced.

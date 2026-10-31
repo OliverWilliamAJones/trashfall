@@ -33,8 +33,11 @@ class EffectVisualGuiTest {
                     fixture(reward,false);sort(true);screen.advancePresentation(.2);screen.render();
                     assertEquals(1,game.getActiveEffects().size());capture("individual-"+PowerUpType.values()[reward].name().toLowerCase());
                     checkBounds();
+                    if(reward==2)checkGoldWeight();
                 }
-                fixture(0,false);sort(true);sort(true);sort(true);screen.advancePresentation(.6);screen.render();
+                fixture(0,false);capture("inactive-layout");var fixedGeometry=geometry();
+                sort(true);assertEquals(fixedGeometry,geometry(),"Activation cannot move the board, bins, HUD or footer");
+                sort(true);sort(true);assertEquals(fixedGeometry,geometry(),"Overlap cannot move layout");screen.advancePresentation(.6);screen.render();
                 assertEquals(3,game.getActiveEffects().size());
                 for(double[] size:new double[][]{{1870,1000},{1040,780},{884,661}}) {
                     stage.setMaximized(size[0]>1800);if(size[0]<1800){stage.setWidth(size[0]+16);stage.setHeight(size[1]+39);}
@@ -43,7 +46,7 @@ class EffectVisualGuiTest {
                 var board=(Pane)screen.lookup(".board");var item=(FallingItemView)screen.lookup(".falling-item-view");
                 var effects=(PlayfieldEffects)screen.lookup(".powerup-effects");
                 assertTrue(board.getChildren().indexOf(effects)<board.getChildren().indexOf(item),"Snow/shield stay behind sprite and name");
-                assertEquals(8,PlayfieldEffects.particleCount(board.getWidth()));
+                assertEquals(20,PlayfieldEffects.particleCount(board.getWidth()));
                 var before=game.getActiveItem();double remaining=game.getActiveEffects().getFirst().remainingSeconds();
                 game.pause();screen.render();screen.applyCss();screen.layout();
                 double frozenTime=effects.animationSeconds();
@@ -64,9 +67,10 @@ class EffectVisualGuiTest {
                 game.update(.5);screen.render();sort(false);sort(false);assertEquals(GameState.GAME_OVER,game.getState());
                 assertEffectsEmpty();game.retry();screen.render();assertEffectsEmpty();capture("retry-clear");
                 // Expiration is reflected immediately, without a separate visual duration timer.
-                fixture(0,false);sort(true);sort(true);sort(true);game.update(8);screen.render();
+                fixture(0,false);capture("before-expiry-layout");var expiryGeometry=geometry();sort(true);sort(true);sort(true);game.update(8);screen.render();
+                assertEquals(expiryGeometry,geometry(),"Slow expiry must not move layout");
                 assertFalse(((Label)screen.lookup("#effect-plaque")).getText().contains("SLOW"));
-                game.update(2);screen.render();assertFalse(screen.lookup("#effect-plaque").isVisible());
+                game.update(2);screen.render();assertFalse(screen.lookup("#effect-plaque").isVisible());assertEquals(expiryGeometry,geometry(),"Title removal must not move layout");
                 assertNotNull(((PlayfieldEffects)screen.lookup(".powerup-effects")).shieldBounds());
                 game.returnToMenu();screen.render();assertNull(screen.lookup(".powerup-effects"));
                 fixture(0,true);for(int i=0;i<36;i++)sort(true);screen.advancePresentation(.3);screen.render();
@@ -104,18 +108,42 @@ class EffectVisualGuiTest {
     private void checkBounds() {
         screen.applyCss();screen.layout();var board=screen.lookup(".board");var layer=(PlayfieldEffects)screen.lookup(".powerup-effects");
         assertTrue(layer.isMouseTransparent());assertFalse(layer.isManaged());
-        assertEquals(board.getBoundsInLocal().getHeight()-214,layer.getHeight(),.01);
-        var b=layer.localToScene(layer.getBoundsInLocal());
+        assertEquals(((Region)board).getHeight()-214,layer.getHeight(),.01);
+        var falling=(Pane)layer.lookup("#effect-falling-layer");var b=falling.localToScene(falling.getLayoutBounds());
         for(var bin:screen.lookupAll(".bin"))assertTrue(b.getMaxY()<=bin.localToScene(bin.getBoundsInLocal()).getMinY()+.1,"Effects end above bins");
-        var clip=(javafx.scene.shape.Rectangle)layer.getClip();assertEquals(layer.getHeight(),clip.getHeight());assertEquals(layer.getWidth(),clip.getWidth());
+        var clip=(javafx.scene.shape.Rectangle)falling.getClip();assertEquals(layer.getHeight(),clip.getHeight());assertEquals(layer.getWidth(),clip.getWidth());
+        assertNull(layer.getClip(),"The raised title has a separate unclipped gutter");
+        var title=layer.lookup("#effect-title");
+        if(title.isVisible())assertTrue(title.localToScene(title.getBoundsInLocal()).getMinY()>=0,"Permanent gutter keeps the title on screen");
         assertNoTextOverlap(layer,(FallingItemView)screen.lookup(".falling-item-view"));
     }
     private void assertNoTextOverlap(PlayfieldEffects layer,FallingItemView item) {
-        var title=layer.lookup("#effect-plaque");if(title.isVisible()) {
-            assertTrue(layer.getBoundsInLocal().contains(title.getBoundsInParent()));
+        var title=layer.lookup("#effect-title");if(title.isVisible()) {
+            assertEquals(layer.getWidth()/2,title.getBoundsInParent().getCenterX(),.51,"Title centers on falling area, excluding HUD");
+            assertTrue(title.getBoundsInParent().getMinY()>=-RaisedEffectTitle.UPWARD_RESERVE,"Maximum rise fits permanent gutter");
+            assertTrue(title.getBoundsInParent().getMaxY()<=6,"Only a shallow part overlaps the falling area");
             assertFalse(title.getBoundsInParent().intersects(item.nameBounds()),"Plaque cannot cover the item name");
             assertFalse(title.getBoundsInParent().intersects(item.objectBounds()),"Plaque cannot cover the sprite");
+            if(layer.shieldBounds()!=null)assertFalse(title.getBoundsInParent().intersects(layer.shieldBounds()),"Raise the plaque rather than hiding a ready shield");
+            var label=(Label)layer.lookup("#effect-plaque");
+            label.layout();
+            assertEquals(label.getText(),((javafx.scene.text.Text)label.lookup(".text")).getText(),"Single/combined title must not truncate");
+            assertFalse(label.getText().contains("\n"),"All supported sizes fit a single line");
         }
+    }
+    private List<javafx.geometry.Bounds> geometry() {
+        screen.applyCss();screen.layout();var result=new ArrayList<javafx.geometry.Bounds>();
+        for(String selector:List.of(".board",".gameplay-hud",".gameplay-footer",".gameplay-controls")) {
+            var node=screen.lookup(selector);result.add(node.localToScene(node.getLayoutBounds()));
+        }
+        screen.lookupAll(".bin").stream().sorted(Comparator.comparingDouble(n->n.localToScene(n.getLayoutBounds()).getMinX()))
+            .forEach(n->result.add(n.localToScene(n.getLayoutBounds())));return result;
+    }
+    private void checkGoldWeight() {
+        var canvas=screen.lookup("#effect-canvas");var parameters=new SnapshotParameters();parameters.setFill(javafx.scene.paint.Color.TRANSPARENT);
+        var image=canvas.snapshot(parameters,null);int y=(int)image.getHeight()/2;
+        for(int x=0;x<6;x++)assertNotEquals(0,image.getPixelReader().getArgb(x,y)>>>24,"Gold frame has six inward pixels");
+        assertEquals(0,image.getPixelReader().getArgb(6,y)>>>24,"Border must not spread into the lanes");
     }
     private void checkArtwork() {
         var assets=new AssetManager();Image first=assets.image("/assets/effects/shield-0.png").orElseThrow();
@@ -134,8 +162,8 @@ class EffectVisualGuiTest {
         var layer=new PlayfieldEffects(assets,clock);var item=new FallingItemView(assets);var pane=new Pane(layer,item);
         pane.setStyle("-fx-background-color: #0c2030;");pane.resize(540,200);
         var scene=new Scene(pane,540,200);scene.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());pane.applyCss();pane.layout();
-        for(String id:List.of("plastic-bottle","cardboard-box"))for(int lane:new int[]{0,3}) {
-            var model=catalog.create(id,lane,6);item.show(new ItemView(id,model.getName(),lane,.4),540,200);layer.draw(540,200,item.objectBounds(),item.nameBounds());
+        for(String id:List.of("plastic-bottle","cardboard-box","food-scrap"))for(int lane:new int[]{0,1,2,3}) {
+            var model=catalog.create(id,lane,6);item.show(new ItemView(id,model.getName(),lane,0),540,200);layer.draw(540,200,item.objectBounds(),item.nameBounds());
             var bounds=layer.shieldBounds();assertNotNull(bounds);assertTrue(bounds.contains(item.objectBounds()));
             assertNoTextOverlap(layer,item);captureLayer("shield-"+id+"-lane-"+lane,pane);
             for(int frame=0;frame<3;frame++) {
