@@ -1,0 +1,13 @@
+{
+  "src/main/resources/assets/effects/gold-corner.png": "b8873b55480f18224df5cf9b04b46bb3909fa5e4827971de6ab7f81c47551763",
+  "src/main/resources/assets/effects/gold-edge.png": "f769ae9fc5b7e6cc1d842876e3b945c3f29fd18c474fc2f7c1fc9d21f5ce5558",
+  "src/main/resources/assets/effects/plaque-combined.png": "90fffb9f5e1d3e90132b4c629c22f81ce1ddf807c7fad89f54cdabbd211cfdc3",
+  "src/main/resources/assets/effects/plaque-gold.png": "5f3a6148370eb87a98ba85b1a6c67b58d4107b768ccbc70dc7405fd0da18a72b",
+  "src/main/resources/assets/effects/plaque-mint.png": "2b98cf188fa8df4a9e2e35c7f236edb85d45acd712134927be58c5200fd2de0b",
+  "src/main/resources/assets/effects/shield-0.png": "840b36b5b2a4212d1ee9e26a77749191dede0509c4cd32fa72752e3ff23b1bb7",
+  "src/main/resources/assets/effects/shield-1.png": "b56865b2eb18ca6836483a9319da68360f147f078c649d747188b263718ffd67",
+  "src/main/resources/assets/effects/shield-2.png": "6e4de266d59287d1dffd7d015c656afa5232c43cfbee7dcb8fb5db40c25c6f1e",
+  "src/main/resources/assets/effects/snow-0.png": "f44e5bad3981378f52fa0ce9d6072244414dd583f63d538689226b2e9ea2c0c1",
+  "src/main/resources/assets/effects/snow-1.png": "bab7658f60701f619c7d4aeba1051cfdccc2b32f155402fb802101197834a914",
+  "src/main/resources/assets/effects/snow-2.png": "8b6069babfeee05a8069e96f6d72340380d20aa0d3e19889c76ef325af195109"
+}

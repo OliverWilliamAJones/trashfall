@@ -1,0 +1,530 @@
+{
+  "basis": "Approved V3; Mall piece index8 moved from (0.6763,0.7633) to (0.74,0.87) for exposed-ground visibility at normal size. No count/group changes.",
+  "settings": [
+    {
+      "theme": "hospital",
+      "seed": 7301,
+      "items": [
+        {
+          "id": "contaminated-glove",
+          "x": 0.45,
+          "y": 0.755,
+          "group": 0
+        },
+        {
+          "id": "contaminated-glove",
+          "x": 0.3043,
+          "y": 0.7226,
+          "group": 0
+        },
+        {
+          "id": "contaminated-dressing",
+          "x": 0.673,
+          "y": 0.8529,
+          "group": 0
+        },
+        {
+          "id": "used-syringe",
+          "x": 0.8624,
+          "y": 0.9199,
+          "group": 0
+        },
+        {
+          "id": "used-syringe",
+          "x": 0.3989,
+          "y": 0.6428,
+          "group": 1
+        },
+        {
+          "id": "snack-wrapper",
+          "x": 0.5969,
+          "y": 0.7744,
+          "group": 1
+        },
+        {
+          "id": "plastic-bottle",
+          "x": 0.8798,
+          "y": 0.8562,
+          "group": 1
+        },
+        {
+          "id": "contaminated-dressing",
+          "x": 0.0382,
+          "y": 0.9345,
+          "group": 1
+        },
+        {
+          "id": "contaminated-glove",
+          "x": 0.69,
+          "y": 0.76,
+          "group": 2
+        },
+        {
+          "id": "contaminated-glove",
+          "x": 0.8742,
+          "y": 0.7504,
+          "group": 2
+        },
+        {
+          "id": "snack-wrapper",
+          "x": 0.0258,
+          "y": 0.8371,
+          "group": 2
+        },
+        {
+          "id": "used-syringe",
+          "x": 0.3402,
+          "y": 0.9088,
+          "group": 2
+        },
+        {
+          "id": "used-syringe",
+          "x": 0.77,
+          "y": 0.8,
+          "group": 3
+        },
+        {
+          "id": "used-syringe",
+          "x": 0.205,
+          "y": 0.805,
+          "group": 3
+        },
+        {
+          "id": "plastic-bottle",
+          "x": 0.2928,
+          "y": 0.8673,
+          "group": 3
+        },
+        {
+          "id": "contaminated-glove",
+          "x": 0.6181,
+          "y": 0.9454,
+          "group": 3
+        }
+      ],
+      "newItemCount": 10,
+      "total": 16,
+      "previewSpriteCanvas": 72
+    },
+    {
+      "theme": "school",
+      "seed": 7398,
+      "items": [
+        {
+          "id": "broken-crayons",
+          "x": 0.19,
+          "y": 0.79,
+          "group": 0
+        },
+        {
+          "id": "snack-wrapper",
+          "x": 0.3957,
+          "y": 0.7585,
+          "group": 0
+        },
+        {
+          "id": "snack-wrapper",
+          "x": 0.5922,
+          "y": 0.8084,
+          "group": 0
+        },
+        {
+          "id": "broken-crayons",
+          "x": 0.8986,
+          "y": 0.9197,
+          "group": 0
+        },
+        {
+          "id": "worksheet",
+          "x": 0.3598,
+          "y": 0.6814,
+          "group": 1
+        },
+        {
+          "id": "worksheet",
+          "x": 0.6798,
+          "y": 0.7233,
+          "group": 1
+        },
+        {
+          "id": "worksheet",
+          "x": 0.8676,
+          "y": 0.8183,
+          "group": 1
+        },
+        {
+          "id": "dry-leaf",
+          "x": 0.059,
+          "y": 0.9258,
+          "group": 1
+        },
+        {
+          "id": "dry-leaf",
+          "x": 0.6637,
+          "y": 0.6581,
+          "group": 2
+        },
+        {
+          "id": "plastic-bottle",
+          "x": 0.8356,
+          "y": 0.7305,
+          "group": 2
+        },
+        {
+          "id": "broken-crayons",
+          "x": 0.0737,
+          "y": 0.8639,
+          "group": 2
+        },
+        {
+          "id": "broken-crayons",
+          "x": 0.2928,
+          "y": 0.9115,
+          "group": 2
+        },
+        {
+          "id": "broken-crayons",
+          "x": 0.76,
+          "y": 0.87,
+          "group": 3
+        },
+        {
+          "id": "worksheet",
+          "x": 0.1079,
+          "y": 0.7172,
+          "group": 3
+        },
+        {
+          "id": "plastic-bottle",
+          "x": 0.3674,
+          "y": 0.8398,
+          "group": 3
+        },
+        {
+          "id": "worksheet",
+          "x": 0.6437,
+          "y": 0.9512,
+          "group": 3
+        }
+      ],
+      "newItemCount": 10,
+      "total": 16,
+      "previewSpriteCanvas": 72
+    },
+    {
+      "theme": "mall",
+      "seed": 7495,
+      "items": [
+        {
+          "id": "paper-bag",
+          "x": 0.0311,
+          "y": 0.7367,
+          "group": 0
+        },
+        {
+          "id": "snack-wrapper",
+          "x": 0.2912,
+          "y": 0.8069,
+          "group": 0
+        },
+        {
+          "id": "paper-bag",
+          "x": 0.578,
+          "y": 0.8921,
+          "group": 0
+        },
+        {
+          "id": "snack-wrapper",
+          "x": 0.9136,
+          "y": 0.962,
+          "group": 0
+        },
+        {
+          "id": "coffee-grounds",
+          "x": 0.3885,
+          "y": 0.765,
+          "group": 1
+        },
+        {
+          "id": "foam-box",
+          "x": 0.5727,
+          "y": 0.8304,
+          "group": 1
+        },
+        {
+          "id": "aluminum-can",
+          "x": 0.8949,
+          "y": 0.9044,
+          "group": 1
+        },
+        {
+          "id": "foam-box",
+          "x": 0.0931,
+          "y": 0.9445,
+          "group": 1
+        },
+        {
+          "id": "paper-bag",
+          "x": 0.74,
+          "y": 0.87,
+          "group": 2
+        },
+        {
+          "id": "coffee-grounds",
+          "x": 0.9255,
+          "y": 0.8131,
+          "group": 2
+        },
+        {
+          "id": "paper-bag",
+          "x": 0.075,
+          "y": 0.8762,
+          "group": 2
+        },
+        {
+          "id": "paper-bag",
+          "x": 0.3661,
+          "y": 0.9592,
+          "group": 2
+        },
+        {
+          "id": "foam-box",
+          "x": 0.862,
+          "y": 0.7669,
+          "group": 3
+        },
+        {
+          "id": "foam-box",
+          "x": 0.0743,
+          "y": 0.8273,
+          "group": 3
+        },
+        {
+          "id": "foam-box",
+          "x": 0.3984,
+          "y": 0.8847,
+          "group": 3
+        },
+        {
+          "id": "aluminum-can",
+          "x": 0.6842,
+          "y": 0.9291,
+          "group": 3
+        }
+      ],
+      "newItemCount": 10,
+      "total": 16,
+      "previewSpriteCanvas": 72
+    },
+    {
+      "theme": "beach",
+      "seed": 7592,
+      "items": [
+        {
+          "id": "dry-leaf",
+          "x": 0.3841,
+          "y": 0.7088,
+          "group": 0
+        },
+        {
+          "id": "banana-peel",
+          "x": 0.5787,
+          "y": 0.7795,
+          "group": 0
+        },
+        {
+          "id": "fishing-line",
+          "x": 0.7595,
+          "y": 0.8629,
+          "group": 0
+        },
+        {
+          "id": "fishing-line",
+          "x": 0.89,
+          "y": 0.9354,
+          "group": 0
+        },
+        {
+          "id": "fishing-line",
+          "x": 0.5675,
+          "y": 0.6821,
+          "group": 1
+        },
+        {
+          "id": "broken-flip-flop",
+          "x": 0.7173,
+          "y": 0.7688,
+          "group": 1
+        },
+        {
+          "id": "broken-flip-flop",
+          "x": 0.9235,
+          "y": 0.8512,
+          "group": 1
+        },
+        {
+          "id": "banana-peel",
+          "x": 0.3781,
+          "y": 0.9465,
+          "group": 1
+        },
+        {
+          "id": "dry-leaf",
+          "x": 0.7139,
+          "y": 0.6918,
+          "group": 2
+        },
+        {
+          "id": "fishing-line",
+          "x": 0.9392,
+          "y": 0.792,
+          "group": 2
+        },
+        {
+          "id": "fishing-line",
+          "x": 0.3869,
+          "y": 0.8591,
+          "group": 2
+        },
+        {
+          "id": "aluminum-can",
+          "x": 0.5733,
+          "y": 0.9279,
+          "group": 2
+        },
+        {
+          "id": "broken-flip-flop",
+          "x": 0.9256,
+          "y": 0.6928,
+          "group": 3
+        },
+        {
+          "id": "aluminum-can",
+          "x": 0.3765,
+          "y": 0.7756,
+          "group": 3
+        },
+        {
+          "id": "broken-flip-flop",
+          "x": 0.5447,
+          "y": 0.8429,
+          "group": 3
+        },
+        {
+          "id": "broken-flip-flop",
+          "x": 0.7225,
+          "y": 0.9308,
+          "group": 3
+        }
+      ],
+      "newItemCount": 10,
+      "total": 16,
+      "previewSpriteCanvas": 72
+    },
+    {
+      "theme": "city",
+      "seed": 7689,
+      "items": [
+        {
+          "id": "street-mask",
+          "x": 0.09,
+          "y": 0.79,
+          "group": 0
+        },
+        {
+          "id": "ceramic-cup",
+          "x": 0.45,
+          "y": 0.86,
+          "group": 0
+        },
+        {
+          "id": "ceramic-cup",
+          "x": 0.57,
+          "y": 0.9,
+          "group": 0
+        },
+        {
+          "id": "street-mask",
+          "x": 0.93,
+          "y": 0.96,
+          "group": 0
+        },
+        {
+          "id": "cold-cigarette-butt",
+          "x": 0.34,
+          "y": 0.8,
+          "group": 1
+        },
+        {
+          "id": "cold-cigarette-butt",
+          "x": 0.7,
+          "y": 0.85,
+          "group": 1
+        },
+        {
+          "id": "aluminum-can",
+          "x": 0.83,
+          "y": 0.91,
+          "group": 1
+        },
+        {
+          "id": "newspaper",
+          "x": 0.16,
+          "y": 0.96,
+          "group": 1
+        },
+        {
+          "id": "newspaper",
+          "x": 0.59,
+          "y": 0.78,
+          "group": 2
+        },
+        {
+          "id": "street-mask",
+          "x": 0.95,
+          "y": 0.86,
+          "group": 2
+        },
+        {
+          "id": "street-mask",
+          "x": 0.06,
+          "y": 0.91,
+          "group": 2
+        },
+        {
+          "id": "street-mask",
+          "x": 0.41,
+          "y": 0.96,
+          "group": 2
+        },
+        {
+          "id": "cold-cigarette-butt",
+          "x": 0.89,
+          "y": 0.8,
+          "group": 3
+        },
+        {
+          "id": "cold-cigarette-butt",
+          "x": 0.2,
+          "y": 0.85,
+          "group": 3
+        },
+        {
+          "id": "aluminum-can",
+          "x": 0.3,
+          "y": 0.92,
+          "group": 3
+        },
+        {
+          "id": "cold-cigarette-butt",
+          "x": 0.68,
+          "y": 0.96,
+          "group": 3
+        }
+      ],
+      "newItemCount": 10,
+      "total": 16,
+      "previewSpriteCanvas": 72
+    }
+  ]
+}

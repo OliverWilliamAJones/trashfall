@@ -178,6 +178,29 @@ public final class GameEngine {
         String message = progressWarning; progressWarning = null; return Optional.ofNullable(message);
     }
     public ProgressProfile getProfile() { return profile; }
+    /** Home-only reset: persist first, then publish the new authoritative snapshot. */
+    public boolean resetProgress() {
+        if(state!=GameState.READY)return false;
+        var fresh=new ProgressProfile(0);
+        try {
+            if(repository!=null)repository.save(fresh);
+            profile=fresh;firstClear=false;previewLevel=1;return true;
+        } catch(IOException | SecurityException failure) {
+            // Reconcile an ambiguous I/O failure, while never reporting it as success.
+            if(repository!=null)try {profile=repository.load();}catch(IOException | SecurityException ignored) { }
+            return false;
+        }
+    }
+    public boolean clearHighScores() {
+        if(state!=GameState.READY)return false;
+        try {
+            if(scoreRepository!=null)scoreRepository.save(List.of());
+            highScores=List.of();return true;
+        } catch(IOException | SecurityException failure) {
+            if(scoreRepository!=null)try {highScores=scoreRepository.load();}catch(IOException | SecurityException ignored) { }
+            return false;
+        }
+    }
     public List<LevelConfig> getLevels() { return levels; }
     public void showLevelSelection() { if (state == GameState.READY) state = GameState.LEVEL_SELECTION; }
     public void showHelp() { if (state == GameState.READY) state = GameState.HELP; }

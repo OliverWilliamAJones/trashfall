@@ -35,6 +35,16 @@ classDiagram
     Trash <|-- Battery
     Trash <|-- DiscardedElectronics
     Trash <|-- ContaminatedDressing
+    Trash <|-- UsedSyringe
+    Trash <|-- ContaminatedGlove
+    Trash <|-- Worksheet
+    Trash <|-- BrokenCrayons
+    Trash <|-- PaperBag
+    Trash <|-- FoamBox
+    Trash <|-- FishingLine
+    Trash <|-- BrokenFlipFlop
+    Trash <|-- StreetMask
+    Trash <|-- ColdCigaretteButt
     class WasteType {
         <<enumeration>>
         BIODEGRADABLE
@@ -116,6 +126,7 @@ classDiagram
     TrashCatalog ..> Trash : creates subclasses
     class StandardLevels {
         +all() List
+        +hospitalSafetyNotice() String
     }
     StandardLevels ..> LevelConfig
     class GameEngine {
@@ -127,6 +138,8 @@ classDiagram
         +showLevelSelection()
         +showHelp()
         +getProfile() ProgressProfile
+        +resetProgress() boolean
+        +clearHighScores() boolean
         +getActiveEffects() List~ActiveEffect~
         +getRewardNotice() Optional~RewardNotice~
         +getNextPowerUpCombo() long
@@ -243,17 +256,25 @@ classDiagram
         ~screenChanged()
     }
     class MenuViews {
+        ~hospitalSafetyGuide() VBox
         ~selection() Node
         ~help() Node
         ~scores() Node
         ~learning() Node
     }
     GameScreen --> MenuViews : local presentation
+    class SettingsPanel {
+        ~focusDefault()
+        ~cancelOrClose()
+    }
+    GameScreen --> SettingsPanel : home-only modal
+    SettingsPanel --> GameEngine : confirmed reset commands
     MenuViews --> GameEngine : reads and commands
     MenuViews --> AssetManager
     class GameScreen {
         +render()
         +setActionHandler(Consumer actions)
+        +closeMenuModal() boolean
     }
     class Board {
         -draw()
@@ -361,4 +382,34 @@ classDiagram
     FeedbackPresentation ..> SortResult
     FeedbackPresentation ..> RewardNotice
     RewardToast --> AssetManager
+    class EffectPresentation {
+        +observe(int attemptId, GameState state, List effects, SortResult result, ItemView landed)
+        +advance(double delta, boolean running)
+        +clear()
+    }
+    class PlayfieldEffects {
+        +draw(double width, double height, Bounds object, Bounds name)
+    }
+    GameScreen *-- EffectPresentation
+    GameScreen *-- PlayfieldEffects
+    PlayfieldEffects --> EffectPresentation
+    PlayfieldEffects --> AssetManager
+    PlayfieldEffects ..> FallingItemView : rendered bounds
+    EffectPresentation ..> ActiveEffect
+    EffectPresentation ..> SortResult
+    class RaisedEffectTitle {
+        +show(double width, boolean slow, boolean gold, Bounds obstacles) Bounds
+    }
+    class SnowField {
+        +position(double width, double height, double seconds)
+        +count() int
+    }
+    class PixelFrame {
+        +fill(GraphicsContext g, double x, double y, double w, double h, Color color)
+        +ring(GraphicsContext g, double x, double y, double w, double h, double thickness, Color color)
+    }
+    PlayfieldEffects *-- RaisedEffectTitle
+    PlayfieldEffects *-- SnowField
+    PlayfieldEffects ..> PixelFrame
+    RaisedEffectTitle ..> PixelFrame
 ```

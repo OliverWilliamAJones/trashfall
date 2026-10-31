@@ -2,7 +2,7 @@
 
 ## Approved TrashFall artwork
 
-The current five scenery backgrounds, 13 trash illustrations and four matching bins are original project artwork approved for TrashFall. The background compositions and palettes were developed separately for Hospital, School, Shopping Mall, Beach and City Streets. Backgrounds contain no baked-in litter. Item PNGs were normalized to 112 x 112 and bin PNGs to 144 x 144, with hard alpha edges and a 2x pixel grid. These are pixel-style illustrations, not a claim of hand-pixelled authorship or a rigorously indexed palette.
+The current five scenery backgrounds, 23 trash illustrations and four matching bins are original project artwork approved for TrashFall. The background compositions and palettes were developed separately for Hospital, School, Shopping Mall, Beach and City Streets. Backgrounds contain no baked-in litter. Item PNGs were normalized to 112 x 112 and bin PNGs to 144 x 144, with hard alpha edges and a 2x pixel grid. These are pixel-style illustrations, not a claim of hand-pixelled authorship or a rigorously indexed palette.
 
 The Clean Arcade icons and nine-slice frames are original grid drawings supplied with the project artwork. Runtime icons are 32px PNGs; frame sources are 48px PNGs with 8px nine-slice corners. No third-party sprite pack is required for the current interface. The previous Flatus CC0 sheet remains available as a compatibility resource for the existing uiIcon helper and test; its notices are retained at assets/ui/flatus. Current gameplay uses assets/ui/arcade instead.
 
@@ -31,3 +31,11 @@ Generic Dark Pixel UI by Flatus, CC0: https://flatus.itch.io/generic-dark-pixel-
 ## Runtime
 
 OpenJDK and OpenJFX retain their bundled legal notices in the application runtime. Maven and JUnit are development dependencies, not artwork.
+
+## Power-up effect additions
+
+The transparent shield, snow, gold-border and plaque PNGs under assets/effects are project pixel-grid drawings prepared to follow the user-approved effect reference. The reference sheet is not bundled and no background-removal cutout is used. The repeatable authoring source is scripts/draw-powerup-effects.py. No third-party authorship or license is asserted for these new drawings; existing artwork and font notices are retained unchanged.
+
+## Area-item additions
+
+Ten approved project sprites were supplied with the Area Items v1 package: used syringe, contaminated glove, worksheet, broken crayons, paper bag, foam box, fishing line, broken flip-flop, street mask and cold cigarette butt. Their individual 112×112 PNGs are bundled unchanged. No third-party pack or additional license is asserted for these supplied additions. Existing credits and license notices remain in place. See [asset hashes](audits/area-item-assets.json).

@@ -51,6 +51,8 @@ Clearing levels saves unlocks locally. Previously unlocked levels remain replaya
 
 These are simplified teaching categories. Actual disposal follows local or facility rules; batteries and infectious clinical waste require different real collection systems. See the [educational sources](docs/educational-sources.md).
 
+The home Settings gear offers separate confirmed resets for progress or high scores, affecting only the active normal/developer profile. [Area items, safety guidance and reset details](docs/area-items-and-settings.md).
+
 ## Tests and console
 
 ```powershell

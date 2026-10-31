@@ -34,16 +34,48 @@ The game's recycling service accepts the specified clean bottles, cans, newspape
 | DiscardedElectronics / discarded-electronics | Broken phone containing lithium-ion battery | Hazardous | S4, S5; special collection proxy |
 | ContaminatedDressing / contaminated-dressing | Blood-contaminated clinical dressing | Hazardous | S6, S7; facility infectious-waste procedure |
 
-Hospital food and ordinary packaging represent non-clinical areas. Do not interpret these examples as permission to recycle contaminated clinical packaging. No masks, gloves or medicine bottles are included: their routes depend on exposure, residues, medicine type and facility policy.
+Hospital food and ordinary packaging represent non-clinical areas. Do not interpret these examples as permission to recycle contaminated clinical packaging. The added glove is explicitly clinically contaminated; the added street mask is explicitly nonclinical. Medicine bottles remain excluded because residues, medicine type and facility policy can change their route.
 
 ## Learning-card traceability
 
 | Level | Card topics | Sources |
 |---|---|---|
-| Hospital | Separate at the source; Packaging is different; Follow the facility | S6, S7 |
-| School | Lunch leftovers; Paper collection; Battery collection | S1; S2/S9; S4 |
-| Shopping Mall | Food court; Mixed packaging; Electronics | S2/S9; S3; S5 |
-| Beach | Pack it out; Empty containers; Check the material | S8; S2/S9; S2/S3 |
-| City Streets | Street trees; Ceramics; Special collection | S1; S3; S4/S5 |
+| Hospital | Separate clinical waste; Clean is different; Follow the facility; Sharps stay separate | S6/S7; S6/S7; S6; S6/S10 |
+| School | Lunch scraps; Paper stays clean; Battery drop-off; Paper, not wax | S1; S2/S9; S4; S2/S9/S15 and game policy |
+| Shopping Mall | Empty before recycling; Mixed layers; E-waste drop-off; Bag or foam? | S2/S9; S3; S5; S2/S9 |
+| Beach | Pack it out; Empty and clean; Line collection; Repair before disposal | S8; S2/S9; S11; S16 and game policy |
+| City Streets | Leaves have value; Ceramic is not glass; Batteries need care; Cold, not compost | S1; S3; S4/S5; S12/S13/S14 |
 
 All text is paraphrased. There are no invented decomposition times or claimed scientific difficulty settings. Remaining local question: ask the school and local collection provider which streams they accept before presenting the game as local disposal guidance. That uncertainty is disclosed in Help and does not prevent playing the declared simplified rules.
+
+## Area-item additions — reviewed 31 October 2026
+
+These ten additions bring the catalog to 23. Residual means excluded from the **game's declared collection service**, not impossible to recycle anywhere. The school's actual paper, crayon, foam and footwear acceptance has **not** been confirmed by the team or a local provider. The supplied research informed selection; the primary sources below were checked separately.
+
+| Concrete class / ID | Condition and game category | Evidence and policy limits |
+|---|---|---|
+| UsedSyringe / used-syringe | Used syringe with attached needle; Hazardous | S6, S10. A dedicated puncture-resistant sharps container is required, never an open game-style bin. Do not pick up found sharps; alert trained staff. |
+| ContaminatedGlove / contaminated-glove | Blood/body-fluid-contaminated clinical glove; Hazardous | S6, S10. Exposure and facility procedures matter; this does not classify every glove as hazardous. |
+| Worksheet / worksheet | Clean, dry, unlaminated paper worksheet; Recyclable | S2, S9. Game paper-service assumption; confirm local acceptance. |
+| BrokenCrayons / broken-crayons | Ordinary broken wax crayons; Residual | Excluded from the game's paper/container service. S15 describes reuse and remelting through a dedicated program; local collection remains unconfirmed. |
+| PaperBag / paper-bag | Clean, dry, uncoated paper bag, paper handles, no lining/window; Recyclable | S2, S9. Conditional game paper-service assumption; reuse first and check local rules. |
+| FoamBox / foam-box | Expanded-polystyrene takeaway box; Residual | S2. EPS is different from paper/compostable packaging; specialist drop-off may exist. |
+| FishingLine / fishing-line | Monofilament line without a hook; Residual | S11. Prefer dedicated collection. Otherwise secure short lengths in covered residual waste to prevent entanglement; ordinary recycling excludes it. Wildlife harm alone does not determine Hazardous. |
+| BrokenFlipFlop / broken-flip-flop | Damaged rubber/plastic footwear; Residual | Excluded from game container recycling. S16 shows separate shoe reuse/recycling routes may exist; suitability and local service must be checked. |
+| StreetMask / street-mask | Nonclinical mask, no known blood/body-fluid contamination; Residual | S12 for ordinary discarded PPE; S6 for the separate clinical case. |
+| ColdCigaretteButt / cold-cigarette-butt | Completely extinguished, cold cigarette butt with no ember; Residual | S13, S14. Filter contains plastic, not compost. Never put hot ash/embers in an ordinary bin. |
+
+- **S10:** [WHO: Waste disposal for clinical procedures](https://www.who.int/docs/default-source/integrated-health-services-(ihs)/csy/surgical-care/imeesc-toolkit/best-practice-safety-protocols/waste-disposal-for-clinical-procedures.pdf). Secure, puncture-resistant sharps containment and separate handling of contaminated clinical materials; general packaging is a separate stream.
+- **S11:** [Florida Fish and Wildlife: Monofilament Recovery FAQ](https://mrrp.myfwc.com/frequently-asked-questions/). Dedicated line recycling, no ordinary household recycling, and covered disposal of short lengths when no dedicated route exists.
+- **S12:** [US EPA: Don't let masks and gloves become pollution](https://www.epa.gov/trash-free-waters/dont-let-your-masks-and-gloves-become-pollution). Ordinary discarded masks/gloves belong in waste collection, not litter or waterways.
+- **S13:** [Belgian Public Health: Reducing microplastics](https://www.health.belgium.be/en/day-day-we-reduce-microplastics). Cigarette filters contain plastic; their slow breakdown is a pollution issue.
+- **S14:** [Northwest Territories: Safely smoking cigarettes and other products](https://www.gov.nt.ca/ecc/en/services/wildfire-prevention-and-safety/safely-smoking-cigarettes-and-other-products). Fully extinguish and cool smoking materials before garbage disposal.
+- **S15:** [SCARCE: Super Crayons](https://www.scarce.org/super-crayons/). The organization's indexed page describes sorting reusable crayons and remelting broken pieces. Full-page retrieval was blocked (403); this supports the existence of a dedicated reuse program, **not** any local acceptance claim.
+- **S16:** [Seattle Public Utilities: Donate, share, resell and buy used](https://web5.seattle.gov/utilities/protecting-our-environment/sustainability-tips/waste-prevention/at-home/donate-share-resell-and-buy-used). Indexed city guidance distinguishes separate shoe collection from ordinary recycling. Full-page retrieval was unavailable; damaged flip-flop acceptance locally is unresolved.
+
+All four cards per setting are retained in the concise-copy revision; the traceability table above lists their current titles. Beach copy now emphasizes line collection and damaged-footwear routes instead of the former bottle/wrapper comparison. Help discloses these conditional collection rules. A mandatory first-entry Hospital safety panel appears before Hospital or Infinite gameplay begins; Infinite receives it at entry so scenery changes stay uninterrupted. Console entry prints the same notice before starting.
+
+
+## V3 litter/copy editorial revision — 31 October 2026
+
+Approved shorter explanations, safety bullets and twenty cards paraphrase the existing supported claims; categories, full condition names and declared service assumptions are unchanged. No new local acceptance or disposal claim was introduced. Detailed conditions and source limitations above remain authoritative. Decorative syringe litter never authorizes handling found sharps: the existing pre-entry warning remains mandatory.

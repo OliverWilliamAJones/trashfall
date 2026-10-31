@@ -52,4 +52,7 @@ final class FallingItemView extends Pane {
         name.resizeRelocate(Math.floor(lx),Math.floor(ly),Math.ceil(labelWidth),Math.ceil(h));
     }
     private static double clamp(double value,double low,double high){return Math.max(low,Math.min(value,high));}
+    /** Read-only rendered bounds for decorative effects; logical movement is unchanged. */
+    javafx.geometry.Bounds objectBounds() {return sprite==null?name.getBoundsInParent():sprite.getBoundsInParent();}
+    javafx.geometry.Bounds nameBounds() {return name.getBoundsInParent();}
 }

@@ -24,6 +24,7 @@ public final class GameScreen extends BorderPane {
     private int displayedScene=-1;
     private RewardToast rewardToast;
     private final FeedbackPresentation feedbackClock = new FeedbackPresentation();
+    private final EffectPresentation effectClock = new EffectPresentation();
     private final java.util.Map<String,String> shortItemNames = new java.util.HashMap<>();
     private Label feedback;
     private Label controlHint;
@@ -35,12 +36,16 @@ public final class GameScreen extends BorderPane {
     private double visualCleanup;
     private CleanupPresentation presentation;
     private int celebratedAttempt = -1;
+    private Node modalUnderlay;
+    private SettingsPanel settings;
+    private boolean hospitalExplained;
     /** Focus and engine pause freeze presentation clocks, including litter removal. */
     public void advancePresentation(double seconds) {
         synchronizeScene();
         observeFeedback();
         // A frame that began in the mistake transition must not spend its excess time here.
         feedbackClock.advance(seconds, game.getState()==GameState.RUNNING && displayedState==GameState.RUNNING);
+        effectClock.advance(seconds, game.getState()==GameState.RUNNING && displayedState==GameState.RUNNING);
         if(rewardToast!=null) rewardToast.refresh(feedbackClock);
         if(game.getState()==GameState.RUNNING || (game.getState()==GameState.FEEDBACK && game.getMode()==GameMode.STANDARD))
             visualCleanup=Math.min(game.getCleanupStage(),visualCleanup+seconds/.24);
@@ -68,7 +73,7 @@ public final class GameScreen extends BorderPane {
         widthProperty().addListener(observable -> resizeHud());
         heightProperty().addListener(observable -> resizeHud());
         sceneProperty().addListener((observable,oldScene,newScene)->{
-            if(newScene==null) { feedbackClock.clear(); if(rewardToast!=null)rewardToast.refresh(feedbackClock); }
+            if(newScene==null) { feedbackClock.clear(); effectClock.clear(); if(rewardToast!=null)rewardToast.refresh(feedbackClock); }
         });
     }
     private void resizeHud() { if(hud!=null) hud.setCompact(getWidth()<1000 || getHeight()<720); }
@@ -139,8 +144,44 @@ public final class GameScreen extends BorderPane {
     }
     private void observeFeedback() {
         feedbackClock.observe(game.getAttemptId(),game.getState(),game.getLastResult().orElse(null),game.getRewardNotice().orElse(null));
+        effectClock.observe(game.getAttemptId(),game.getState(),game.getActiveEffects(),game.getLastResult().orElse(null),game.getDisplayItem().orElse(null));
     }
-    private MenuViews menus(){return new MenuViews(game,assets,actions);}
+    private MenuViews menus(){return new MenuViews(game,assets,actions,this::requestStartLevel,()->requestStart(true,1));}
+    private void requestStartLevel(int number) {if(game.canSelectLevel(number))requestStart(false,number);}
+    private void requestStart(boolean infinite,int number) {
+        if(infinite && !game.canStartInfinite())return;
+        Runnable start=()->{if(infinite)game.startInfinite();else game.startLevel(number);};
+        if(hospitalExplained || (!infinite && number!=1)){start.run();return;}
+        Button back=button("Back",this::closeModal,false);
+        Button understood=button("Understood",()->{hospitalExplained=true;closeModal();start.run();},true);
+        understood.setId("hospital-understood");
+        var guide=new GameplayOverlay("Hospital safety","",back,understood);
+        var panel=(VBox)guide.lookup(".overlay-panel");
+        panel.getChildren().add(1,MenuViews.hospitalSafetyGuide());
+        panel.setMaxWidth(620);
+        showModal(guide);
+        back.requestFocus();
+    }
+    private void showModal(Node modal) {
+        if(modalUnderlay!=null)return;
+        modalUnderlay=getCenter();modalUnderlay.setDisable(true);setCenter(new StackPane(modalUnderlay,modal));
+        applyCss();layout();
+    }
+    private void closeModal() {
+        if(modalUnderlay==null)return;
+        modalUnderlay.setDisable(false);setCenter(modalUnderlay);modalUnderlay=null;settings=null;
+        var gear=lookup("#settings-gear");if(gear!=null)gear.requestFocus();else requestFocus();
+    }
+    /** Escape cancels home confirmations/guidance before any gameplay pause command. */
+    public boolean closeMenuModal() {
+        if(modalUnderlay==null)return false;
+        if(settings!=null)settings.cancelOrClose();else closeModal();return true;
+    }
+    private void showSettings() {
+        if(game.getState()!=GameState.READY || modalUnderlay!=null)return;
+        settings=new SettingsPanel(game,actions,this::closeModal,()->{hospitalExplained=false;celebratedAttempt=-1;});
+        showModal(settings);settings.focusDefault();
+    }
     private void showMenu() {
         Label title = label("TrashFall", "menu-title");
         Button start = button("Start Game", game::showLevelSelection, true);
@@ -149,7 +190,10 @@ public final class GameScreen extends BorderPane {
         Button scores=button("High Scores",game::showHighScores,false);scores.getStyleClass().add("menu-button");
         VBox content = new VBox(20, title, start, help, scores);
         content.setAlignment(Pos.CENTER);
-        setCenter(centered(content));
+        Button gear=button("",this::showSettings,false);gear.setGraphic(assets.icon("settings","Settings"));
+        gear.setId("settings-gear");gear.setAccessibleText("Settings");gear.setTooltip(new Tooltip("Settings"));
+        gear.setStyle("-fx-padding: 8;");gear.setMinSize(52,52);gear.setPrefSize(52,52);gear.setMaxSize(52,52);
+        StackPane menu=new StackPane(centered(content),gear);StackPane.setAlignment(gear,Pos.TOP_RIGHT);setCenter(menu);
         start.requestFocus();
     }
     private void showSelection() { setCenter(menus().selection()); }
@@ -280,6 +324,7 @@ public final class GameScreen extends BorderPane {
         private final HBox bins = new HBox(0);
         private final Label[] binLabels = new Label[4];
         private final FallingItemView itemView = new FallingItemView(assets);
+        private final PlayfieldEffects effects = new PlayfieldEffects(assets,effectClock);
         private final javafx.scene.image.ImageView[] binArt = new javafx.scene.image.ImageView[4];
         Board() {
             setMinHeight(250); setMinWidth(500);
@@ -304,7 +349,7 @@ public final class GameScreen extends BorderPane {
                 HBox.setHgrow(label, Priority.ALWAYS);
                 bins.getChildren().add(label); binLabels[bin.column()] = label;
             }
-            getChildren().addAll(canvas, bins, itemView);
+            getChildren().addAll(canvas, effects, bins, itemView);
         }
         @Override protected void layoutChildren() { draw(); }
         void draw() {
@@ -328,8 +373,10 @@ public final class GameScreen extends BorderPane {
             }
             for(int i=0;i<4;i++) if(binArt[i]!=null) AssetManager.fitSprite(binArt[i],laneWidth-18,144);
             itemView.setVisible(item!=null);
-            if (item == null) return;
+            double fallingHeight=Math.max(0,bins.getLayoutY());
+            if (item == null) { effects.draw(width,fallingHeight,null,null);return; }
             itemView.show(item,width,Math.max(100,height-214));
+            effects.draw(width,fallingHeight,itemView.objectBounds(),itemView.nameBounds());
             for (int i = 0; i < 4; i++) {
                 binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("selected"), i == item.column());
             }

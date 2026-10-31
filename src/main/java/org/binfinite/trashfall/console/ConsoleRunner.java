@@ -20,7 +20,12 @@ public final class ConsoleRunner {
                 String[] command = input.nextLine().strip().toLowerCase(Locale.ROOT).split("\\s+");
                 try {
                     switch (command[0]) {
-                        case "start" -> { if (!(command.length>1 && command[1].equals("infinite") ? game.startInfinite() : game.startLevel(command.length > 1 ? Integer.parseInt(command[1]) : 1))) System.out.println("Level locked or run already active."); }
+                        case "start" -> {
+                            boolean infinite=command.length>1 && command[1].equals("infinite");
+                            int level=infinite?0:command.length>1?Integer.parseInt(command[1]):1;
+                            if(infinite || level==1)System.out.println(org.binfinite.trashfall.engine.StandardLevels.hospitalSafetyNotice());
+                            if(!(infinite?game.startInfinite():game.startLevel(level)))System.out.println("Level locked or run already active.");
+                        }
                         case "scores" -> game.getHighScores().forEach(System.out::println);
                         case "levels" -> {
                             game.getLevels().forEach(level -> System.out.println(level.number()+" "+level.setting()+" "+(game.getProfile().isCompleted(level.number()) ? "Completed" : game.canSelectLevel(level.number()) ? "Available" : "Locked")+" | Best: "+best(game,"level-"+level.number())));

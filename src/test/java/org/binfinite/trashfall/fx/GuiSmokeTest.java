@@ -198,6 +198,10 @@ class GuiSmokeTest {
                 Button infiniteButton=findButton("Infinite Mode\nAvailable\nBest: —");infiniteButton.requestFocus();
                 Event.fireEvent(infiniteButton,new KeyEvent(KeyEvent.KEY_PRESSED," "," ",KeyCode.SPACE,false,false,false,false));
                 Event.fireEvent(infiniteButton,new KeyEvent(KeyEvent.KEY_RELEASED," "," ",KeyCode.SPACE,false,false,false,false));
+                screen.render();assertTrue(game.getActiveItem().isEmpty(),"Infinite must explain Hospital sharps before any scene can sort");
+                var understood=(Button)screen.lookup("#hospital-understood");assertNotNull(understood);understood.requestFocus();
+                Event.fireEvent(understood,new KeyEvent(KeyEvent.KEY_PRESSED," "," ",KeyCode.SPACE,false,false,false,false));
+                Event.fireEvent(understood,new KeyEvent(KeyEvent.KEY_RELEASED," "," ",KeyCode.SPACE,false,false,false,false));
                 screen.render();assertEquals(0,game.getScore());assertEquals(0,game.getActiveItem().orElseThrow().y());
                 assertEquals(org.binfinite.trashfall.model.GameMode.INFINITE,game.getMode());
                 var infiniteBoard=screen.lookup(".board");
@@ -388,7 +392,14 @@ class GuiSmokeTest {
             var toggle=(javafx.scene.control.ToggleButton)screen.lookup(text.equals("Before")?"#cleanup-before":"#cleanup-after");toggle.fire();screen.render();
             assertTrue(toggle.isSelected());assertEquals(1,screen.lookupAll(".toggle-button").stream().filter(n->((javafx.scene.control.ToggleButton)n).isSelected()).count());
             findButton("Back").requestFocus();assertTrue(toggle.isSelected(),"Focus must not change selected view");
-        } else { Button button=findButton(text);button.fire();screen.render(); }
+        } else {
+            Button button=findButton(text);button.fire();screen.render();
+            var safety=screen.lookup("#hospital-understood");
+            if(safety!=null) {
+                assertTrue(game.getActiveItem().isEmpty(),"Mandatory safety guide precedes sorting");
+                assertEquals(GameState.LEVEL_SELECTION,game.getState());((Button)safety).fire();screen.render();
+            }
+        }
     }
     private Button findButton(String text) {
         screen.applyCss();screen.layout();
