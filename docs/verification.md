@@ -1,5 +1,9 @@
 # Verification record
 
+## V3 litter and concise copy — 31 October 2026
+
+Started clean at 1663c87; feature/litter-and-copy-polish preserves 182 protected full-file hashes and eleven independently compared nontext sources. Approved V3 Hospital/School corrections, City road placement, 72px source-scaled litter and sixteen-piece/four-group mixes are implemented. One Mall bag moves to exposed floor after the normal-layout crop check found all signature centers hidden. Twenty focused unit cases and five focused/existing GUI suites passed; only affected checks were repeated after fixture fixes and that placement change. No real save was used, no full campaign was replayed and no reference composite became a runtime background. The unchanged standard packaging script supplies final core regression/build; the handoff reports its actual outcome and isolated startup. [Audit, implementation, captures and limitations](litter-and-copy-polish.md).
+
 ## Area items and home Settings — 31 October 2026
 
 Started clean at 60f5c68 on feature/powerup-refinement; checkpoint and implementation branches use feature/. All 166 protected hashes and ten approved asset hashes match. Narrow changes add ten subclasses/PNGs, exact setting pools, necessary safety/collection guidance, and independent confirmed home-only resets using unchanged repositories. No real player save was used for reset tests. AreaItemsAndResetTest passed 18 cases; AreaSettingsGuiTest passed isolated reset, keyboard, safety, sprite/Shield and minimum/normal/large layout checks. Existing EffectVisualGuiTest passed. After adapting its developer Infinite keyboard path for the required safety guide, GuiSmokeTest passed its existing campaign assertions. The unchanged packaging script supplies the final core regression and standard build; the handoff reports its final result. [Scope, audit, evidence and limitations](area-items-and-settings.md).

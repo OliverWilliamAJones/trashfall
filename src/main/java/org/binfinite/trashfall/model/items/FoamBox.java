@@ -9,6 +9,6 @@ public final class FoamBox extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
     @Override public String getSortingExplanation() {
-        return "This is EPS foam, not paper or compostable packaging. The game's ordinary recycling excludes it; specialist foam drop-offs may accept it.";
+        return "EPS foam is excluded from our ordinary recycling. Check for specialist collection.";
     }
 }

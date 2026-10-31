@@ -9,6 +9,6 @@ public final class ContaminatedGlove extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.HAZARDOUS; }
     @Override public String getSortingExplanation() {
-        return "This clinically contaminated glove needs the facility's infectious-waste procedure. Not every glove is hazardous; follow facility rules.";
+        return "Clinical contamination needs special handling. Ordinary gloves may follow different rules.";
     }
 }

@@ -9,6 +9,6 @@ public final class UsedSyringe extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.HAZARDOUS; }
     @Override public String getSortingExplanation() {
-        return "This needle needs a dedicated puncture-resistant sharps container, never an open bin. Hazardous is our shortcut. Do not pick up found sharps; alert trained staff.";
+        return "Needles need puncture-resistant sharps containers, never open bins. Hazardous is our game shortcut. Leave found sharps; alert trained staff.";
     }
 }

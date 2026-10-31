@@ -20,6 +20,18 @@ final class MenuViews {
     MenuViews(GameEngine game,AssetManager assets,Consumer<Runnable> actions,java.util.function.IntConsumer startLevel,Runnable startInfinite){this.game=game;this.assets=assets;this.actions=actions;this.startLevel=startLevel;this.startInfinite=startInfinite;}
     private Button button(String text,Runnable action){Button b=new Button(text);b.getStyleClass().add("secondary");b.setOnAction(e->actions.accept(action));return b;}
     static Label text(String value,String style){Label l=new Label(value);l.setWrapText(true);l.getStyleClass().add(style);return l;}
+    /** The shared notice remains console-readable; bullet layout belongs only to the view. */
+    static VBox hospitalSafetyGuide(){
+        VBox points=new VBox(10);
+        org.binfinite.trashfall.engine.StandardLevels.hospitalSafetyNotice().lines().forEach(line->{
+            Label body=text(line,"paragraph");body.setMinWidth(0);HBox.setHgrow(body,Priority.ALWAYS);
+            HBox row=new HBox(10,text("•","paragraph"),body);row.setAlignment(Pos.TOP_LEFT);points.getChildren().add(row);
+        });
+        return points;
+    }
+    private static VBox rules(String... lines){
+        VBox rows=new VBox(8);for(String line:lines)rows.getChildren().add(text(line,"paragraph"));return rows;
+    }
     private static ScrollPane reading(Node body){ScrollPane s=new ScrollPane(body);s.setFitToWidth(true);s.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);return s;}
     private BorderPane page(String title,Node body,Node footer){
         BorderPane p=new BorderPane(body);p.getStyleClass().add("menu-page");p.setMaxWidth(1320);
@@ -65,20 +77,28 @@ final class MenuViews {
         Node controlsLayout=pair(controls,controlDemo());
         VBox sorting=new VBox(18,categoryCards(),
             text("Points, HP and retry","section-title"),
-            text("Correct: +1 point (+2 with Double Points) and +1 toward the level target. Incorrect: -1 HP unless Shield absorbs it; combo resets either way. Every level starts with 3 HP. Retry restores the score from the start of that level.","paragraph"),
+            rules("Correct: +1 point and +1 progress. Double Points awards +2 points.",
+                "Mistake: lose 1 HP; combo resets. Shield blocks the HP loss.",
+                "Start each level with 3 HP. Retry restores its starting score.",
+                "Read the learning cards, then choose Continue to advance."),
             text("Check real collection rules","section-title"),
-            text("This game uses simplified categories. Actual disposal depends on material, condition, contamination and local or facility rules. Our recycling program accepts the named clean containers; your local program may differ.","paragraph"),
-            text("Hazardous means special collection in this game. Batteries, electronics and infectious clinical waste need different real collection systems. Do not mix them in a real bin. Ordinary hospital packaging here comes from non-clinical areas.","paragraph"),
-            text("Read the learning cards after each level, then choose Continue. Advancement is explicit.","paragraph"),
-            text("Hospital safety","section-title"),text(org.binfinite.trashfall.engine.StandardLevels.hospitalSafetyNotice(),"paragraph"),
-            text("Game collection policy","section-title"),text("Clean dry worksheets and uncoated paper bags fit our paper collection. Crayons, EPS foam and damaged footwear are excluded from ordinary game recycling; reuse or specialist services may exist. School/local acceptance still needs confirmation. Fishing line has no hook: use dedicated collection where available, otherwise secure short lengths in covered residual waste. Street masks are nonclinical; cigarette butts are fully extinguished and cold, never hot ash.","paragraph"));
+            rules("These are game categories. Material, condition, contamination and local/facility rules matter.",
+                "Hazardous means special collection. Real sharps, batteries, electronics and clinical waste need separate systems; do not mix them.",
+                "Ordinary hospital packaging here comes from nonclinical areas."),
+            text("Hospital safety","section-title"),hospitalSafetyGuide(),
+            text("Game collection policy","section-title"),
+            rules("Paper: clean, dry worksheets and uncoated bags; named clean containers fit our collection.",
+                "Crayons, EPS foam and damaged footwear: excluded from our ordinary recycling. Reuse or specialist options may exist.",
+                "Fishing line has no hook: dedicated collection first; otherwise secure short lengths in covered residual waste.",
+                "Street mask: nonclinical. Cigarette butt: fully extinguished and cold, never hot ash.",
+                "Check school/local acceptance. It has not been confirmed by this project."));
         VBox powers=new VBox(14,text("Automatic combo rewards","section-title"),
-            text("Build a streak by sorting correctly without a mistake. At each streak milestone, a random inactive power-up can activate automatically. No button is needed.","paragraph"));
+            text("Build a correct-sort streak. Each milestone can activate a random inactive power-up automatically.","paragraph"));
         for(PowerUpType type:PowerUpType.values()) {
             VBox copy=new VBox(4,text(type==PowerUpType.SHIELD?"Shield":type.getLabel(),"card-heading"),text(switch(type){
-                case SLOW_MOTION -> "Trash falls at half speed for 8 seconds of active play. Instant drop still works normally.";
-                case SHIELD -> "Blocks the next 1-HP penalty. The mistake still resets your streak and appears in Review Mistakes.";
-                case DOUBLE_POINTS -> "Earn 2 points per correct sort for 10 seconds of active play. Each correct sort still adds only 1 toward cleanup.";
+                case SLOW_MOTION -> "Half-speed falling for 8 active seconds. Instant drop still works.";
+                case SHIELD -> "Blocks one HP loss. A mistake still resets combo and is recorded in Review Mistakes.";
+                case DOUBLE_POINTS -> "2 points per correct sort for 10 active seconds. Progress stays +1.";
             },"paragraph"));
             copy.setMinWidth(0);HBox.setHgrow(copy,Priority.ALWAYS);
             HBox row=new HBox(12,assets.icon(RewardToast.icon(type),""),copy);row.setAlignment(Pos.TOP_LEFT);row.getStyleClass().add("help-card");powers.getChildren().add(row);
@@ -90,10 +110,20 @@ final class MenuViews {
         powers.getChildren().addAll(milestones,
             text("In School, rewards can trigger at streaks of 6, 12 and 18. A mistake resets your streak.","paragraph"),
             text("Overlap and skipped rewards","section-title"),
-            text("Different effects can overlap. Already-active effects are not duplicated or refreshed. If all effects are active, no new reward is added. A level-clearing item does not create an extra reward.","paragraph"),
+            rules("Overlap: different effects can overlap; active effects are never duplicated or refreshed.",
+                "Skipped rewards: all effects active means no new reward. A level-clearing item gives no extra reward."),
             text("Timers and fresh attempts","section-title"),
-            text("Effects and reward timing freeze during pause, focus loss and mistake transitions. Effects reset when the attempt ends. Retry restores the score from the start of the level. Release each drop key between items.","paragraph"));
-        VBox infinite=new VBox(14,text("An uninterrupted run","section-title"),text("Infinite unlocks after all five standard clears. It has no finish target: speed rises every 10 correct sorts, starting at 3.5 seconds per fall and capped at 1.6 seconds. Scenery cleans in cycles while play continues. Scene cleanup targets are 15, 25, 30, 40, then 50 for every later scene. Transition items still score but do not clean the next scene.","paragraph"),text("Game Over or an in-game exit records positive run scores; closing the window does not finalize a run. Play Again starts fresh. Standard-level Retry restores the level-start score. Standard levels retain learning cards and explicit Continue.","paragraph"));
+            rules("Timers: frozen during pause, focus loss and mistake transitions.",
+                "Fresh attempts: effects reset when an attempt ends. Retry restores the level-start score.",
+                "Controls: release each drop key between items."));
+        VBox infinite=new VBox(14,text("An uninterrupted run","section-title"),
+            text("Access","card-heading"),text("Clear all five standard levels to unlock. Infinite has no finish target.","paragraph"),
+            text("Speed","card-heading"),text("Starts at 3.5 seconds per fall. Speed rises every 10 correct sorts, capped at 1.6 seconds.","paragraph"),
+            text("Cleanup cycles","card-heading"),rules("Scenery cleans while play continues. Targets: 15, 25, 30, 40, then 50 for every later scene.",
+                "Transition items still score but do not clean the next scene."),
+            text("Ending a run","card-heading"),rules("Game Over or an in-game exit records positive run scores. Closing the window does not finalize a run.",
+                "Play Again starts fresh. Standard-level Retry restores its starting score.",
+                "Standard levels keep learning cards and explicit Continue."));
         String[] names={"Controls","Sorting","Power-ups","Infinite"};VBox[] bodies={controls,sorting,powers,infinite};
         for(int i=0;i<names.length;i++){bodies[i].getStyleClass().add("reading-panel");tabs.getTabs().add(new Tab(names[i],reading(i==0?readingBody(controlsLayout):bodies[i])));}
         return page("How to Play",tabs,bar(button("Back to menu",game::returnToMenu)));

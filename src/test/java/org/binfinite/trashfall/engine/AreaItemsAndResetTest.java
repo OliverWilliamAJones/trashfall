@@ -14,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class AreaItemsAndResetTest {
     @TempDir Path temp;
     private final TrashCatalog catalog=new TrashCatalog();
-    @ParameterizedTest @CsvSource({"used-syringe,HAZARDOUS,sharps","contaminated-glove,HAZARDOUS,clinically",
-        "worksheet,RECYCLABLE,unlaminated","broken-crayons,RESIDUAL,remelting","paper-bag,RECYCLABLE,lining",
+    @ParameterizedTest @CsvSource({"used-syringe,HAZARDOUS,sharps","contaminated-glove,HAZARDOUS,Clinical",
+        "worksheet,RECYCLABLE,unlaminated","broken-crayons,RESIDUAL,specialist","paper-bag,RECYCLABLE,uncoated",
         "foam-box,RESIDUAL,specialist","fishing-line,RESIDUAL,entanglement","broken-flip-flop,RESIDUAL,specialist",
-        "street-mask,RESIDUAL,nonclinical","cold-cigarette-butt,RESIDUAL,cold"})
+        "street-mask,RESIDUAL,nonclinical","cold-cigarette-butt,RESIDUAL,cool"})
     void newItemsUseFreshPolymorphicContracts(String id,WasteType type,String condition) {
         Trash a=catalog.create(id,0,6),b=catalog.create(id,0,6);
         assertEquals(type,a.getCorrectBinType());assertTrue(a.getSortingExplanation().contains(condition));

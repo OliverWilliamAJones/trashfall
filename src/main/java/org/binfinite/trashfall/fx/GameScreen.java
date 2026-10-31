@@ -153,10 +153,12 @@ public final class GameScreen extends BorderPane {
         Runnable start=()->{if(infinite)game.startInfinite();else game.startLevel(number);};
         if(hospitalExplained || (!infinite && number!=1)){start.run();return;}
         Button back=button("Back",this::closeModal,false);
-        Button understood=button("I understand",()->{hospitalExplained=true;closeModal();start.run();},true);
+        Button understood=button("Understood",()->{hospitalExplained=true;closeModal();start.run();},true);
         understood.setId("hospital-understood");
-        var guide=new GameplayOverlay("Hospital safety",org.binfinite.trashfall.engine.StandardLevels.hospitalSafetyNotice(),back,understood);
-        ((Region)guide.lookup(".overlay-panel")).setMaxWidth(620);
+        var guide=new GameplayOverlay("Hospital safety","",back,understood);
+        var panel=(VBox)guide.lookup(".overlay-panel");
+        panel.getChildren().add(1,MenuViews.hospitalSafetyGuide());
+        panel.setMaxWidth(620);
         showModal(guide);
         back.requestFocus();
     }

@@ -9,6 +9,6 @@ public final class FishingLine extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
     @Override public String getSortingExplanation() {
-        return "Use dedicated monofilament collection where available. With no service in this game, cut line into short lengths and secure it in covered residual waste to prevent entanglement.";
+        return "Use dedicated line collection where available. Otherwise secure short lengths in covered residual waste to prevent entanglement.";
     }
 }

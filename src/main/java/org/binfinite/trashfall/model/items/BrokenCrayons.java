@@ -9,6 +9,6 @@ public final class BrokenCrayons extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
     @Override public String getSortingExplanation() {
-        return "These wax crayons are excluded from the game's paper/container recycling. Reuse or remelting and dedicated collection may be available; check locally.";
+        return "Wax crayons do not belong in paper recycling. Reuse or specialist collection may be available.";
     }
 }

@@ -9,6 +9,6 @@ public final class Worksheet extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RECYCLABLE; }
     @Override public String getSortingExplanation() {
-        return "This clean, dry, unlaminated worksheet is ordinary paper accepted by the game collection. Reuse it first; check the school's actual paper rules.";
+        return "Clean, dry, unlaminated paper fits this game's recycling collection.";
     }
 }

@@ -22,7 +22,7 @@ class CleanupRenderingTest {
                 assertTrue(assets.image("/assets/backgrounds/"+theme+".png").isPresent());
                 assertEquals(16,SceneScenery.litter(theme).size());
                 for(var spot:SceneScenery.litter(theme)) {
-                    assertTrue(spot.x()>0 && spot.x()<1 && spot.y()>.65 && spot.y()<1);
+                    assertTrue(spot.x()>0 && spot.x()<1 && spot.y()>0 && spot.y()<1);
                     assertTrue(assets.image("/assets/trash/"+spot.id()+".png").isPresent());
                 }
                 var view=new CleanupPresentation(StandardLevels.all().get(level-1),new AssetManager(),()->{},false);

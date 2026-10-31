@@ -9,6 +9,6 @@ public final class StreetMask extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
     @Override public String getSortingExplanation() {
-        return "This nonclinical mask has no known clinical contamination and goes to game residual waste. Keep it out of recycling and waterways; follow local rules.";
+        return "This nonclinical disposable mask goes in Residual under our collection rules.";
     }
 }

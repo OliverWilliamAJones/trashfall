@@ -9,6 +9,6 @@ public final class ColdCigaretteButt extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
     @Override public String getSortingExplanation() {
-        return "Only a fully extinguished, cold butt goes to ordinary residual waste. Plastic-containing filters are not compostable. Never put hot ash or an ember in an ordinary bin.";
+        return "Fully extinguish and cool it before disposal. The plastic-containing filter is not compostable.";
     }
 }

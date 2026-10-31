@@ -40,11 +40,11 @@ Hospital food and ordinary packaging represent non-clinical areas. Do not interp
 
 | Level | Card topics | Sources |
 |---|---|---|
-| Hospital | Separate at the source; Packaging is different; Follow the facility | S6, S7 |
-| School | Lunch leftovers; Paper collection; Battery collection | S1; S2/S9; S4 |
-| Shopping Mall | Food court; Mixed packaging; Electronics | S2/S9; S3; S5 |
-| Beach | Pack it out; Empty containers; Check the material | S8; S2/S9; S2/S3 |
-| City Streets | Street trees; Ceramics; Special collection | S1; S3; S4/S5 |
+| Hospital | Separate clinical waste; Clean is different; Follow the facility; Sharps stay separate | S6/S7; S6/S7; S6; S6/S10 |
+| School | Lunch scraps; Paper stays clean; Battery drop-off; Paper, not wax | S1; S2/S9; S4; S2/S9/S15 and game policy |
+| Shopping Mall | Empty before recycling; Mixed layers; E-waste drop-off; Bag or foam? | S2/S9; S3; S5; S2/S9 |
+| Beach | Pack it out; Empty and clean; Line collection; Repair before disposal | S8; S2/S9; S11; S16 and game policy |
+| City Streets | Leaves have value; Ceramic is not glass; Batteries need care; Cold, not compost | S1; S3; S4/S5; S12/S13/S14 |
 
 All text is paraphrased. There are no invented decomposition times or claimed scientific difficulty settings. Remaining local question: ask the school and local collection provider which streams they accept before presenting the game as local disposal guidance. That uncertainty is disclosed in Help and does not prevent playing the declared simplified rules.
 
@@ -73,4 +73,9 @@ These ten additions bring the catalog to 23. Residual means excluded from the **
 - **S15:** [SCARCE: Super Crayons](https://www.scarce.org/super-crayons/). The organization's indexed page describes sorting reusable crayons and remelting broken pieces. Full-page retrieval was blocked (403); this supports the existence of a dedicated reuse program, **not** any local acceptance claim.
 - **S16:** [Seattle Public Utilities: Donate, share, resell and buy used](https://web5.seattle.gov/utilities/protecting-our-environment/sustainability-tips/waste-prevention/at-home/donate-share-resell-and-buy-used). Indexed city guidance distinguishes separate shoe collection from ordinary recycling. Full-page retrieval was unavailable; damaged flip-flop acceptance locally is unresolved.
 
-The three original cards per setting are retained. Added topics map as follows: Hospital Sharps safety → S6/S10; School School collection → S2/S9 and declared policy; Mall Packaging conditions → S2/S9; Beach Prevent entanglement → S11 and declared footwear policy; City Street litter → S12/S13/S14. Help discloses these conditional collection rules. A mandatory first-entry Hospital safety panel appears before Hospital or Infinite gameplay begins; Infinite receives it at entry so scenery changes stay uninterrupted. Console entry prints the same notice before starting.
+All four cards per setting are retained in the concise-copy revision; the traceability table above lists their current titles. Beach copy now emphasizes line collection and damaged-footwear routes instead of the former bottle/wrapper comparison. Help discloses these conditional collection rules. A mandatory first-entry Hospital safety panel appears before Hospital or Infinite gameplay begins; Infinite receives it at entry so scenery changes stay uninterrupted. Console entry prints the same notice before starting.
+
+
+## V3 litter/copy editorial revision — 31 October 2026
+
+Approved shorter explanations, safety bullets and twenty cards paraphrase the existing supported claims; categories, full condition names and declared service assumptions are unchanged. No new local acceptance or disposal claim was introduced. Detailed conditions and source limitations above remain authoritative. Decorative syringe litter never authorizes handling found sharps: the existing pre-entry warning remains mandatory.

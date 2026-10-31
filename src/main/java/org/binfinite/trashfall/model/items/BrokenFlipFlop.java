@@ -9,6 +9,6 @@ public final class BrokenFlipFlop extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
     @Override public String getSortingExplanation() {
-        return "This damaged rubber/plastic footwear is not ordinary container recycling in the game. Check repair, reuse or specialist footwear collection before local residual disposal.";
+        return "Damaged footwear is excluded from our ordinary recycling. Try repair or specialist collection.";
     }
 }

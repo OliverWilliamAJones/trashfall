@@ -256,6 +256,7 @@ classDiagram
         ~screenChanged()
     }
     class MenuViews {
+        ~hospitalSafetyGuide() VBox
         ~selection() Node
         ~help() Node
         ~scores() Node

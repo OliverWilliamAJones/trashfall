@@ -37,7 +37,8 @@ final class SceneScenery {
         g.setImageSmoothing(false);
         if (image != null) g.drawImage(image, ox, oy, iw, ih);
         var spots = litter(theme);
-        double size = Math.rint(Math.clamp(iw / 1600, .65, 1.4) * 42 / 2) * 2;
+        // Approved 72px canvas at 1672px source width; share the background transform, without a screen-size cap.
+        double size = 72 * iw / 1672;
         for (int i = 0; i < spots.size(); i++) {
             double visibility = 1 - Math.clamp(cleaned - i / 4, 0, 1);
             if (visibility <= 0) continue;
