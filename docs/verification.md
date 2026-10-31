@@ -1,5 +1,9 @@
 # Verification record
 
+## Area items and home Settings — 31 October 2026
+
+Started clean at 60f5c68 on feature/powerup-refinement; checkpoint and implementation branches use feature/. All 166 protected hashes and ten approved asset hashes match. Narrow changes add ten subclasses/PNGs, exact setting pools, necessary safety/collection guidance, and independent confirmed home-only resets using unchanged repositories. No real player save was used for reset tests. AreaItemsAndResetTest passed 18 cases; AreaSettingsGuiTest passed isolated reset, keyboard, safety, sprite/Shield and minimum/normal/large layout checks. Existing EffectVisualGuiTest passed. After adapting its developer Infinite keyboard path for the required safety guide, GuiSmokeTest passed its existing campaign assertions. The unchanged packaging script supplies the final core regression and standard build; the handoff reports its final result. [Scope, audit, evidence and limitations](area-items-and-settings.md).
+
 ## Automatic power-ups — 30 October 2026
 
 `mvnw.cmd test -Dtrashfall.guiTests=true` passed **53 tests**, with no failures, errors or skips. This includes the retained gameplay/progression/input suite, 15 controlled-randomness effect tests and a console-output test. Fixed-score campaign assertions now total actual SortResult awards; exact correct-sort thresholds, cumulative-score preservation and retry checkpoints remain checked.

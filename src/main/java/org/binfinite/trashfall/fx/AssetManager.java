@@ -35,6 +35,16 @@ public final class AssetManager {
             case "battery" -> "Used rechargeable battery";
             case "discarded-electronics" -> "Broken phone";
             case "contaminated-dressing" -> "Contaminated dressing";
+            case "used-syringe" -> "Used syringe";
+            case "contaminated-glove" -> "Contaminated glove";
+            case "worksheet" -> "Clean worksheet";
+            case "broken-crayons" -> "Broken crayons";
+            case "paper-bag" -> "Clean paper bag";
+            case "foam-box" -> "Foam takeaway box";
+            case "fishing-line" -> "Fishing line";
+            case "broken-flip-flop" -> "Broken flip-flop";
+            case "street-mask" -> "Street mask";
+            case "cold-cigarette-butt" -> "Cold cigarette butt";
             default -> fallback;
         };
     }

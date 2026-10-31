@@ -36,6 +36,9 @@ public final class GameScreen extends BorderPane {
     private double visualCleanup;
     private CleanupPresentation presentation;
     private int celebratedAttempt = -1;
+    private Node modalUnderlay;
+    private SettingsPanel settings;
+    private boolean hospitalExplained;
     /** Focus and engine pause freeze presentation clocks, including litter removal. */
     public void advancePresentation(double seconds) {
         synchronizeScene();
@@ -143,7 +146,40 @@ public final class GameScreen extends BorderPane {
         feedbackClock.observe(game.getAttemptId(),game.getState(),game.getLastResult().orElse(null),game.getRewardNotice().orElse(null));
         effectClock.observe(game.getAttemptId(),game.getState(),game.getActiveEffects(),game.getLastResult().orElse(null),game.getDisplayItem().orElse(null));
     }
-    private MenuViews menus(){return new MenuViews(game,assets,actions);}
+    private MenuViews menus(){return new MenuViews(game,assets,actions,this::requestStartLevel,()->requestStart(true,1));}
+    private void requestStartLevel(int number) {if(game.canSelectLevel(number))requestStart(false,number);}
+    private void requestStart(boolean infinite,int number) {
+        if(infinite && !game.canStartInfinite())return;
+        Runnable start=()->{if(infinite)game.startInfinite();else game.startLevel(number);};
+        if(hospitalExplained || (!infinite && number!=1)){start.run();return;}
+        Button back=button("Back",this::closeModal,false);
+        Button understood=button("I understand",()->{hospitalExplained=true;closeModal();start.run();},true);
+        understood.setId("hospital-understood");
+        var guide=new GameplayOverlay("Hospital safety",org.binfinite.trashfall.engine.StandardLevels.hospitalSafetyNotice(),back,understood);
+        ((Region)guide.lookup(".overlay-panel")).setMaxWidth(620);
+        showModal(guide);
+        back.requestFocus();
+    }
+    private void showModal(Node modal) {
+        if(modalUnderlay!=null)return;
+        modalUnderlay=getCenter();modalUnderlay.setDisable(true);setCenter(new StackPane(modalUnderlay,modal));
+        applyCss();layout();
+    }
+    private void closeModal() {
+        if(modalUnderlay==null)return;
+        modalUnderlay.setDisable(false);setCenter(modalUnderlay);modalUnderlay=null;settings=null;
+        var gear=lookup("#settings-gear");if(gear!=null)gear.requestFocus();else requestFocus();
+    }
+    /** Escape cancels home confirmations/guidance before any gameplay pause command. */
+    public boolean closeMenuModal() {
+        if(modalUnderlay==null)return false;
+        if(settings!=null)settings.cancelOrClose();else closeModal();return true;
+    }
+    private void showSettings() {
+        if(game.getState()!=GameState.READY || modalUnderlay!=null)return;
+        settings=new SettingsPanel(game,actions,this::closeModal,()->{hospitalExplained=false;celebratedAttempt=-1;});
+        showModal(settings);settings.focusDefault();
+    }
     private void showMenu() {
         Label title = label("TrashFall", "menu-title");
         Button start = button("Start Game", game::showLevelSelection, true);
@@ -152,7 +188,10 @@ public final class GameScreen extends BorderPane {
         Button scores=button("High Scores",game::showHighScores,false);scores.getStyleClass().add("menu-button");
         VBox content = new VBox(20, title, start, help, scores);
         content.setAlignment(Pos.CENTER);
-        setCenter(centered(content));
+        Button gear=button("",this::showSettings,false);gear.setGraphic(assets.icon("settings","Settings"));
+        gear.setId("settings-gear");gear.setAccessibleText("Settings");gear.setTooltip(new Tooltip("Settings"));
+        gear.setStyle("-fx-padding: 8;");gear.setMinSize(52,52);gear.setPrefSize(52,52);gear.setMaxSize(52,52);
+        StackPane menu=new StackPane(centered(content),gear);StackPane.setAlignment(gear,Pos.TOP_RIGHT);setCenter(menu);
         start.requestFocus();
     }
     private void showSelection() { setCenter(menus().selection()); }

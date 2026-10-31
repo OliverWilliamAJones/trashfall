@@ -9,7 +9,7 @@ The same `GameEngine` serves the console and JavaFX. Front ends translate user a
 | WasteType | Four category values and readable labels |
 | Movable | Graphics-free `update(deltaSeconds)` contract |
 | Trash | Abstract item identity, validated column, normalized y and base speed |
-| 13 item subclasses | Specific name, category and short sorting explanation |
+| 23 item subclasses | Specific name, category and short sorting explanation |
 | TrashBin | Fixed column/type; `accepts(Trash)` asks the item's category |
 | Player | Private HP, score, combo; controlled correct/wrong/reset operations |
 | LevelConfig | Immutable level number, theme, target, fall time, item IDs and facts |
@@ -122,3 +122,9 @@ GameMode separates STANDARD from INFINITE; it is independent of the current visu
 
 
 The [power-up refinement](powerup-refinement.md) splits the raised title from the clipped falling layer. RaisedEffectTitle uses the existing permanent top gutter and checks sprite/name/Shield bounds. SnowField supplies a bounded stratified field from the existing active clock without consuming engine randomness. PixelFrame draws crisp shared frame details. These helpers do not own gameplay or introduce a second loop.
+
+## Home settings and area items
+
+`SettingsPanel` is a JavaFX-only confirmation component. `GameScreen` disables the underlying home menu while it is open; `GameController` routes Escape to cancel/close before considering pause. The engine remains READY. Only the engine's home-only `resetProgress()` and `clearHighScores()` commands change records: each saves through the existing active repository before publishing a replacement immutable snapshot. On an I/O failure it reports failure and attempts to reconcile from that repository. It never deletes folders or switches profiles.
+
+The ten area-specific subclasses reuse Trash movement and override the same category/explanation contract as existing items. StandardLevels changes pool membership and adds necessary facts; selection, landing, timing and score algorithms remain unchanged. `MenuViews` requests level entry through GameScreen so a first-entry safety explanation can appear before Hospital or Infinite starts, without adding a gameplay state or spawning early. See [area items and Settings](area-items-and-settings.md).

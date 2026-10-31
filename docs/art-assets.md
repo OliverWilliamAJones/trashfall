@@ -2,7 +2,7 @@
 
 The approved artwork is bundled under src/main/resources/assets and works offline. Restart after changing resources because images are cached. Rebuild the Windows package after any art, font, CSS or code change.
 
-- trash/<catalog-id>.png: 13 transparent 112 x 112 item canvases.
+- trash/<catalog-id>.png: 23 transparent 112 x 112 item canvases.
 - bins/green.png, blue.png, gray.png, amber.png: four 144 x 144 bins with built-in symbols.
 - backgrounds/hospital.png, school.png, mall.png, beach.png, city.png: distinct clean scenery images.
 - backgrounds/litter.properties: 16 source-normalized ground positions per setting, four cleanup groups each.
@@ -23,3 +23,5 @@ See [integration notes](approved-art-integration.md), [credits](asset-credits.md
 
 
 The subsequent [power-up refinement](powerup-refinement.md) retains every original effect PNG unchanged. Shield still uses its three aligned images. The thicker border and raised plaque now use precise JavaFX pixel-grid drawing; SnowField draws 3px dots and occasional 7/9px crosses. The old snow/border/plaque PNGs remain bundled as reference/replacement assets. No new image cutouts, fonts or licenses were introduced.
+
+The ten [area-item additions](area-items-and-settings.md) use the approved individual PNGs unchanged, with short live labels and full condition names in accessible text/model explanations. [SHA-256 manifest](audits/area-item-assets.json) identifies these exact bytes. The design master sheet, reference HTML and export script are not runtime assets and were not copied. Syringe/line strokes are fine at 112px; labels remain essential, especially on small or scaled displays. No approved sprite was redrawn to compensate. The home Settings button reuses `ui/arcade/settings.png`.

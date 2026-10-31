@@ -35,6 +35,16 @@ classDiagram
     Trash <|-- Battery
     Trash <|-- DiscardedElectronics
     Trash <|-- ContaminatedDressing
+    Trash <|-- UsedSyringe
+    Trash <|-- ContaminatedGlove
+    Trash <|-- Worksheet
+    Trash <|-- BrokenCrayons
+    Trash <|-- PaperBag
+    Trash <|-- FoamBox
+    Trash <|-- FishingLine
+    Trash <|-- BrokenFlipFlop
+    Trash <|-- StreetMask
+    Trash <|-- ColdCigaretteButt
     class WasteType {
         <<enumeration>>
         BIODEGRADABLE
@@ -116,6 +126,7 @@ classDiagram
     TrashCatalog ..> Trash : creates subclasses
     class StandardLevels {
         +all() List
+        +hospitalSafetyNotice() String
     }
     StandardLevels ..> LevelConfig
     class GameEngine {
@@ -127,6 +138,8 @@ classDiagram
         +showLevelSelection()
         +showHelp()
         +getProfile() ProgressProfile
+        +resetProgress() boolean
+        +clearHighScores() boolean
         +getActiveEffects() List~ActiveEffect~
         +getRewardNotice() Optional~RewardNotice~
         +getNextPowerUpCombo() long
@@ -249,11 +262,18 @@ classDiagram
         ~learning() Node
     }
     GameScreen --> MenuViews : local presentation
+    class SettingsPanel {
+        ~focusDefault()
+        ~cancelOrClose()
+    }
+    GameScreen --> SettingsPanel : home-only modal
+    SettingsPanel --> GameEngine : confirmed reset commands
     MenuViews --> GameEngine : reads and commands
     MenuViews --> AssetManager
     class GameScreen {
         +render()
         +setActionHandler(Consumer actions)
+        +closeMenuModal() boolean
     }
     class Board {
         -draw()

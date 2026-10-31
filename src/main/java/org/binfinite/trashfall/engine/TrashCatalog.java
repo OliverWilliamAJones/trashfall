@@ -24,6 +24,16 @@ public final class TrashCatalog {
         factories.put("battery", Battery::new);
         factories.put("discarded-electronics", DiscardedElectronics::new);
         factories.put("contaminated-dressing", ContaminatedDressing::new);
+        factories.put("used-syringe", UsedSyringe::new);
+        factories.put("contaminated-glove", ContaminatedGlove::new);
+        factories.put("worksheet", Worksheet::new);
+        factories.put("broken-crayons", BrokenCrayons::new);
+        factories.put("paper-bag", PaperBag::new);
+        factories.put("foam-box", FoamBox::new);
+        factories.put("fishing-line", FishingLine::new);
+        factories.put("broken-flip-flop", BrokenFlipFlop::new);
+        factories.put("street-mask", StreetMask::new);
+        factories.put("cold-cigarette-butt", ColdCigaretteButt::new);
     }
     public Set<String> ids() { return Set.copyOf(factories.keySet()); }
     public Trash create(String id, int column, double fallSeconds) {

@@ -15,7 +15,9 @@ final class MenuViews {
     private final GameEngine game;
     private final AssetManager assets;
     private final Consumer<Runnable> actions;
-    MenuViews(GameEngine game,AssetManager assets,Consumer<Runnable> actions){this.game=game;this.assets=assets;this.actions=actions;}
+    private final java.util.function.IntConsumer startLevel;
+    private final Runnable startInfinite;
+    MenuViews(GameEngine game,AssetManager assets,Consumer<Runnable> actions,java.util.function.IntConsumer startLevel,Runnable startInfinite){this.game=game;this.assets=assets;this.actions=actions;this.startLevel=startLevel;this.startInfinite=startInfinite;}
     private Button button(String text,Runnable action){Button b=new Button(text);b.getStyleClass().add("secondary");b.setOnAction(e->actions.accept(action));return b;}
     static Label text(String value,String style){Label l=new Label(value);l.setWrapText(true);l.getStyleClass().add(style);return l;}
     private static ScrollPane reading(Node body){ScrollPane s=new ScrollPane(body);s.setFitToWidth(true);s.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);return s;}
@@ -39,9 +41,9 @@ final class MenuViews {
         for(var level:game.getLevels()) {
             int n=level.number();boolean available=game.canSelectLevel(n);String state=game.getProfile().isCompleted(n)?"Completed":available?"Available":"Locked";
             String reason=available?"":"Complete Level "+(n-1)+" to unlock";
-            cards.add(levelCard("Level "+n+" · "+level.setting(),state,best("level-"+n),reason,level.themeId(),available,()->game.startLevel(n)));
+            cards.add(levelCard("Level "+n+" · "+level.setting(),state,best("level-"+n),reason,level.themeId(),available,()->startLevel.accept(n)));
         }
-        boolean infinite=game.canStartInfinite();cards.add(levelCard("Infinite Mode",infinite?"Available":"Locked",best("infinite"),infinite?"":"Clear all five levels to unlock","infinite",infinite,game::startInfinite));
+        boolean infinite=game.canStartInfinite();cards.add(levelCard("Infinite Mode",infinite?"Available":"Locked",best("infinite"),infinite?"":"Clear all five levels to unlock","infinite",infinite,startInfinite));
         Runnable reflow=()->{int columns=grid.getWidth()>=900?3:2;grid.getColumnConstraints().clear();for(int c=0;c<columns;c++){var constraint=new ColumnConstraints();constraint.setPercentWidth(100.0/columns);grid.getColumnConstraints().add(constraint);}for(int i=0;i<cards.size();i++){GridPane.setColumnIndex(cards.get(i),i%columns);GridPane.setRowIndex(cards.get(i),i/columns);}};
         for(Button card:cards)grid.getChildren().add(card);grid.widthProperty().addListener(o->reflow.run());reflow.run();
         VBox body=new VBox(12,text(game.getProfile().completed().size()+" / 5 cleared","eyebrow"),grid);
@@ -67,7 +69,9 @@ final class MenuViews {
             text("Check real collection rules","section-title"),
             text("This game uses simplified categories. Actual disposal depends on material, condition, contamination and local or facility rules. Our recycling program accepts the named clean containers; your local program may differ.","paragraph"),
             text("Hazardous means special collection in this game. Batteries, electronics and infectious clinical waste need different real collection systems. Do not mix them in a real bin. Ordinary hospital packaging here comes from non-clinical areas.","paragraph"),
-            text("Read the learning cards after each level, then choose Continue. Advancement is explicit.","paragraph"));
+            text("Read the learning cards after each level, then choose Continue. Advancement is explicit.","paragraph"),
+            text("Hospital safety","section-title"),text(org.binfinite.trashfall.engine.StandardLevels.hospitalSafetyNotice(),"paragraph"),
+            text("Game collection policy","section-title"),text("Clean dry worksheets and uncoated paper bags fit our paper collection. Crayons, EPS foam and damaged footwear are excluded from ordinary game recycling; reuse or specialist services may exist. School/local acceptance still needs confirmation. Fishing line has no hook: use dedicated collection where available, otherwise secure short lengths in covered residual waste. Street masks are nonclinical; cigarette butts are fully extinguished and cold, never hot ash.","paragraph"));
         VBox powers=new VBox(14,text("Automatic combo rewards","section-title"),
             text("Build a streak by sorting correctly without a mistake. At each streak milestone, a random inactive power-up can activate automatically. No button is needed.","paragraph"));
         for(PowerUpType type:PowerUpType.values()) {

@@ -57,7 +57,7 @@ public final class GameController {
             case LEFT, A -> game.moveLeft();
             case RIGHT, D -> game.moveRight();
             case SPACE, DOWN, S -> game.hardDrop();
-            case ESCAPE -> game.togglePause();
+            case ESCAPE -> { if(!screen.closeMenuModal())game.togglePause(); }
             default -> { }
         }
         refresh();
