@@ -44,3 +44,8 @@ Ten approved project sprites were supplied with the Area Items v1 package: used 
 ## Approved location-item expansion
 
 Fifteen additional 112×112 PNGs were supplied in the approved New Location Items v1 pack. The pack records generated project artwork exported on a 56px logical grid with nearest-neighbor scaling. Runtime files are copied unchanged; source images, preview sheets and exporter scripts were not imported. See [verified hashes](audits/new-location-item-assets.json). Existing notices remain unchanged.
+
+
+## Challenge icons
+
+The supplied approved Challenge Expansion v1 icons mutation-core, shuffle-arrows and mechanic-alert are bundled unchanged as64×64 project PNGs, normally drawn at24–32px without smoothing. Their [hash manifest](audits/challenge-icon-assets.json) matches the supplied validation. Line, status, paths and timing are code-native; no reference screenshots, generated masters or export scripts were imported. Existing genuine license notices remain unchanged.

@@ -85,7 +85,7 @@ public final class ChallengeScheduler {
         if(!Double.isFinite(seconds)||seconds<0)throw new IllegalArgumentException("Invalid animation time");
         if(!busy())return;
         var transition=queue.getFirst();elapsed=Math.min(transition.seconds,elapsed+seconds);
-        if(elapsed>=transition.seconds) {
+        if(elapsed>=transition.seconds-1e-12) {
             var e=episodes.get(transition.type);
             if(transition.type==ChallengeType.SHUFFLE)order=transition.to;
             e.remaining=transition.restoring?0:transition.duration;e.queued=false;

@@ -16,8 +16,10 @@ class InfiniteModeTest {
         return new GameEngine(StandardLevels.all(),catalog,new Random(42),new Random(9),new Random(backgroundSeed),InfiniteConfig.standard(),new ProgressProfile(5));
     }
     private void sort(GameEngine g,boolean correct) {
-        int lane=catalog.create(g.getActiveItem().orElseThrow().id(),0,6).getCorrectBinType().ordinal();if(!correct)lane=(lane+1)%4;
+        int lane = g.getBins().stream().filter(bin->bin.type()==catalog.create(g.getActiveItem().orElseThrow().id(),0,6).getCorrectBinType()).findFirst().orElseThrow().column();if(!correct)lane=(lane+1)%4;
         while(g.getActiveItem().orElseThrow().column()<lane)g.moveRight();while(g.getActiveItem().orElseThrow().column()>lane)g.moveLeft();g.hardDrop();
+
+        while(g.getState()==GameState.CHALLENGE)g.update(100);
     }
     private InfiniteSnapshot snap(GameEngine g){return g.getInfiniteSnapshot().orElseThrow();}
     private void clean(GameEngine g){while(snap(g).phase()==CleanupPhase.CLEANING)sort(g,true);}

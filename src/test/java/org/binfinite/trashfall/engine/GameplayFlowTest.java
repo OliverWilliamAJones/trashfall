@@ -10,11 +10,13 @@ import static org.junit.jupiter.api.Assertions.*;
 class GameplayFlowTest {
     @TempDir Path directory;
     private void sort(GameEngine game, boolean correct) {
-        int lane = new TrashCatalog().create(game.getActiveItem().orElseThrow().id(),0,6).getCorrectBinType().ordinal();
+        int lane = game.getBins().stream().filter(bin->bin.type()==new TrashCatalog().create(game.getActiveItem().orElseThrow().id(),0,6).getCorrectBinType()).findFirst().orElseThrow().column();
         if (!correct) lane=(lane+1)%4;
         while(game.getActiveItem().orElseThrow().column()<lane) game.moveRight();
         while(game.getActiveItem().orElseThrow().column()>lane) game.moveLeft();
         game.hardDrop();
+
+        while(game.getState()==GameState.CHALLENGE)game.update(100);
     }
     @Test void developerAccessAndSparseClearsNeverModifyNormalSave() throws Exception {
         Path normal=directory.resolve("progress.properties");

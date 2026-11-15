@@ -8,6 +8,13 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FeedbackPresentationTest {
+    @Test void challengeAnimationPreservesAcquisitionWithoutRestartingIt() {
+        var notice=new RewardNotice(PowerUpType.SHIELD,1);
+        clock.observe(1,GameState.RUNNING,null,notice);clock.advance(.4,true);
+        clock.observe(1,GameState.CHALLENGE,null,notice);clock.advance(5,false);
+        assertEquals(.4,clock.elapsed());assertEquals(notice,clock.current());
+        clock.observe(1,GameState.RUNNING,null,notice);assertEquals(0,clock.queued());assertEquals(.4,clock.elapsed());
+    }
     private final FeedbackPresentation clock = new FeedbackPresentation();
     private static SortResult wrong(boolean shield) {
         return new SortResult(false,WasteType.RESIDUAL,WasteType.BIODEGRADABLE,"Verified item explanation",0,shield);
@@ -74,9 +81,9 @@ class FeedbackPresentationTest {
     }
     private void sync(GameEngine game) {observe(game.getAttemptId(),game.getState(),game.getLastResult().orElse(null),game.getRewardNotice().orElse(null));}
     private static void sort(GameEngine game,boolean correct) {
-        var item=game.getActiveItem().orElseThrow();var truth=new TrashCatalog().create(item.id(),0,6).getCorrectBinType().ordinal();
+        var item=game.getActiveItem().orElseThrow();var truth=game.getBins().stream().filter(bin->bin.type()==new TrashCatalog().create(item.id(),0,6).getCorrectBinType()).findFirst().orElseThrow().column();
         int target=correct?truth:(truth+1)%4;
         while(game.getActiveItem().orElseThrow().column()<target)game.moveRight();
-        while(game.getActiveItem().orElseThrow().column()>target)game.moveLeft();game.hardDrop();
+        while(game.getActiveItem().orElseThrow().column()>target)game.moveLeft();game.hardDrop();while(game.getState()==GameState.CHALLENGE)game.update(100);
     }
 }

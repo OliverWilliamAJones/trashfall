@@ -29,6 +29,8 @@ class PowerUpTest {
         while(game.getActiveItem().orElseThrow().column()<lane)game.moveRight();
         while(game.getActiveItem().orElseThrow().column()>lane)game.moveLeft();
         game.hardDrop();
+
+        while(game.getState()==GameState.CHALLENGE)game.update(100);
     }
     private double left(GameEngine game, PowerUpType type) {
         return game.getActiveEffects().stream().filter(effect->effect.type()==type).mapToDouble(ActiveEffect::remainingSeconds).findFirst().orElse(0);
@@ -166,8 +168,10 @@ class PowerUpTest {
         }
     }
     private void sortActual(GameEngine game) {
-        int lane=new TrashCatalog().create(game.getActiveItem().orElseThrow().id(),0,6).getCorrectBinType().ordinal();
+        int lane = game.getBins().stream().filter(bin->bin.type()==new TrashCatalog().create(game.getActiveItem().orElseThrow().id(),0,6).getCorrectBinType()).findFirst().orElseThrow().column();
         while(game.getActiveItem().orElseThrow().column()<lane)game.moveRight();
         while(game.getActiveItem().orElseThrow().column()>lane)game.moveLeft();game.hardDrop();
+
+        while(game.getState()==GameState.CHALLENGE)game.update(100);
     }
 }

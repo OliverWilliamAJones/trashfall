@@ -18,6 +18,7 @@ classDiagram
         +move(int direction)
         +update(double deltaSeconds)
         +hardDrop()
+        +continueFallFrom(Trash previous)
         +getCorrectBinType() WasteType
         +getSortingExplanation() String
     }
@@ -127,6 +128,7 @@ classDiagram
         CLEANUP_REVIEW
         CLEANUP_PREVIEW
         RUNNING
+        CHALLENGE
         PAUSED
         FEEDBACK
         LEVEL_COMPLETE
@@ -152,6 +154,9 @@ classDiagram
         +startLevel(int number) boolean
         +showLevelSelection()
         +showHelp()
+        +getChallengeSnapshot() Optional~ChallengeSnapshot~
+        +configureChallengeRandoms(Random mutation, Random shuffle, Random order, Random replacement)
+        +markTutorialSeen(ChallengeType type) boolean
         +getProfile() ProgressProfile
         +resetProgress() boolean
         +clearHighScores() boolean
@@ -389,6 +394,9 @@ classDiagram
         +snapshot() ChallengeSnapshot
         +busy() boolean
     }
+    GameEngine *-- ChallengeScheduler
+    GameEngine ..> ChallengeSnapshot
+    GameScreen ..> ChallengeSnapshot
     ChallengeScheduler --> ChallengeType
     ChallengeScheduler ..> ChallengeSnapshot
     class InfiniteSnapshot {

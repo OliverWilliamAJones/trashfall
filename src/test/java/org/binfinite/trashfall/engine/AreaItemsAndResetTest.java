@@ -103,7 +103,9 @@ class AreaItemsAndResetTest {
     }
     private GameEngine seeded() {return new GameEngine(StandardLevels.all(),catalog,new Random(42),new Random(2),new Random(3),InfiniteConfig.standard(),new ProgressProfile(5));}
     private void sort(GameEngine game) {
-        int lane=catalog.create(game.getActiveItem().orElseThrow().id(),0,6).getCorrectBinType().ordinal();
+        int lane = game.getBins().stream().filter(bin->bin.type()==catalog.create(game.getActiveItem().orElseThrow().id(),0,6).getCorrectBinType()).findFirst().orElseThrow().column();
         while(game.getActiveItem().orElseThrow().column()<lane)game.moveRight();while(game.getActiveItem().orElseThrow().column()>lane)game.moveLeft();game.hardDrop();
+
+        while(game.getState()==GameState.CHALLENGE)game.update(100);
     }
 }

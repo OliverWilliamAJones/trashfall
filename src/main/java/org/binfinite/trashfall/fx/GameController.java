@@ -50,7 +50,7 @@ public final class GameController {
         if (!CONTROLS.contains(key)) return;
         boolean fresh = keys.press(key);
         // Let Space activate focused menu buttons, but never let repeats activate them.
-        if (game.getState() != GameState.RUNNING && game.getState() != GameState.FEEDBACK && key != KeyCode.ESCAPE && fresh) return;
+        if (game.getState() != GameState.RUNNING && game.getState() != GameState.FEEDBACK && game.getState()!=GameState.CHALLENGE && key != KeyCode.ESCAPE && fresh) return;
         event.consume();
         if (!fresh || !focused) return;
         switch (key) {

@@ -14,11 +14,13 @@ class GameEngineTest {
     private GameEngine standard() { return new GameEngine(StandardLevels.all(), catalog, new Random(42)); }
     private void sort(GameEngine game, boolean correct) {
         var item = game.getActiveItem().orElseThrow();
-        int destination = catalog.create(item.id(), 0, 6).getCorrectBinType().ordinal();
+        int destination = game.getBins().stream().filter(bin->bin.type()==catalog.create(item.id(), 0, 6).getCorrectBinType()).findFirst().orElseThrow().column();
         if (!correct) destination = (destination + 1) % 4;
         while (game.getActiveItem().orElseThrow().column() < destination) game.moveRight();
         while (game.getActiveItem().orElseThrow().column() > destination) game.moveLeft();
         game.hardDrop();
+
+        while(game.getState()==GameState.CHALLENGE)game.update(100);
     }
 
     @ParameterizedTest

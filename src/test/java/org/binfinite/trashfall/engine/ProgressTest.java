@@ -11,11 +11,13 @@ class ProgressTest {
     @TempDir Path directory;
     private GameEngine saved(Path path) { return new GameEngine(new ProgressRepository(path)); }
     private void sort(GameEngine game, boolean correct) {
-        int destination = new TrashCatalog().create(game.getActiveItem().orElseThrow().id(), 0, 6).getCorrectBinType().ordinal();
+        int destination = game.getBins().stream().filter(bin->bin.type()==new TrashCatalog().create(game.getActiveItem().orElseThrow().id(), 0, 6).getCorrectBinType()).findFirst().orElseThrow().column();
         if (!correct) destination = (destination + 1) % 4;
         while (game.getActiveItem().orElseThrow().column() < destination) game.moveRight();
         while (game.getActiveItem().orElseThrow().column() > destination) game.moveLeft();
         game.hardDrop();
+
+        while(game.getState()==GameState.CHALLENGE)game.update(100);
     }
     private void clear(GameEngine game) { while (game.getState() == GameState.RUNNING) sort(game, true); }
     @Test void freshAccessAndInvalidSelections() {

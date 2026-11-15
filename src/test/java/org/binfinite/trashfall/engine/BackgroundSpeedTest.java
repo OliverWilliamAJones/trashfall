@@ -23,8 +23,8 @@ class BackgroundSpeedTest {
     @Test void onlyNewItemsUseNewSpeedAndPauseAndRetryPreserveRules() {
         var catalog=new TrashCatalog();var game=new GameEngine(StandardLevels.all(),catalog,new Random(1),new Random(2),new Random(3),InfiniteConfig.standard(),new ProgressProfile(5));game.startInfinite();
         for(int i=0;i<15;i++) {
-            var id=game.getActiveItem().orElseThrow().id();int target=catalog.create(id,0,6).getCorrectBinType().ordinal();
-            while(game.getActiveItem().orElseThrow().column()<target)game.moveRight();while(game.getActiveItem().orElseThrow().column()>target)game.moveLeft();game.hardDrop();
+            var id=game.getActiveItem().orElseThrow().id();int target=game.getBins().stream().filter(bin->bin.type()==catalog.create(id,0,6).getCorrectBinType()).findFirst().orElseThrow().column();
+            while(game.getActiveItem().orElseThrow().column()<target)game.moveRight();while(game.getActiveItem().orElseThrow().column()>target)game.moveLeft();game.hardDrop();while(game.getState()==GameState.CHALLENGE)game.update(100);
         }
         var snapshot=game.getInfiniteSnapshot().orElseThrow();assertEquals(1,snapshot.backgroundsCleared());assertEquals(2.65,snapshot.fallSeconds(),1e-10);
         var item=game.getActiveItem();game.pause();game.update(100);assertEquals(snapshot,game.getInfiniteSnapshot().orElseThrow());game.resume();

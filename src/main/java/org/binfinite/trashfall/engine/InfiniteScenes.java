@@ -44,7 +44,7 @@ public final class InfiniteScenes {
         while(seconds>0 && phase!=CleanupPhase.CLEANING) {
             double duration=phase==CleanupPhase.CLEAN_HOLD ? config.cleanHoldSeconds() : config.transitionSeconds();
             double used=Math.min(seconds,duration-phaseElapsed);phaseElapsed+=used;seconds-=used;
-            if(phaseElapsed>=duration) {
+            if(phaseElapsed>=duration-1e-12) {
                 phaseElapsed=0;
                 if(phase==CleanupPhase.CLEAN_HOLD){incoming=next();phase=CleanupPhase.TRANSITION;}
                 else {current=incoming;incoming=null;ordinal++;progress=0;phase=CleanupPhase.CLEANING;}

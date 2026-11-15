@@ -1,44 +1,61 @@
-# Challenges and item guide: implementation status
+# Challenges, item guide and learning review
 
-This is an unfinished implementation checkpoint, not a completed release of the challenge brief.
+The requested source implementation is complete. Final clean regression, packaged identity and ZIP verification are recorded in the delivery/build verification note. This page supersedes the earlier unfinished-checkpoint status.
 
-## Verified content foundation
+## Content and learning
 
-- Fifteen approved item subclasses/PNGs added without removing current pool members. Catalog: 38; pools: 9/10/10/9/12. Existing twenty facts and Infinite generic pool retained.
-- Item Guide in How to Play: General plus the five settings, category-labelled image cards, conditions and membership derived from StandardLevels. Every catalog ID appears once. General includes the twelve specified common types; clinical dressing remains in Hospital. No mutation availability claim is shown before that mechanic exists.
-- Mistake snapshots now capture stable itemId and Shield protection at landing. Review uses that ID for its image and displays selected/correct bin images and names. It no longer depends on fuzzy item-name reconstruction. Console retains record text.
-- New artwork hashes match supplied validation. All 124 targeted protected files match, including existing resources/litter, scripts, fonts, PowerUps, SettingsPanel and FreshKeys.
+The catalog contains 38 subclasses and unchanged approved PNGs. Pools contain 9/10/10/9/12 items, retaining every prior member and all twenty learning cards. Infinite themed pools inherit additions; its six-item generic pool is unchanged. How to Play tabs are Controls, Sorting, Power-ups, Item Guide, Challenges, Infinite. The guide shows each ID once across General and five settings, deriving actual location membership from StandardLevels. Mutation in Infinite can select any catalog ID.
 
-Focused verification: ExpandedItemsTest (15 cases), AreaItemsAndResetTest (18 cases), ItemGuideGuiTest (1 real-window layout case at 884/1040/1870 widths): **34 passed, zero failures/errors/skips**. Full regression, broader visual inspection, review navigation and packaged checks have not yet run. Real profiles were never used.
+Review Mistakes uses the captured actual item ID, item/category snapshots, bin images and labels, short explanation, a practical collection tip and Shield status. Different mistakes remain individual cards. Back returns to the same result state; the empty state invents no data. History is attempt-only.
 
-## Still required before final packaging
+## Speed
 
-1. Pure scheduler and immutable snapshots are implemented/tested. Engine landing/update/lifecycle integration remains required.
-2. Natural-crossing Mutation with preserved anchor/column/base speed/cleanup eligibility, all-catalog Infinite replacement and hard-drop bypass; segment integration through Slow Motion and landing.
-3. Uniform derangements, authoritative lane mapping, stable active episodes and canonical restoration; rendering/highlights must follow mapping.
-4. Nonblocking code-native intro/outro rendering, status/warnings and fresh-key barriers; overlap, focus/pause lifecycle and console routes.
-5. Optional persisted tutorial flags and engine acknowledgement are implemented/tested; first-use L3/L4 modals and separate accessible level-card info buttons remain required.
-6. Speed rebalance is implemented and verified; challenge integration must preserve it.
-7. Challenges Help tab in the requested six-tab order, final condition-aware lesson-card polish, final HUD/help updates and reference verification.
-8. Targeted engine/GUI tests, full regression once, updated architecture/rules/verification documentation, final commit and a single standard package rebuild/startup after implementation is complete.
+Standard fall times: 6.0/5.0/4.0/3.1/2.5 seconds. Infinite base fall time is max(1.1, 3.2 - .55 × backgroundsCleared). A clear increments once at the cleanup target, before hold/transition; neither transition completion nor score adds a clear. New speed applies at next spawn. Slow Motion still applies its existing multiplier. Reward interval12, scene targets15/25/30/40/50, generic eligibility and hold1/transition.6 seconds remain.
 
-The current dist/TrashFall is still the earlier 24624c2 V3-litter build. Do not describe it as containing this checkpoint. The final package build has deliberately not been consumed before completing the brief.
+## Challenge rules
 
-## Speed milestone
+ChallengeScheduler is graphics-free and owned by GameEngine. It receives separate Mutation, Shuffle and queue-order streams; replacement selection has a fourth independent stream. No spawn, reward or background random stream is consumed by challenges. Seeded callers can inject all four before play.
 
-Level 4/5 now use 3.1/2.5 seconds. Infinite uses max(1.1, 3.2 - .55 × backgroundsCleared), independent of correct totals/score/theme. InfiniteScenes increments clears only when a scene first reaches its cleanup target, before hold/transition. Spawn captures the current fall time; an already falling item keeps its speed. Snapshot/HUD/console expose clear count. Existing reward interval12, generic pool, target progression and transition timing remain unchanged.
+| Mode | Availability | First activation | Correct sorts per episode |
+|---|---|---|---|
+| Levels1–2 | None | None | None |
+| Level3 | Mutation once | Uniform5 through target-minus5 | 5 |
+| Level4 | Shuffle once | Uniform5 through target-minus6 | 6 |
+| Level5 | Both; independent repeats | Independently uniform5–12 | 7 each |
+| Infinite | Both; independent repeats | Eligible rolls from correct sort5 | 7 + min(3, clears), captured at activation |
 
-Focused verification: InfiniteModeTest14 and AreaItemsAndResetTest18 passed. The old two-bag engine fixture reached the newly enlarged Hospital pool's finite target before finishing; its fixture now uses target100 with the actual pool, retaining both bag assertions. The affected GameEngineTest23 and new BackgroundSpeedTest2 then passed. No full regression or packaging run yet. No real profiles used.
+Only correct landings advance counters. An activation landing never consumes its own episode count. Each type skips three subsequent correct landings after expiry; the fourth is eligible. Repeats require enough remaining standard sorts. Probability is min(.35,.12+.03×earlier eligible failed rolls). Inactive/ineligible/cooldown time does not age odds. The other challenge never changes a type's chance. Tied starts get independently randomized queue order without a joint-probability boost.
 
+Intro duration is clamp(.9,1.8,1.8×sqrt(baseFallSeconds/4)); restoration is clamp(.3,.55,.3×sqrt(baseFallSeconds/1.1)). Each event captures its duration when queued. Expiries precede intros. Animations run sequentially with no intervening item; excess delta never advances the next animation or spawned item. CHALLENGE state consumes movement/drop, supports pause/focus loss and freezes scene, effect/reward and gameplay clocks. Fresh-key barriers survive state changes. Small numerical tolerance (1e-12 seconds) avoids missing exact simulated phase endpoints.
 
-## Scheduler milestone (not yet connected to live gameplay)
+Landing resolution scores once, decrements challenges active for that item, queues expiry, updates existing cooldowns and independently evaluates starts. Correct-sort power-up awards remain unchanged. At a finite terminal landing the clear/score is recorded once at the legitimate target; required restoration finishes before learning/completion and never spawns another item. End/menu/retry/next level clear challenge state.
 
-ChallengeScheduler and immutable ChallengeSnapshot/ChallengeType implement independent milestone samples and repeat opportunities, all nine uniformly selected derangements, captured active/animation durations, expiry-before-intro queues, sequential full animations with excess-time discard, atomic mapping commit, and three blocked subsequent correct events before repeat eligibility. The helper uses three explicitly injected random streams separate from gameplay randomness; GameEngine wiring is still pending. No live challenge is claimed at this checkpoint.
+### Mutation Line
 
-ChallengeSchedulerTest: six focused cases passed, covering single-use milestones, queued overlap, captured counters, atomic mapping, cooldown off-by-one, failed-roll aging, nine derangements, duration clamps and terminal restoration. These are helper tests, not engine/mutation/GUI integration tests. No full regression or package was repeated.
+Timed falling at normalized anchor y=.40 replaces the item once with a different ID. Standard uses the full current pool; Infinite uses all38. Hard drop before a crossing bypasses mutation. Replacement preserves lane, exact y, captured base speed, spawn cleanup eligibility and item token. Because speed is invariant under replacement, existing Slow Motion integration is mathematically unchanged; replacement is processed before natural landing even for a delta crossing both anchors. Scoring, feedback, Shield and review use the replacement's methods/identity.
 
-## Review and tutorial-storage milestone
+### Bin Shuffle
 
-Review cards now include a short actionable “In real life” row, retaining captured ID/image, selected/correct bin images/names, explanation and Shield marker. Individual errors remain separate; an empty completed attempt can enter/leave review without invented records and has encouraging copy. LearningReviewGuiTest and GameplayFlowTest passed five checks using in-memory fixtures. Representative captured-state visual inspection remains pending.
+Uniform choice among all nine canonical derangements moves all four categories. Physical movement lanes remain fixed. Authority commits the new mapping atomically after setup and restores canonical order after expiry. All sorting and highlight routes use category-to-physical-lane mapping. The view moves each real sprite and label together through separated staging positions with modest sprite scaling; labels retain their font. Canonical sizing/positions return at endpoints. The board/footer/sidebar geometry never changes when challenges toggle.
 
-ProgressProfile now has optional mutationTutorialSeen/shuffleTutorialSeen booleans. Existing version1/version2 files default absent flags to false; invalid flag values fail safely. Completion preserves flags, Reset Progress clears them and Clear High Scores preserves them. GameEngine.markTutorialSeen requires READY/LEVEL_SELECTION and actual access to the appropriate level; it retains session acknowledgement with the existing nonfatal warning policy on write failure. Normal/developer paths are unchanged. TutorialProgressTest3, ProgressTest7 and AreaItemsAndResetTest18 passed (28 cases) in temporary profiles. No automatic tutorial modal or on-demand card button is wired yet; starting/opening a level does not itself mark seen.
+A thin coral stepped line, small imported icons and a permanently reserved challenge-status slot coexist with the existing power-up layer. Last-three warning text remains explicit; subtle outlines/tints change only with correct-count events. No dense blinking or full-screen tint is used. Reward toast and challenge status have separate fixed slots. No item falls during setup/restoration.
+
+## Tutorials and storage
+
+First automatic entry to Mall/Beach, including campaign Continue, shows the appropriate illustrated modal. Only Got it / Start records seen status. Back/Escape and separate on-demand level-card buttons never mark seen or start a run. Only actually unlocked Level3/4 cards contain focusable info buttons. Existing Hospital/Infinite safety acknowledgement remains.
+
+Optional mutationTutorialSeen/shuffleTutorialSeen booleans extend existing version1/version2 properties. Absent means false; malformed booleans fail safely. Completion preserves flags, Reset Progress clears flags, and Clear High Scores preserves flags. Developer paths/bypass remain separate. Console uses ack mutation / ack shuffle then start/continue; tick advances the same engine animations. No real profile was seeded/reset for verification.
+
+## Preservation and verification
+
+Started from edc962b on feature/challenges-and-item-guide. Local milestones: 1a0454d speed, 724cbb7 scheduler, 66a9038 review/tutorial storage; subsequent integration joins them. All124 targeted protected hashes remain unchanged: old resources/litter/fonts/art, dependencies, scripts, SettingsPanel, FreshKeys and PowerUps. Fifteen item and three icon hashes match supplied validation. [Audits](audits/) retain original baselines. Model/engine graphics-import scan is empty.
+
+Focused checks passed: speed/engine/reset suites; scheduler6; challenge engine7 (natural/hard-drop/large-delta/Slow-expiry/global-pool/eligibility/mapping/terminal cases); tutorial storage3 plus existing storage/reset tests; review GUI and flow; six-tab/access/overlap/transformed-review GUI; existing footer/effect GUI and full GUI navigation. Legacy helpers now route by physical mapping and explicitly drain challenge animations. The old scenery GUI fixture uses short live-play steps to keep items alive at the new1.1s cap rather than expecting an item to survive a1.3s tick. Assertions were adapted to new rules, not removed.
+
+Visual inspection found and fixed reward-status overlap and mid-shuffle sprite occlusion; the affected checks were repeated. [Representative captures](screenshots/challenges/) show line setup, separated shuffle/restore, all-three-power-up overlap, minimum Help and actual-item review. The final package script supplies one clean normal regression; opt-in GUI checks run separately. Build-info and the generated package verification note identify the shipped commit and actual outcomes.
+
+Remaining human checks: school hardware/OS scaling, physical held keys, extended play and fairness at peak speed. Automated events/captures do not establish human difficulty balance. Actual local disposal acceptance remains unconfirmed; the supplied NEA PDF could not be retrieved, so thermal-receipt exclusion is explicitly game collection policy.
+
+## Design references
+
+[JavaFX25 AnimationTimer](https://openjfx.io/javadoc/25/javafx.graphics/javafx/animation/AnimationTimer.html) supports the existing nonblocking FX frame loop; only elapsed seconds enter the engine. [Controls reminders](https://gameaccessibilityguidelines.com/indicate-allow-reminder-of-controls-during-gameplay/), [non-colour cues](https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-a-fixed-colour-alone/) and [avoiding flicker](https://gameaccessibilityguidelines.com/avoid-flickering-images-and-repetitive-patterns/) inform our design. The exact geometry, timings/probabilities and separated motion are project choices, not values prescribed by those sources.

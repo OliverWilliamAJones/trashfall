@@ -98,8 +98,8 @@ class EffectVisualGuiTest {
     }
     private void sort(boolean correct) {
         if(game.getState()==GameState.FEEDBACK){game.update(.5);screen.render();}
-        var item=game.getActiveItem().orElseThrow();int target=catalog.create(item.id(),0,6).getCorrectBinType().ordinal();if(!correct)target=(target+1)%4;
-        while(game.getActiveItem().orElseThrow().column()<target)game.moveRight();while(game.getActiveItem().orElseThrow().column()>target)game.moveLeft();game.hardDrop();screen.render();
+        var item=game.getActiveItem().orElseThrow();int target=game.getBins().stream().filter(bin->bin.type()==catalog.create(item.id(),0,6).getCorrectBinType()).findFirst().orElseThrow().column();if(!correct)target=(target+1)%4;
+        while(game.getActiveItem().orElseThrow().column()<target)game.moveRight();while(game.getActiveItem().orElseThrow().column()>target)game.moveLeft();game.hardDrop();while(game.getState()==GameState.CHALLENGE)game.update(100);screen.render();
     }
     private void assertEffectsEmpty() {
         assertFalse(screen.lookup("#effect-plaque").isVisible());assertFalse(screen.lookup("#shield-blocked").isVisible());

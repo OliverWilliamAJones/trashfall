@@ -9,7 +9,7 @@ import java.util.*;
 final class ItemGuideView extends VBox {
     static final Set<String> GENERAL=Set.of("banana-peel","food-scrap","dry-leaf","coffee-grounds","plastic-bottle","aluminum-can","newspaper","cardboard-box","snack-wrapper","ceramic-cup","battery","discarded-electronics");
     ItemGuideView(AssetManager assets) {
-        super(14);var catalog=new TrashCatalog();var levels=StandardLevels.all();
+        super(14);getChildren().add(MenuViews.text("Infinite Mutation can introduce any catalog item, regardless of the current background.","paragraph"));var catalog=new TrashCatalog();var levels=StandardLevels.all();
         for(String section:List.of("General","Hospital","School","Shopping Mall","Beach","City Streets")) {
             getChildren().add(MenuViews.text(section,"section-title"));
             GridPane cards=new GridPane();cards.setHgap(12);cards.setVgap(12);var entries=new ArrayList<VBox>();

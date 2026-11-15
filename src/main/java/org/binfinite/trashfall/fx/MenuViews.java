@@ -17,7 +17,9 @@ final class MenuViews {
     private final Consumer<Runnable> actions;
     private final java.util.function.IntConsumer startLevel;
     private final Runnable startInfinite;
-    MenuViews(GameEngine game,AssetManager assets,Consumer<Runnable> actions,java.util.function.IntConsumer startLevel,Runnable startInfinite){this.game=game;this.assets=assets;this.actions=actions;this.startLevel=startLevel;this.startInfinite=startInfinite;}
+    private final Runnable continueLevel;
+    private final Consumer<ChallengeType> explainChallenge;
+    MenuViews(GameEngine game,AssetManager assets,Consumer<Runnable> actions,java.util.function.IntConsumer startLevel,Runnable startInfinite,Consumer<ChallengeType> explainChallenge,Runnable continueLevel){this.continueLevel=continueLevel;this.explainChallenge=explainChallenge;this.game=game;this.assets=assets;this.actions=actions;this.startLevel=startLevel;this.startInfinite=startInfinite;}
     private Button button(String text,Runnable action){Button b=new Button(text);b.getStyleClass().add("secondary");b.setOnAction(e->actions.accept(action));return b;}
     static Label text(String value,String style){Label l=new Label(value);l.setWrapText(true);l.getStyleClass().add(style);return l;}
     /** The shared notice remains console-readable; bullet layout belongs only to the view. */
@@ -49,15 +51,20 @@ final class MenuViews {
     }
     Node selection(){
         GridPane grid=new GridPane();grid.setHgap(14);grid.setVgap(14);
-        java.util.List<Button> cards=new java.util.ArrayList<>();
+        java.util.List<Node> cards=new java.util.ArrayList<>();
         for(var level:game.getLevels()) {
             int n=level.number();boolean available=game.canSelectLevel(n);String state=game.getProfile().isCompleted(n)?"Completed":available?"Available":"Locked";
             String reason=available?"":"Complete Level "+(n-1)+" to unlock";
-            cards.add(levelCard("Level "+n+" · "+level.setting(),state,best("level-"+n),reason,level.themeId(),available,()->startLevel.accept(n)));
+            Button main=levelCard("Level "+n+" · "+level.setting(),state,best("level-"+n),reason,level.themeId(),available,()->startLevel.accept(n));
+            if(available && (n==3 || n==4)) {
+                var type=n==3?ChallengeType.MUTATION:ChallengeType.SHUFFLE;
+                Button info=button("",()->explainChallenge.accept(type));info.setGraphic(assets.icon("mechanic-alert",type.label()));info.setAccessibleText("About "+type.label());info.setTooltip(new Tooltip("About "+type.label()));info.setId(n==3?"about-mutation":"about-shuffle");
+                info.setStyle("-fx-padding: 4;");StackPane card=new StackPane(main,info);StackPane.setAlignment(info,Pos.BOTTOM_RIGHT);StackPane.setMargin(info,new javafx.geometry.Insets(8));cards.add(card);
+            } else cards.add(main);
         }
         boolean infinite=game.canStartInfinite();cards.add(levelCard("Infinite Mode",infinite?"Available":"Locked",best("infinite"),infinite?"":"Clear all five levels to unlock","infinite",infinite,startInfinite));
         Runnable reflow=()->{int columns=grid.getWidth()>=900?3:2;grid.getColumnConstraints().clear();for(int c=0;c<columns;c++){var constraint=new ColumnConstraints();constraint.setPercentWidth(100.0/columns);grid.getColumnConstraints().add(constraint);}for(int i=0;i<cards.size();i++){GridPane.setColumnIndex(cards.get(i),i%columns);GridPane.setRowIndex(cards.get(i),i/columns);}};
-        for(Button card:cards)grid.getChildren().add(card);grid.widthProperty().addListener(o->reflow.run());reflow.run();
+        for(Node card:cards)grid.getChildren().add(card);grid.widthProperty().addListener(o->reflow.run());reflow.run();
         VBox body=new VBox(12,text(game.getProfile().completed().size()+" / 5 cleared","eyebrow"),grid);
         if(game.isDeveloperMode()){
             ComboBox<Integer> level=new ComboBox<>();level.getItems().addAll(1,2,3,4,5);level.setValue(1);level.setAccessibleText("Cleanup preview level");
@@ -124,7 +131,20 @@ final class MenuViews {
             text("Ending a run","card-heading"),rules("Game Over or an in-game exit records positive run scores. Closing the window does not finalize a run.",
                 "Play Again starts fresh. Standard-level Retry restores its starting score.",
                 "Standard levels keep learning cards and explicit Continue."));
-        String[] names={"Controls","Sorting","Power-ups","Item Guide","Infinite"};VBox[] bodies={controls,sorting,powers,new ItemGuideView(assets),infinite};
+        VBox challenges=new VBox(14,text("Challenges count correct sorts","section-title"),
+            assets.icon("mutation-core","Mutation Line"),text("Mutation Line · Mall, City & Infinite","card-heading"),
+            text("Cross the red line and your item changes. Sort the NEW item. Drop before the line to keep the old one.","paragraph"),
+            text("This is an arcade mechanic, not a claim that real waste changes category.","paragraph"),
+            assets.icon("shuffle-arrows","Bin Shuffle"),text("Bin Shuffle · Beach, City & Infinite","card-heading"),
+            text("The bins switch places. Follow their labels, not their old lanes. All four return to normal order when the counter ends.","paragraph"),
+            rules("Setup begins after a correct sort, never before sort 5. Gameplay pauses during setup and restoration.",
+                "Mall: Mutation lasts 5 correct sorts. Beach: Shuffle lasts 6. City: each lasts 7.",
+                "Infinite: each lasts 7–10 correct sorts, captured from backgrounds cleared. Watch the last 3 warnings.",
+                "City and Infinite can overlap. The NEW item then sorts against the shuffled bin labels.",
+                "Mistakes do not reduce challenge counters. Expiry blocks repeats for 3 further correct sorts.",
+                "Pause and window focus loss freeze setup/restoration. Release controls between actions."));
+        infinite.getChildren().add(rules("Both challenges can trigger after the first five correct sorts, independent of the current setting.","Mutation may select any of the 38 catalog items. Generic transition items still never clean the next scene.","Repeat chances grow only through eligible failed correct-sort opportunities, with a 3-correct-sort cooldown after expiry."));
+        String[] names={"Controls","Sorting","Power-ups","Item Guide","Challenges","Infinite"};VBox[] bodies={controls,sorting,powers,new ItemGuideView(assets),challenges,infinite};
         for(int i=0;i<names.length;i++){bodies[i].getStyleClass().add("reading-panel");tabs.getTabs().add(new Tab(names[i],reading(i==0?readingBody(controlsLayout):bodies[i])));}
         return page("How to Play",tabs,bar(button("Back to menu",game::returnToMenu)));
     }
@@ -198,7 +218,7 @@ final class MenuViews {
         VBox preview=new VBox(10,picture(level.themeId(),210),text("Cleanup complete","eyebrow"));preview.setMinWidth(0);
         GridPane body=new GridPane();body.setHgap(18);body.setVgap(16);body.getChildren().addAll(facts,preview);facts.setMinWidth(0);
         Runnable reflow=()->{boolean wide=body.getWidth()>=950;body.getColumnConstraints().clear();ColumnConstraints a=new ColumnConstraints();a.setPercentWidth(wide?62:100);body.getColumnConstraints().add(a);if(wide){ColumnConstraints b=new ColumnConstraints();b.setPercentWidth(38);body.getColumnConstraints().add(b);}GridPane.setConstraints(facts,0,0);GridPane.setConstraints(preview,wide?1:0,wide?0:1);};body.widthProperty().addListener(o->reflow.run());reflow.run();
-        FlowPane buttons=bar(button("Return to menu",game::returnToMenu));if(!game.getMistakes().isEmpty())buttons.getChildren().add(button("Review Mistakes",game::reviewMistakes));buttons.getChildren().add(button("View Cleanup",game::viewCleanup));Button next=button(level.number()==5?"Continue to final results":"Continue to next level",game::continueLevel);next.getStyleClass().add("continue-action");buttons.getChildren().add(next);
+        FlowPane buttons=bar(button("Return to menu",game::returnToMenu));if(!game.getMistakes().isEmpty())buttons.getChildren().add(button("Review Mistakes",game::reviewMistakes));buttons.getChildren().add(button("View Cleanup",game::viewCleanup));Button next=button(level.number()==5?"Continue to final results":"Continue to next level",continueLevel);next.getStyleClass().add("continue-action");buttons.getChildren().add(next);
         VBox center=new VBox(12,text("LEVEL "+level.number()+" / 5 · Score "+game.getScore()+" · Correct "+game.getProgress()+" / "+level.target(),"eyebrow"),body);
         return page(level.setting()+" cleared!",reading(center),buttons);
     }
