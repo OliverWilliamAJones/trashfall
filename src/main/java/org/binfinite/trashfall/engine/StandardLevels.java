@@ -34,14 +34,14 @@ public final class StandardLevels {
                     new LearningFact("Mixed layers", "Multilayer snack wrappers are excluded from many ordinary recycling collections."),
                     new LearningFact("E-waste drop-off", "Phones containing lithium-ion batteries need dedicated electronics collection."),
                     new LearningFact("Bag or foam?", "Reuse clean, uncoated paper bags. Our recycling excludes EPS foam; specialist collection may exist."))),
-            new LevelConfig(4, "Beach", "beach", 40, 3.3, 10,
+            new LevelConfig(4, "Beach", "beach", 40, 3.1, 10,
                 List.of("broken-sand-spade", "sunscreen-bottle", "coconut-husk", "banana-peel", "dry-leaf", "fishing-line", "aluminum-can", "broken-flip-flop", "battery"),
                 List.of(
                     new LearningFact("Pack it out", "Even biodegradable litter belongs at a suitable collection point, not on the beach."),
                     new LearningFact("Empty and clean", "Sand, food and local rules can change a container's recycling route."),
                     new LearningFact("Line collection", "Fishing line needs dedicated collection where offered. Otherwise secure short lengths in covered residual waste."),
                     new LearningFact("Repair before disposal", "Try repairing damaged footwear or finding specialist collection. It is excluded from our ordinary recycling."))),
-            new LevelConfig(5, "City Streets", "city", 50, 2.7, 12,
+            new LevelConfig(5, "City Streets", "city", 50, 2.5, 12,
                 List.of("paper-flyer", "broken-umbrella", "discarded-vape", "dry-leaf", "coffee-grounds", "newspaper", "street-mask", "aluminum-can", "cold-cigarette-butt", "ceramic-cup", "battery", "discarded-electronics"),
                 List.of(
                     new LearningFact("Leaves have value", "Collected dry leaves can supply carbon for managed composting."),

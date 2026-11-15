@@ -118,7 +118,7 @@ final class MenuViews {
                 "Controls: release each drop key between items."));
         VBox infinite=new VBox(14,text("An uninterrupted run","section-title"),
             text("Access","card-heading"),text("Clear all five standard levels to unlock. Infinite has no finish target.","paragraph"),
-            text("Speed","card-heading"),text("Starts at 3.5 seconds per fall. Speed rises every 10 correct sorts, capped at 1.6 seconds.","paragraph"),
+            text("Speed","card-heading"),text("Starts at 3.2 seconds per fall. Each fully cleaned background reduces it by 0.55 seconds, to a minimum of 1.1. The next item uses the new speed.","paragraph"),
             text("Cleanup cycles","card-heading"),rules("Scenery cleans while play continues. Targets: 15, 25, 30, 40, then 50 for every later scene.",
                 "Transition items still score but do not clean the next scene."),
             text("Ending a run","card-heading"),rules("Game Over or an in-game exit records positive run scores. Closing the window does not finalize a run.",

@@ -30,17 +30,17 @@ class InfiniteModeTest {
         assertEquals(new ProgressProfile(5),new ProgressRepository(path).load());
     }
     @Test void configValidatesAndSpeedCapsWithoutUsingScore() {
-        var c=InfiniteConfig.standard();assertEquals(3.5,c.fallSeconds(9));assertEquals(3.35,c.fallSeconds(10),1e-10);
-        assertEquals(1.6,c.fallSeconds(130));assertEquals(1.6,c.fallSeconds(Integer.MAX_VALUE));
+        var c=InfiniteConfig.standard();for(int n=0;n<5;n++)assertEquals(List.of(3.2,2.65,2.1,1.55,1.1).get(n),c.fallSeconds(n),1e-10);
+        assertEquals(1.1,c.fallSeconds(130));assertEquals(1.1,c.fallSeconds(Integer.MAX_VALUE));
         assertThrows(IllegalArgumentException.class,()->c.tier(-1));
         assertThrows(IllegalArgumentException.class,()->new InfiniteConfig(3.5,0,.15,1.6,12,1,.6,List.of("banana-peel")));
         assertThrows(IllegalArgumentException.class,()->new InfiniteConfig(Double.NaN,10,.15,1.6,12,1,.6,List.of("banana-peel")));
     }
     @Test void freshResetNoTargetNoStandardRecordsAndSpeedChangesAtSpawn() {
-        var g=game(1);g.startInfinite();assertEquals(3.5,snap(g).fallSeconds());assertEquals(15,snap(g).cleanupTarget());
-        for(int i=0;i<9;i++)sort(g,true);assertEquals(0,snap(g).speedTier());assertEquals(3.5,snap(g).fallSeconds());
-        sort(g,true);assertEquals(1,snap(g).speedTier());assertEquals(3.35,snap(g).fallSeconds(),1e-10);
-        for(int i=0;i<150;i++)sort(g,true);assertEquals(GameState.RUNNING,g.getState());assertEquals(1.6,snap(g).fallSeconds());assertTrue(g.getHighScores().isEmpty());
+        var g=game(1);g.startInfinite();assertEquals(3.2,snap(g).fallSeconds());assertEquals(15,snap(g).cleanupTarget());
+        for(int i=0;i<9;i++)sort(g,true);assertEquals(0,snap(g).speedTier());assertEquals(3.2,snap(g).fallSeconds());
+        sort(g,true);assertEquals(0,snap(g).speedTier());assertEquals(3.2,snap(g).fallSeconds(),1e-10);
+        for(int i=0;i<150;i++)sort(g,true);assertEquals(GameState.RUNNING,g.getState());assertEquals(2.65,snap(g).fallSeconds(),1e-10);assertTrue(g.getHighScores().isEmpty());
         g.returnToMenu();assertEquals(1,g.getHighScores().size());g.startInfinite();assertEquals(0,g.getScore());assertEquals(0,g.getProgress());assertEquals(0,g.getCombo());assertEquals(3,g.getHp());assertEquals(1,snap(g).sceneOrdinal());assertEquals(15,snap(g).cleanupTarget());assertTrue(g.getActiveEffects().isEmpty());assertTrue(g.getMistakes().isEmpty());
     }
     @Test void sceneOrdinalControlsTargetsAcrossMultipleBagsAndSeededOrder() {
@@ -85,11 +85,11 @@ class InfiniteModeTest {
     @Test void bonusPointsCountOnceAndSlowMotionDoesNotOverwriteBaseSpeed() {
         var g=new GameEngine(StandardLevels.all(),catalog,new Random(5),new Random(){@Override public int nextInt(int b){return b-1;}},new Random(2),InfiniteConfig.standard(),new ProgressProfile(5));
         g.startInfinite();for(int i=0;i<24;i++)sort(g,true);
-        assertTrue(g.getScore()>g.getProgress());assertEquals(24,g.getProgress());assertEquals(2,snap(g).speedTier());assertEquals(15,snap(g).cleanupProgress());
+        assertTrue(g.getScore()>g.getProgress());assertEquals(24,g.getProgress());assertEquals(1,snap(g).speedTier());assertEquals(15,snap(g).cleanupProgress());
         for(int i=0;i<12;i++)sort(g,true);
         assertTrue(g.getActiveEffects().stream().anyMatch(e->e.type()==PowerUpType.SLOW_MOTION));double base=snap(g).fallSeconds();
         g.update(.2);assertEquals(.1/base,g.getActiveItem().orElseThrow().y(),1e-9);assertEquals(base,snap(g).fallSeconds());
-        sort(g,false);assertEquals(0,g.getCombo());assertEquals(3,snap(g).speedTier());
+        sort(g,false);assertEquals(0,g.getCombo());assertEquals(1,snap(g).speedTier());
     }
     @Test void gameOverExitAndPlayAgainFinalizeExactlyOnceAndKeepBest() throws Exception {
         var g=game(8);var repo=new HighScoreRepository(temp.resolve("scores"));g.configureHighScores(repo,Clock.systemUTC());

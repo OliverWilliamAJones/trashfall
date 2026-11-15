@@ -34,7 +34,7 @@ class AreaItemsAndResetTest {
         var levels=StandardLevels.all();assertEquals(38,catalog.ids().size());assertTrue(catalog.ids().contains("cardboard-box"));
         assertEquals(List.of(9,10,10,9,12),levels.stream().map(l->l.itemIds().size()).toList());
         assertEquals(List.of(15,25,30,40,50),levels.stream().map(LevelConfig::target).toList());
-        assertEquals(List.of(6.0,5.0,4.0,3.3,2.7),levels.stream().map(LevelConfig::fallSeconds).toList());
+        assertEquals(List.of(6.0,5.0,4.0,3.1,2.5),levels.stream().map(LevelConfig::fallSeconds).toList());
         for(int i=0;i<5;i++) {
             assertEquals(expected.get(i),levels.get(i).itemIds());var types=new HashSet<WasteType>();
             levels.get(i).itemIds().forEach(id->types.add(catalog.create(id,0,6).getCorrectBinType()));

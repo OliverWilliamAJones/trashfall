@@ -18,8 +18,14 @@ Focused verification: ExpandedItemsTest (15 cases), AreaItemsAndResetTest (18 ca
 3. Uniform derangements, authoritative lane mapping, stable active episodes and canonical restoration; rendering/highlights must follow mapping.
 4. Nonblocking code-native intro/outro rendering, status/warnings and fresh-key barriers; overlap, focus/pause lifecycle and console routes.
 5. Optional persisted tutorial flags, backward-compatible files/reset semantics, first-use L3/L4 modals and separate accessible level-card info buttons.
-6. Standard fall times 3.1/2.5; Infinite completed-background count and 3.2 minus .55 per clear, minimum1.1. Current speed rules remain unchanged at this checkpoint.
+6. Speed rebalance is implemented and verified; challenge integration must preserve it.
 7. Challenges Help tab in the requested six-tab order, final condition-aware lesson-card polish, final HUD/help updates and reference verification.
 8. Targeted engine/GUI tests, full regression once, updated architecture/rules/verification documentation, final commit and a single standard package rebuild/startup after implementation is complete.
 
 The current dist/TrashFall is still the earlier 24624c2 V3-litter build. Do not describe it as containing this checkpoint. The final package build has deliberately not been consumed before completing the brief.
+
+## Speed milestone
+
+Level 4/5 now use 3.1/2.5 seconds. Infinite uses max(1.1, 3.2 - .55 × backgroundsCleared), independent of correct totals/score/theme. InfiniteScenes increments clears only when a scene first reaches its cleanup target, before hold/transition. Spawn captures the current fall time; an already falling item keeps its speed. Snapshot/HUD/console expose clear count. Existing reward interval12, generic pool, target progression and transition timing remain unchanged.
+
+Focused verification: InfiniteModeTest14 and AreaItemsAndResetTest18 passed. The old two-bag engine fixture reached the newly enlarged Hospital pool's finite target before finishing; its fixture now uses target100 with the actual pool, retaining both bag assertions. The affected GameEngineTest23 and new BackgroundSpeedTest2 then passed. No full regression or packaging run yet. No real profiles used.

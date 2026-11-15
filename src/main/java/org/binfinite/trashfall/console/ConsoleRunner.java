@@ -64,7 +64,7 @@ public final class ConsoleRunner {
             System.out.println("INFINITE | HP "+game.getHp()+" | Score "+game.getScore()+" | Combo "+game.getCombo()+" | Best "+best(game,"infinite"));
             game.getInfiniteSnapshot().ifPresent(snapshot->System.out.println("Setting "+snapshot.setting().setting()+" | Scene "+snapshot.sceneOrdinal()
                 +" | Cleanup "+snapshot.cleanupProgress()+"/"+snapshot.cleanupTarget()+" "+snapshot.phase().getLabel()
-                +" | Total correct "+snapshot.totalCorrect()+" | Speed tier "+snapshot.speedTier()+" ("+snapshot.fallSeconds()+"s)"));
+                +" | Total correct "+snapshot.totalCorrect()+" | Backgrounds cleared "+snapshot.backgroundsCleared()+" ("+snapshot.fallSeconds()+"s)"));
         } else System.out.printf("%s | L%d %s | HP %d | Score %d | Combo %d | Correct %d/%d%n",
             game.getState(), game.getLevel().number(), game.getLevel().setting(), game.getHp(),
             game.getScore(), game.getCombo(), game.getProgress(), game.getLevel().target());

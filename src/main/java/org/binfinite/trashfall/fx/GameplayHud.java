@@ -93,7 +93,7 @@ final class GameplayHud extends VBox {
             mode.setText("INFINITE · Scene " + infinite.sceneOrdinal());
             details.setText("Cleanup  " + infinite.cleanupProgress() + " / " + infinite.cleanupTarget()
                 + " · " + infinite.phase().getLabel() + "\nTotal correct  " + infinite.totalCorrect()
-                + "\nTier " + infinite.speedTier() + " · " + String.format(Locale.ROOT, "%.2f s fall", infinite.fallSeconds()));
+                + "\nCleared " + infinite.backgroundsCleared() + " · " + String.format(Locale.ROOT, "%.2f s fall", infinite.fallSeconds()));
             progress.setProgress((double) infinite.cleanupProgress() / infinite.cleanupTarget());
         }
         nextReward.setText("Next power-up\nCombo " + game.getNextPowerUpCombo());

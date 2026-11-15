@@ -126,7 +126,9 @@ class GameEngineTest {
         game.startCampaign(); assertEquals(1, game.getLevel().number());
     }
     @Test void shuffledBagsAreVariedAndReproducible() {
-        var a = standard(); var b = standard(); a.startCampaign(); b.startCampaign();
+        var base=StandardLevels.all().getFirst();
+        var longLevel=new LevelConfig(1,base.setting(),base.themeId(),100,base.fallSeconds(),base.powerUpComboInterval(),base.itemIds(),base.facts());
+        var a = new GameEngine(List.of(longLevel),catalog,new Random(42)); var b = new GameEngine(List.of(longLevel),catalog,new Random(42)); a.startCampaign(); b.startCampaign();
         String previous = null;
         for (int round = 0; round < 2; round++) {
             Set<String> ids = new HashSet<>();
@@ -143,7 +145,7 @@ class GameEngineTest {
     @Test void configurationsAndDefensiveCopies() {
         var levels = StandardLevels.all();
         assertEquals(List.of(15,25,30,40,50), levels.stream().map(LevelConfig::target).toList());
-        assertEquals(List.of(6.0,5.0,4.0,3.3,2.7), levels.stream().map(LevelConfig::fallSeconds).toList());
+        assertEquals(List.of(6.0,5.0,4.0,3.1,2.5), levels.stream().map(LevelConfig::fallSeconds).toList());
         for (var level : levels) {
             assertTrue(level.facts().size() >= 3);
             assertTrue(catalog.ids().containsAll(level.itemIds()));

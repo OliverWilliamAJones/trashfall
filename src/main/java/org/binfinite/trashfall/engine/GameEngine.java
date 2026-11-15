@@ -251,7 +251,7 @@ public final class GameEngine {
         }
         lastItemId = bag.removeLast();
         itemCleanupScene=mode==GameMode.INFINITE ? scenes.spawnEligibility() : -1;
-        itemFallSeconds=mode==GameMode.INFINITE ? infiniteConfig.fallSeconds(progress) : getLevel().fallSeconds();
+        itemFallSeconds=mode==GameMode.INFINITE ? infiniteConfig.fallSeconds(scenes.backgroundsCleared()) : getLevel().fallSeconds();
         active = catalog.create(lastItemId, random.nextInt(4), itemFallSeconds);
         state = GameState.RUNNING;
     }
