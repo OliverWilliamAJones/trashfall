@@ -45,7 +45,7 @@ final class SettingsPanel extends StackPane {
                 :"Could not save the change. Records were retained or reloaded. Check file access.");
         }));
         String changes=progress
-            ? "Clear completed levels, saved unlocks and cleanup review access. First-clear celebrations can occur again. High scores stay. "
+            ? "Clear completed levels, saved unlocks, cleanup review access and first-use challenge tips. First-clear celebrations can occur again. High scores stay. "
                 +(game.isDeveloperMode()?"Developer access still bypasses locks.":"Level 1 becomes available; Levels 2–5 and Infinite lock.")
             : "Clear all level, campaign and Infinite high scores and Best values. Completed levels, unlocks and cleanup review access stay.";
         panel.getChildren().setAll(MenuViews.text(progress?"Reset Progress?":"Clear High Scores?","title"),

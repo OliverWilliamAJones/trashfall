@@ -12,7 +12,7 @@ public final class ConsoleRunner {
     public static void main(String[] args) {
         GameEngine game = new GameEngine(org.binfinite.trashfall.model.LaunchConfig.fromSystemProperties(
             org.binfinite.trashfall.storage.ProgressRepository.defaultPath()));
-        System.out.println("TrashFall | start [level|infinite], levels, scores, left/a, right/d, drop, tick <seconds>, pause, continue, retry, menu, help, quit");
+        System.out.println("TrashFall | start [level|infinite], levels, scores, left/a, right/d, drop, tick <seconds>, pause, continue, ack mutation/shuffle, retry, menu, help, quit");
         System.out.println("Bins: 0 Biodegradable | 1 Recyclable | 2 Residual / Non-recyclable | 3 Hazardous");
         try (Scanner input = new Scanner(System.in)) {
             print(game);
@@ -24,7 +24,9 @@ public final class ConsoleRunner {
                             boolean infinite=command.length>1 && command[1].equals("infinite");
                             int level=infinite?0:command.length>1?Integer.parseInt(command[1]):1;
                             if(infinite || level==1)System.out.println(org.binfinite.trashfall.engine.StandardLevels.hospitalSafetyNotice());
-                            if(!(infinite?game.startInfinite():game.startLevel(level)))System.out.println("Level locked or run already active.");
+                            var tutorial=level==3?org.binfinite.trashfall.model.ChallengeType.MUTATION:level==4?org.binfinite.trashfall.model.ChallengeType.SHUFFLE:null;
+                            if(tutorial!=null && game.canSelectLevel(level) && !game.getProfile().tutorialSeen(tutorial))System.out.println(tutorial.instructions()+"\nUse ack "+tutorial.name().toLowerCase(Locale.ROOT)+", then start "+level+".");
+                            else if(!(infinite?game.startInfinite():game.startLevel(level)))System.out.println("Level locked or run already active.");
                         }
                         case "scores" -> game.getHighScores().forEach(System.out::println);
                         case "levels" -> {
@@ -36,8 +38,12 @@ public final class ConsoleRunner {
                         case "drop" -> game.hardDrop();
                         case "tick" -> game.update(command.length > 1 ? Double.parseDouble(command[1]) : 1);
                         case "pause" -> game.togglePause();
-                        case "continue" -> { game.continueLevel(); }
-                        case "review" -> game.getMistakes().forEach(System.out::println);
+                        case "continue" -> {
+                            int next=game.getLevel().number()+1;var tutorial=next==3?org.binfinite.trashfall.model.ChallengeType.MUTATION:next==4?org.binfinite.trashfall.model.ChallengeType.SHUFFLE:null;
+                            if(game.getState()==GameState.LEVEL_COMPLETE && tutorial!=null && !game.getProfile().tutorialSeen(tutorial))System.out.println(tutorial.instructions()+"\nUse ack "+tutorial.name().toLowerCase(Locale.ROOT)+", then continue.");else game.continueLevel();
+                        }
+                        case "ack" -> {if(command.length<2)throw new IllegalArgumentException("Use ack mutation or ack shuffle");System.out.println(game.markTutorialSeen(org.binfinite.trashfall.model.ChallengeType.valueOf(command[1].toUpperCase(Locale.ROOT)))?"Instructions acknowledged.":"Instructions unavailable here.");}
+                        case "review" -> {if(game.getMistakes().isEmpty())System.out.println("No mistakes this attempt. Keep checking item conditions!");else game.getMistakes().forEach(System.out::println);}
                         case "retry" -> game.retry();
                         case "menu" -> game.returnToMenu();
                         case "quit" -> { game.returnToMenu(); return; }
@@ -64,10 +70,12 @@ public final class ConsoleRunner {
             System.out.println("INFINITE | HP "+game.getHp()+" | Score "+game.getScore()+" | Combo "+game.getCombo()+" | Best "+best(game,"infinite"));
             game.getInfiniteSnapshot().ifPresent(snapshot->System.out.println("Setting "+snapshot.setting().setting()+" | Scene "+snapshot.sceneOrdinal()
                 +" | Cleanup "+snapshot.cleanupProgress()+"/"+snapshot.cleanupTarget()+" "+snapshot.phase().getLabel()
-                +" | Total correct "+snapshot.totalCorrect()+" | Speed tier "+snapshot.speedTier()+" ("+snapshot.fallSeconds()+"s)"));
+                +" | Total correct "+snapshot.totalCorrect()+" | Backgrounds cleared "+snapshot.backgroundsCleared()+" ("+snapshot.fallSeconds()+"s)"));
         } else System.out.printf("%s | L%d %s | HP %d | Score %d | Combo %d | Correct %d/%d%n",
             game.getState(), game.getLevel().number(), game.getLevel().setting(), game.getHp(),
             game.getScore(), game.getCombo(), game.getProgress(), game.getLevel().target());
+        System.out.println("Lanes: "+game.getBins());
+        game.getChallengeSnapshot().ifPresent(s->{s.remaining().forEach((type,left)->{if(left>0)System.out.println(type.label()+": "+left+" correct sorts left");});s.animation().ifPresent(a->System.out.println((a.restoring()?"Restoring ":"Setting up ")+a.type().label()+"; tick advances animation, gameplay frozen."));});
         game.getDisplayItem().ifPresent(item -> System.out.printf("%s | column %d | y %.3f%n", item.name(), item.column(), item.y()));
         game.getLastResult().ifPresent(result -> System.out.println(result.correct() ? "CORRECT! +" + result.awardedPoints() :
             "INCORRECT. " + game.getMistakes().getLast().itemName() + ". Correct: " + result.correctCategory().getLabel() + ". " + result.explanation() + (result.damagePrevented() ? " Shield used — no HP lost." : "")));

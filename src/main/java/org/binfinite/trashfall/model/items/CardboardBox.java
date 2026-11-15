@@ -9,6 +9,6 @@ public final class CardboardBox extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RECYCLABLE; }
     @Override public String getSortingExplanation() {
-        return "Clean cardboard can be recycled. Flatten the box and keep it dry.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

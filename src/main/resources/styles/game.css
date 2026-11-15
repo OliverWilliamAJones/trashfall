@@ -143,13 +143,13 @@
 
 /* Approved Clean Arcade family. Final overrides for shared screens and gameplay. */
 .root { -fx-font-family: "Segoe UI", sans-serif; -fx-font-size: 18px; }
-.title, .hero, .menu-title, .card-title { -fx-font-family: "Pixelify Sans"; }
+.title, .hero, .menu-title, .card-title { -fx-font-family: "Jersey 20"; }
 .title { -fx-font-size: 32px; } .menu-title { -fx-font-size: 80px; }
 .paragraph { -fx-font-size: 18px; } .muted { -fx-font-size: 16px; }
 .button { -fx-background-color: transparent; -fx-background-radius: 0; -fx-border-radius: 0;
  -fx-border-color: transparent; -fx-border-width: 0; -fx-border-insets: 0;
  -fx-border-image-slice: 8 fill; -fx-border-image-width: 8; -fx-border-image-repeat: no-repeat;
- -fx-font-family: "Pixelify Sans"; -fx-font-size: 22px; -fx-padding: 12 20; -fx-min-height: 48; -fx-opacity: 1; }
+ -fx-font-family: "Jersey 20"; -fx-font-size: 22px; -fx-padding: 12 20; -fx-min-height: 48; -fx-opacity: 1; }
 .button.primary { -fx-text-fill: #091522; }
 .button.secondary { -fx-text-fill: #F2F3DF; }
 .button:focused { -fx-padding: 12 20; -fx-border-color: transparent; }
@@ -168,8 +168,8 @@
 .gameplay-footer .reward-announcement { -fx-font-size: 16px; }
 .gameplay-footer .control-hint { -fx-font-size: 16px; }
 .gameplay-hud .label { -fx-font-size: 18px; }
-.gameplay-hud .hud-number { -fx-font-family: "Pixelify Sans"; -fx-font-size: 32px; }
-.gameplay-hud .hud-setting { -fx-font-family: "Pixelify Sans"; -fx-font-size: 26px; }
+.gameplay-hud .hud-number { -fx-font-family: "Jersey 20"; -fx-font-size: 32px; }
+.gameplay-hud .hud-setting { -fx-font-family: "Jersey 20"; -fx-font-size: 26px; }
 .gameplay-hud .hud-hp { -fx-font-size: 12px; }
 .gameplay-hud .hud-details, .gameplay-hud .hud-next { -fx-font-size: 16px; }
 .gameplay-hud .effect-name, .gameplay-hud .effect-value { -fx-font-size: 16px; }
@@ -185,7 +185,7 @@
 .gameplay-hud .effect-row:active { -fx-background-color: #224658; }
 .playfield .floating-item-name { -fx-background-color: #102839; -fx-text-fill: #F2F3DF; -fx-font-size: 20px;
  -fx-border-image-source: url('../assets/ui/arcade/frames/panel-tooltip.png'); -fx-border-image-slice: 8 fill; -fx-border-image-width: 8; -fx-border-image-repeat: no-repeat; -fx-border-color: transparent; -fx-padding: 10 12; }
-.playfield .bin { -fx-font-family: "Pixelify Sans"; -fx-font-size: 18px; }
+.playfield .bin { -fx-font-family: "Jersey 20"; -fx-font-size: 18px; }
 .progress-bar > .track { -fx-background-color: #091522; -fx-border-color: #466B83; -fx-border-radius: 0; -fx-background-radius: 0; }
 .progress-bar > .bar { -fx-background-color: #76E3BD; -fx-background-radius: 0; }
 
@@ -200,9 +200,9 @@
 .button.secondary:pressed { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-pressed.png'); }
 .button.secondary:disabled { -fx-background-color: transparent; -fx-border-image-source: url('../assets/ui/arcade/frames/button-secondary-disabled.png'); }/* Scoped menu revamp: neutral navy backdrop, existing Clean Arcade frame resources. */
 .menu-page { -fx-background-color: linear-gradient(to bottom right,#0c2638,#081522); -fx-padding: 18; -fx-border-color: #385e77; -fx-border-width: 2; }
-.menu-page .brand-label { -fx-font-family: "Pixelify Sans"; -fx-font-size: 23px; -fx-text-fill: #7ee6c5; }
-.menu-page .page-title { -fx-font-family: "Pixelify Sans"; -fx-font-size: 40px; -fx-font-weight: bold; }
-.menu-page .section-title, .menu-page .card-heading { -fx-font-family: "Pixelify Sans"; -fx-font-size: 25px; -fx-text-fill: #f3efdf; }
+.menu-page .brand-label { -fx-font-family: "Jersey 20"; -fx-font-size: 23px; -fx-text-fill: #7ee6c5; }
+.menu-page .page-title { -fx-font-family: "Jersey 20"; -fx-font-size: 40px; -fx-font-weight: bold; }
+.menu-page .section-title, .menu-page .card-heading { -fx-font-family: "Jersey 20"; -fx-font-size: 25px; -fx-text-fill: #f3efdf; }
 .menu-page .paragraph { -fx-font-size: 18px; }
 .menu-page .reading-panel { -fx-padding: 18; -fx-spacing: 14; -fx-background-color: #102839; }
 .menu-page .environment-card { -fx-border-image-source: url('../assets/ui/arcade/frames/panel-card.png'); -fx-padding: 14; -fx-min-height: 230; -fx-alignment: top-left; }
@@ -210,21 +210,21 @@
 .menu-page .environment-card:focused { -fx-border-color: #a1ffe1; -fx-border-width: 3; -fx-border-insets: 0; -fx-padding: 14; }
 .menu-page .environment-card.completed .card-status { -fx-text-fill: #8aebc4; }
 .menu-page .environment-card:disabled { -fx-opacity: .8; }
-.menu-page .card-status { -fx-font-family: "Pixelify Sans"; -fx-font-size: 20px; }
+.menu-page .card-status { -fx-font-family: "Jersey 20"; -fx-font-size: 20px; }
 .menu-page .lock-reason { -fx-font-size: 15px; -fx-text-fill: #bacbd8; }
 .menu-page .developer-section { -fx-padding: 10; -fx-border-color: #375b6d; }
 .menu-page .action-bar { -fx-padding: 10 0 0 0; }
-.menu-page .key-cap { -fx-font-family: "Pixelify Sans"; -fx-font-size: 28px; -fx-background-color: #294657; -fx-border-color: #6c8d9b; -fx-padding: 12 20; }
+.menu-page .key-cap { -fx-font-family: "Jersey 20"; -fx-font-size: 28px; -fx-background-color: #294657; -fx-border-color: #6c8d9b; -fx-padding: 12 20; }
 .menu-page .bin-example-name { -fx-font-size: 14px; }
 .menu-page .tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: #0a1e2d; }
 .menu-page .tab { -fx-background-color: #1d3a4e; -fx-padding: 10 14; }
-.menu-page .tab .tab-label { -fx-font-family: "Pixelify Sans"; -fx-font-size: 23px; -fx-text-fill: #c8dfeb; }
+.menu-page .tab .tab-label { -fx-font-family: "Jersey 20"; -fx-font-size: 23px; -fx-text-fill: #c8dfeb; }
 .menu-page .tab:selected { -fx-background-color: #2c635e; -fx-border-color: #8eeac5; -fx-border-width: 0 0 3 0; }
-.menu-page .score-number, .menu-page .score-best { -fx-font-family: "Pixelify Sans"; -fx-font-size: 30px; -fx-text-fill: #8fe6c4; }
+.menu-page .score-number, .menu-page .score-best { -fx-font-family: "Jersey 20"; -fx-font-size: 30px; -fx-text-fill: #8fe6c4; }
 .menu-page .score-date { -fx-font-size: 18px; }
 .menu-page .score-rows { -fx-padding: 20; -fx-background-color: #0d2132; }
 .menu-page .continue-action { -fx-border-image-source: url('../assets/ui/arcade/frames/button-primary-normal.png'); -fx-text-fill: #081e27; }
-.cleanup-page .toggle-button { -fx-font-family: "Pixelify Sans"; -fx-font-size: 23px; -fx-padding: 12 24; -fx-background-radius: 0; -fx-background-color: #18384c; -fx-text-fill: #c9deec; -fx-border-color: #527d95; -fx-border-width: 2; }
+.cleanup-page .toggle-button { -fx-font-family: "Jersey 20"; -fx-font-size: 23px; -fx-padding: 12 24; -fx-background-radius: 0; -fx-background-color: #18384c; -fx-text-fill: #c9deec; -fx-border-color: #527d95; -fx-border-width: 2; }
 .cleanup-page .toggle-button:selected { -fx-background-color: #7be5c0; -fx-text-fill: #092637; }
 .cleanup-page .toggle-button:focused { -fx-border-color: white; -fx-border-width: 2; }
 .playfield .bin .text { -fx-background-color: #0c2030; }
@@ -236,23 +236,23 @@
 .menu-page .environment-card .card-heading { -fx-font-size: 23px; -fx-min-height: 30px; -fx-pref-height: 30px; -fx-max-height: 30px; }
 .menu-page .environment-card:disabled { -fx-opacity: 1; }
 .menu-page .combo-box { -fx-background-color: #244253; -fx-border-color: #668b9d; -fx-background-radius: 0; -fx-padding: 4; }
-.menu-page .combo-box .list-cell { -fx-text-fill: #e8f2ec; -fx-font-family: "Pixelify Sans"; -fx-font-size: 21px; }
+.menu-page .combo-box .list-cell { -fx-text-fill: #e8f2ec; -fx-font-family: "Jersey 20"; -fx-font-size: 21px; }
 .menu-page .combo-box-popup .list-view .list-cell { -fx-background-color: #18384c; -fx-text-fill: #e8f2ec; }
 .menu-page .combo-box-popup .list-view .list-cell:selected { -fx-background-color: #36796f; }
 
 /* Pixel typography applies to reading copy and popup controls as well as headings. */
 .root, .label, .button, .toggle-button, .list-cell, .tab-label, .tooltip,
-.text-input, .combo-box, .level-entry { -fx-font-family: "Pixelify Sans"; }
+.text-input, .combo-box, .level-entry { -fx-font-family: "Jersey 20"; }
 .paragraph, .menu-page .paragraph { -fx-font-size: 20px; -fx-font-weight: normal; -fx-line-spacing: 3; }
 .muted, .control-hint, .example-caption, .menu-page .lock-reason,
 .menu-page .bin-example-name { -fx-font-size: 16px; -fx-font-weight: normal; }
-.tooltip, .combo-box-popup .list-cell { -fx-font-family: "Pixelify Sans"; -fx-font-size: 18px; }
+.tooltip, .combo-box-popup .list-cell { -fx-font-family: "Jersey 20"; -fx-font-size: 18px; }
 .gameplay-hud .hud-hp, .gameplay-hud:compact .hud-hp,
 .gameplay-hud:compact .hud-details, .gameplay-hud:compact .hud-next,
 .gameplay-hud:compact .effect-name, .gameplay-hud:compact .effect-value { -fx-font-size: 16px; }
 .gameplay-hud .hud-pause { -fx-font-size: 16px; }
-.gameplay-footer .feedback { -fx-font-family: "Pixelify Sans"; -fx-font-size: 18px; -fx-font-weight: normal; -fx-padding: 0 8; }
-.gameplay-footer .control-hint { -fx-font-family: "Pixelify Sans"; -fx-font-size: 16px; }
+.gameplay-footer .feedback { -fx-font-family: "Jersey 20"; -fx-font-size: 18px; -fx-font-weight: normal; -fx-padding: 0 8; }
+.gameplay-footer .control-hint { -fx-font-family: "Jersey 20"; -fx-font-size: 16px; }
 .gameplay-footer .reward-announcement { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #b6ffdc; }
 .reward-badge { -fx-background-color: #17394a; -fx-border-color: #79cdb6; -fx-border-width: 1; -fx-padding: 1 12; }
 .help-card { -fx-background-color: #0c2030; -fx-border-color: #466b83; -fx-border-width: 1; -fx-padding: 14; }
@@ -260,3 +260,24 @@
 .help-card .example-caption { -fx-text-fill: #bcd8dc; }
 .help-card .bin-example-name { -fx-alignment: center; }
 .eyebrow, .best-score, .infinite-details, .power-up-status { -fx-font-size: 16px; }
+/* Real ScrollBar skins: maintain native input, range and keyboard behavior. */
+.scroll-bar { -fx-background-color: #0a1c2b; -fx-padding: 2; -fx-font-size: 16px; }
+.scroll-bar:vertical { -fx-pref-width: 18px; -fx-min-width: 18px; }
+.scroll-bar:horizontal { -fx-pref-height: 18px; -fx-min-height: 18px; }
+.scroll-bar .track, .scroll-bar .track-background { -fx-background-color: #0a1c2b; -fx-background-radius: 0; -fx-border-color: #29495d; }
+.scroll-bar .thumb { -fx-background-color: #4d9eaa; -fx-background-radius: 0; -fx-border-color: #8dd7cf; -fx-border-width: 1; -fx-background-insets: 1; }
+.scroll-bar:vertical .thumb { -fx-min-height: 28px; }
+.scroll-bar:horizontal .thumb { -fx-min-width: 28px; }
+.scroll-bar .thumb:hover { -fx-background-color: #73c7c3; }
+.scroll-bar .thumb:pressed { -fx-background-color: #a3f2d6; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: #17374b; -fx-background-radius: 0; -fx-padding: 4; }
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-background-color: #b6e7df; }
+.scroll-bar:focused { -fx-border-color: #c8fff0; }
+.scroll-pane > .corner { -fx-background-color: #0a1c2b; }
+.scroll-pane:focused { -fx-border-color: #6ebcab; }
+.safety-strip { -fx-background-color: #303b41; -fx-border-color: #c6a96f; -fx-border-width: 0 0 0 3; -fx-padding: 12; }
+.review-lesson .paragraph { -fx-font-size: 20px; -fx-line-spacing: 3; }
+.review-lesson .card-heading { -fx-font-size: 26px; }
+.menu-page .tab-pane { -fx-tab-min-height: 40px; }
+.menu-page .tab-pane > .tab-content-area { -fx-padding: 8 0 0 0; }
+.menu-page .environment-card .card-heading { -fx-pref-height: -1; -fx-max-height: infinity; }

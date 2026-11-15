@@ -1,12 +1,14 @@
 # Game design
 
+The [challenge and item-guide rules](challenges-and-item-guide.md) describe Mutation Line, Bin Shuffle, tutorial persistence and the completed speed rebalance.
+
 The [area-item and Settings revision](area-items-and-settings.md) documents ten setting-specific additions, collection assumptions and independent confirmed home reset actions. Existing gameplay rules below remain in effect.
 
 TrashFall is a single-player sorting game for Team Binfinite. Move the trash itself; there is no avatar, rotation, stacking or line clearing.
 
 ## Implemented rules
 
-Four fixed columns are ordered Biodegradable, Recyclable, Residual / Non-recyclable, Hazardous. An item starts at y=0 in a random column and lands at y=1. Its full-height travel time is independent of frame rate. Each fresh Left/A or Right/D press changes one column with no wrapping. Space lands the current item immediately and requires release before another drop. Escape toggles pause.
+Four fixed physical columns normally contain bins ordered Biodegradable, Recyclable, Residual / Non-recyclable, Hazardous. Bin Shuffle temporarily changes their category mapping; follow the live labels. An item starts at y=0 in a random column and lands at y=1. Its full-height travel time is independent of frame rate. Each fresh Left/A or Right/D press changes one column with no wrapping. Space lands the current item immediately and requires release before another drop. Escape toggles pause.
 
 Each correct item earns one point (two during Double Points), one correct-sort progress and one combo count. A wrong item costs one HP unless Shield absorbs it, and always resets combo. HP stays in 0..3. Wrong results enter a 0.5-second automatic transition, then spawn the next item. Corrections remain for 2.5 seconds; correct feedback lasts 1 second. GameTiming owns these simulated durations. A mistake that reduces HP to zero shows a Game Over overlay and offers optional mistake review. All items land in some bin.
 
@@ -22,9 +24,9 @@ Each attempt starts with 3 HP, zero combo and zero level progress. Score carries
 | 4 | Beach | 40 | 3.3 |
 | 5 | City Streets | 50 | 2.7 |
 
-These initial playtesting values are centralized in `StandardLevels`. Each immutable `LevelConfig` contains its facts and allowed item IDs. A shuffled bag shows every allowed item before refilling, and avoids repeating the final item immediately across bag boundaries. Items always start at the top; the shortest travel time is 2.7 seconds for at most three key presses.
+These initial playtesting values are centralized in `StandardLevels`. Each immutable `LevelConfig` contains its facts and allowed item IDs. A shuffled bag shows every allowed item before refilling, and avoids repeating the final item immediately across bag boundaries. Items always start at the top; the shortest standard travel time is 2.7 seconds for at most three key presses.
 
-Each completed level displays three cards. Continue explicitly advances; even Level 5 shows its cards before the campaign result. A standard campaign from Level 1 requires 160 correct sorts; score can be higher through Double Points. There is no time limit on cards or mistake review.
+Each completed level displays four cards. Continue explicitly advances; even Level 5 shows its cards before the campaign result. A standard campaign from Level 1 requires 160 correct sorts; score can be higher through Double Points. There is no time limit on cards or mistake review.
 
 ## Time and focus
 

@@ -9,6 +9,6 @@ public final class CeramicCup extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
     @Override public String getSortingExplanation() {
-        return "Ceramics do not belong in ordinary glass recycling. Follow local rules for safe handling of broken pieces.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

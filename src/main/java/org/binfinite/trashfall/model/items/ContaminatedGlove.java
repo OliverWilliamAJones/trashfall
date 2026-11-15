@@ -9,6 +9,6 @@ public final class ContaminatedGlove extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.HAZARDOUS; }
     @Override public String getSortingExplanation() {
-        return "Clinical contamination needs special handling. Ordinary gloves may follow different rules.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

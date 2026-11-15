@@ -14,18 +14,20 @@ class GameEngineTest {
     private GameEngine standard() { return new GameEngine(StandardLevels.all(), catalog, new Random(42)); }
     private void sort(GameEngine game, boolean correct) {
         var item = game.getActiveItem().orElseThrow();
-        int destination = catalog.create(item.id(), 0, 6).getCorrectBinType().ordinal();
+        int destination = game.getBins().stream().filter(bin->bin.type()==catalog.create(item.id(), 0, 6).getCorrectBinType()).findFirst().orElseThrow().column();
         if (!correct) destination = (destination + 1) % 4;
         while (game.getActiveItem().orElseThrow().column() < destination) game.moveRight();
         while (game.getActiveItem().orElseThrow().column() > destination) game.moveLeft();
         game.hardDrop();
+
+        while(game.getState()==GameState.CHALLENGE)game.update(100);
     }
 
     @ParameterizedTest
     @CsvSource({"banana-peel,BIODEGRADABLE,compost", "food-scrap,BIODEGRADABLE,compost", "dry-leaf,BIODEGRADABLE,carbon",
-        "coffee-grounds,BIODEGRADABLE,pod", "plastic-bottle,RECYCLABLE,local", "aluminum-can,RECYCLABLE,Empty",
-        "newspaper,RECYCLABLE,dry", "cardboard-box,RECYCLABLE,Flatten", "snack-wrapper,RESIDUAL,Special schemes",
-        "ceramic-cup,RESIDUAL,glass", "battery,HAZARDOUS,fires", "discarded-electronics,HAZARDOUS,collection",
+        "coffee-grounds,BIODEGRADABLE,pod", "plastic-bottle,RECYCLABLE,PET", "aluminum-can,RECYCLABLE,empty",
+        "newspaper,RECYCLABLE,dry", "cardboard-box,RECYCLABLE,Flatten", "snack-wrapper,RESIDUAL,layers",
+        "ceramic-cup,RESIDUAL,glass", "battery,HAZARDOUS,fire", "discarded-electronics,HAZARDOUS,collection",
         "contaminated-dressing,HAZARDOUS,infectious"})
     void verifiedItemContracts(String id, WasteType expected, String explanationKeyword) {
         Trash first = catalog.create(id, 0, 6);
@@ -126,7 +128,9 @@ class GameEngineTest {
         game.startCampaign(); assertEquals(1, game.getLevel().number());
     }
     @Test void shuffledBagsAreVariedAndReproducible() {
-        var a = standard(); var b = standard(); a.startCampaign(); b.startCampaign();
+        var base=StandardLevels.all().getFirst();
+        var longLevel=new LevelConfig(1,base.setting(),base.themeId(),100,base.fallSeconds(),base.powerUpComboInterval(),base.itemIds(),base.facts());
+        var a = new GameEngine(List.of(longLevel),catalog,new Random(42)); var b = new GameEngine(List.of(longLevel),catalog,new Random(42)); a.startCampaign(); b.startCampaign();
         String previous = null;
         for (int round = 0; round < 2; round++) {
             Set<String> ids = new HashSet<>();

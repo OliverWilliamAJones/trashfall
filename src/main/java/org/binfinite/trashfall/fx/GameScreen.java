@@ -28,6 +28,8 @@ public final class GameScreen extends BorderPane {
     private final java.util.Map<String,String> shortItemNames = new java.util.HashMap<>();
     private Label feedback;
     private Label controlHint;
+    private Label challengeStatus;
+    private String challengeStatusIcon;
     private Board board;
     private BorderPane gameplay;
     private StackPane gameplayLayer;
@@ -47,7 +49,7 @@ public final class GameScreen extends BorderPane {
         feedbackClock.advance(seconds, game.getState()==GameState.RUNNING && displayedState==GameState.RUNNING);
         effectClock.advance(seconds, game.getState()==GameState.RUNNING && displayedState==GameState.RUNNING);
         if(rewardToast!=null) rewardToast.refresh(feedbackClock);
-        if(game.getState()==GameState.RUNNING || (game.getState()==GameState.FEEDBACK && game.getMode()==GameMode.STANDARD))
+        if(displayedState!=GameState.CHALLENGE && displayedState!=GameState.PAUSED && (game.getState()==GameState.RUNNING || (game.getState()==GameState.FEEDBACK && game.getMode()==GameMode.STANDARD)))
             visualCleanup=Math.min(game.getCleanupStage(),visualCleanup+seconds/.24);
         if(presentation!=null) presentation.advance(seconds);
     }
@@ -82,7 +84,7 @@ public final class GameScreen extends BorderPane {
         observeFeedback();
         if (displayedState != game.getState()) {
             displayedState = game.getState();
-            boolean inPlay = displayedState == GameState.RUNNING || displayedState == GameState.FEEDBACK
+            boolean inPlay = displayedState == GameState.RUNNING || displayedState == GameState.CHALLENGE || displayedState == GameState.FEEDBACK
                 || displayedState == GameState.PAUSED || displayedState == GameState.GAME_OVER;
             if (inPlay) {
                 if (gameplay == null || viewAttempt != game.getAttemptId()) {
@@ -122,7 +124,7 @@ public final class GameScreen extends BorderPane {
             }
             game.takeProgressWarning().ifPresent(message -> setBottom(label(message, "muted")));
         }
-        if (gameplay != null && (displayedState == GameState.RUNNING || displayedState == GameState.FEEDBACK
+        if (gameplay != null && (displayedState == GameState.RUNNING || displayedState == GameState.CHALLENGE || displayedState == GameState.FEEDBACK
                 || displayedState == GameState.PAUSED || displayedState == GameState.GAME_OVER)) {
             synchronizeScene();
             hud.setCompact(getWidth()<1000 || getHeight()<720); hud.update(game);
@@ -139,6 +141,15 @@ public final class GameScreen extends BorderPane {
                 feedback.setText("Incorrect — " + shortItemNames.getOrDefault(fullName,fullName) + " belongs in " + result.correctCategory().getLabel() + "." + (result.damagePrevented() ? " Shield used — no HP lost." : ""));
                 feedback.setAccessibleText(fullName+". "+result.explanation());
             } else feedback.setAccessibleText(feedback.getText());
+            var challenge=game.getChallengeSnapshot().orElse(null);
+            if(challenge!=null && (challenge.animation().isPresent() || challenge.remaining().values().stream().anyMatch(n->n>0))) {
+                var texts=new java.util.ArrayList<String>();
+                challenge.remaining().forEach((type,left)->{if(left>0)texts.add(type.label()+" · "+left+" left");});
+                challenge.animation().ifPresent(a->texts.add((a.restoring()?"Restoring ":"Setting up ")+a.type().label()));
+                challengeStatus.setText(String.join(" · ",texts));
+                String icon=challenge.active(ChallengeType.SHUFFLE) || challenge.animation().map(a->a.type()==ChallengeType.SHUFFLE).orElse(false)?"shuffle-arrows":"mutation-core";
+                if(!icon.equals(challengeStatusIcon)){challengeStatus.setGraphic(assets.icon(icon,""));challengeStatusIcon=icon;}
+            } else {challengeStatus.setText("");challengeStatus.setGraphic(null);challengeStatusIcon=null;}
             scenery.draw(); board.draw();
         }
     }
@@ -146,16 +157,32 @@ public final class GameScreen extends BorderPane {
         feedbackClock.observe(game.getAttemptId(),game.getState(),game.getLastResult().orElse(null),game.getRewardNotice().orElse(null));
         effectClock.observe(game.getAttemptId(),game.getState(),game.getActiveEffects(),game.getLastResult().orElse(null),game.getDisplayItem().orElse(null));
     }
-    private MenuViews menus(){return new MenuViews(game,assets,actions,this::requestStartLevel,()->requestStart(true,1));}
-    private void requestStartLevel(int number) {if(game.canSelectLevel(number))requestStart(false,number);}
+    private MenuViews menus(){return new MenuViews(game,assets,actions,this::requestStartLevel,()->requestStart(true,1),type->showChallengeGuide(type,null),this::requestContinue);}
+    private void requestStartLevel(int number) {
+        if(!game.canSelectLevel(number))return;
+        var type=number==3?ChallengeType.MUTATION:number==4?ChallengeType.SHUFFLE:null;
+        if(type!=null && !game.getProfile().tutorialSeen(type))showChallengeGuide(type,()->requestStart(false,number));else requestStart(false,number);
+    }
+    private void requestContinue() {
+        int next=game.getLevel().number()+1;
+        var type=next==3?ChallengeType.MUTATION:next==4?ChallengeType.SHUFFLE:null;
+        if(type!=null && !game.getProfile().tutorialSeen(type))showChallengeGuide(type,game::continueLevel);else game.continueLevel();
+    }
+    private void showChallengeGuide(ChallengeType type,Runnable start) {
+        Button back=button(start==null?"Close":"Back",this::closeModal,false);
+        Button understood=button("Start level",()->{if(game.markTutorialSeen(type)){closeModal();start.run();}},true);
+        var guide=new GameplayOverlay(TeachingViews.challengeTitle(type),"",start==null?new Button[]{back}:new Button[]{back,understood});
+        var panel=(VBox)guide.lookup(".overlay-panel");panel.setMaxWidth(650);panel.getChildren().add(1,TeachingViews.challenge(type,assets));
+        showModal(guide);back.requestFocus();
+    }
     private void requestStart(boolean infinite,int number) {
         if(infinite && !game.canStartInfinite())return;
         Runnable start=()->{if(infinite)game.startInfinite();else game.startLevel(number);};
         if(hospitalExplained || (!infinite && number!=1)){start.run();return;}
         Button back=button("Back",this::closeModal,false);
-        Button understood=button("Understood",()->{hospitalExplained=true;closeModal();start.run();},true);
+        Button understood=button("Start level",()->{hospitalExplained=true;closeModal();start.run();},true);
         understood.setId("hospital-understood");
-        var guide=new GameplayOverlay("Hospital safety","",back,understood);
+        var guide=new GameplayOverlay("Before you sort at the hospital","",back,understood);
         var panel=(VBox)guide.lookup(".overlay-panel");
         panel.getChildren().add(1,MenuViews.hospitalSafetyGuide());
         panel.setMaxWidth(620);
@@ -222,7 +249,9 @@ public final class GameScreen extends BorderPane {
         }
         controlHint = label("Release keys between actions · Esc pauses", "control-hint");
         // A brief acquisition replaces the hint in one fixed slot; controls never move.
-        StackPane noticeSlot=new StackPane(controlHint,rewardToast);
+        StackPane rewardSlot=new StackPane(controlHint,rewardToast);rewardSlot.setMinHeight(36);rewardSlot.setPrefHeight(36);rewardSlot.setMaxHeight(36);
+        challengeStatus=label("","control-hint");challengeStatus.setAlignment(Pos.CENTER);challengeStatus.setMinHeight(44);challengeStatus.setPrefHeight(44);challengeStatus.setMaxHeight(44);challengeStatus.setMaxWidth(Double.MAX_VALUE);challengeStatusIcon=null;
+        VBox noticeSlot=new VBox(rewardSlot,challengeStatus);noticeSlot.setMinHeight(80);noticeSlot.setPrefHeight(80);noticeSlot.setMaxHeight(80);
         VBox footer = new VBox(2, feedback, controls, noticeSlot);
         footer.getStyleClass().add("gameplay-footer"); footer.setAlignment(Pos.CENTER);
         VBox left = new VBox(6, board, footer); left.setMinWidth(0);
@@ -231,15 +260,14 @@ public final class GameScreen extends BorderPane {
         gameplay.setCenter(assembly);
     }
     private void showReview() {
-        VBox content = new VBox(16, label("Review Mistakes", "title"));
-        for (Mistake mistake : game.getMistakes()) {
-            VBox card = new VBox(6, label(mistake.itemName(), "card-title"),
-                paragraph("Selected: " + mistake.selectedCategory().getLabel() + " · Correct: " + mistake.correctCategory().getLabel()),
-                paragraph(mistake.explanation()));
-            card.getStyleClass().add("learning-card"); content.getChildren().add(card);
-        }
-        content.getChildren().add(button("Back", game::closeReview, false));
-        setCenter(scroll(content));
+        VBox content = new VBox(16, label("Learn for your next run", "title"), paragraph(ItemLessons.COLLECTION_NOTE));
+        content.setAlignment(Pos.TOP_CENTER);content.setFillWidth(true);
+        if(game.getMistakes().isEmpty())content.getChildren().add(paragraph("No mistakes to review. Nice sorting!"));
+        for (Mistake mistake : game.getMistakes()) content.getChildren().add(TeachingViews.review(mistake,assets));
+        BorderPane page=new BorderPane(scroll(content));
+        page.setBottom(button("Back",game::closeReview,false));
+        BorderPane.setMargin(page.getBottom(),new Insets(12,0,0,0));
+        setCenter(page);
     }
     private void showHighScores() { setCenter(menus().scores()); }
     private void showCelebration(boolean preview) {
@@ -268,8 +296,8 @@ public final class GameScreen extends BorderPane {
     private void showLearning() { presentation=null;setCenter(menus().learning()); }
     private void showCompletion() {
         setCenter(centered(new VBox(20, label("CAMPAIGN COMPLETE", "eyebrow"),
-            label("Five places. Better habits.", "title"), label("Final score  " + game.getScore(), "hero"),
-            paragraph("You completed all five settings and their learning cards.\nKeep checking local disposal rules beyond the game."),
+            label("All five places cleared!", "title"), label("Final score  " + game.getScore(), "hero"),
+            paragraph("You finished the campaign. You can replay any level or try Infinite Mode."),
             button("Return to menu", game::returnToMenu, true))));
     }
     private Button button(String text, Runnable action, boolean primary) {
@@ -288,7 +316,7 @@ public final class GameScreen extends BorderPane {
         return new StackPane(content);
     }
     private ScrollPane scroll(VBox content) {
-        content.setPadding(new Insets(20)); content.setMaxWidth(850);
+        content.setPadding(new Insets(20)); content.setMaxWidth(1090);
         StackPane wrapper = new StackPane(content); wrapper.setAlignment(Pos.TOP_CENTER);
         ScrollPane scroll = new ScrollPane(wrapper); scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); return scroll;
@@ -364,21 +392,52 @@ public final class GameScreen extends BorderPane {
             g.setStroke(Color.web("#ffffff", .28)); g.setLineWidth(1);
             for (int i = 1; i < 4; i++) g.strokeLine(i * laneWidth, 0, i * laneWidth, height - 214);
             bins.resizeRelocate(0, height - 214, width, 210);
-            var item = game.getDisplayItem().orElse(null);
+            var challenge=game.getChallengeSnapshot().orElse(null);
+            var item = challenge!=null && challenge.animation().isPresent()?null:game.getDisplayItem().orElse(null);
+            if(challenge!=null) {
+                var animation=challenge.animation().orElse(null);
+                for(int category=0;category<4;category++) {
+                    var type=WasteType.values()[category];double lane=challenge.order().indexOf(type),raise=0;
+                    binLabels[category].setAccessibleText(((int)lane+1)+" "+type.getLabel());
+                    if(animation!=null && animation.type()==ChallengeType.SHUFFLE) {
+                        double f=animation.fraction(),stagingLane=category%2==0?.5:2.5;
+                        double lift=category<2?-Math.min(120,Math.max(0,height-214-8)):0;
+                        if(f<.5){lane=animation.from().indexOf(type)+(stagingLane-animation.from().indexOf(type))*f*2;raise=lift*f*2;}
+                        else {lane=stagingLane+(animation.to().indexOf(type)-stagingLane)*(f-.5)*2;raise=lift*(2-2*f);}
+                    }
+                    binLabels[category].setTranslateX(Math.rint((lane-category)*laneWidth/2)*2);binLabels[category].setTranslateY(Math.rint(raise/2)*2);
+                }
+                boolean mutation=challenge.active(ChallengeType.MUTATION) || (animation!=null && animation.type()==ChallengeType.MUTATION);
+                if(mutation) {
+                    double fraction=animation!=null && animation.type()==ChallengeType.MUTATION?(animation.restoring()?1-animation.fraction():animation.fraction()):1;
+                    double lineY=Math.floor(10+.4*Math.max(0,height-214-122));g.setFill(Color.web(challenge.remaining().getOrDefault(ChallengeType.MUTATION,0)<=3 && challenge.remaining().getOrDefault(ChallengeType.MUTATION,0)%2==0?"#bb817d":"#ee887b"));
+                    g.setStroke(Color.web("#102333"));g.setLineWidth(6);g.strokeLine(16,lineY+2,Math.max(16,width*fraction-16),lineY+2);
+                    for(int x=16;x<width*fraction-16;x+=12)g.fillRect(x,lineY+((x/12)%2),12,4);
+                    assets.image("/assets/ui/arcade/mutation-core.png").ifPresent(im->{g.setImageSmoothing(false);g.drawImage(im,4,lineY-12,24,24);});
+                }
+            }
+            if(challenge==null)for(int i=0;i<4;i++){var label=binLabels[i];label.setTranslateX(0);label.setTranslateY(0);label.setAccessibleText((i+1)+" "+WasteType.values()[i].getLabel());}
             for (int i = 0; i < 4; i++) {
                 var result = feedbackClock.highlighted();
-                boolean wrong = result != null;
+                boolean wrong = result != null && game.getState()!=GameState.CHALLENGE;
+                int left=challenge==null?0:challenge.remaining().getOrDefault(ChallengeType.SHUFFLE,0);
+                binLabels[i].setStyle(left>0 && left<=3 && left%2==1 && !wrong?"-fx-border-color: #a69869;":"");
                 binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("incorrect"), wrong && result.selectedCategory().ordinal() == i);
                 binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("answer"), wrong && result.correctCategory().ordinal() == i);
             }
-            for(int i=0;i<4;i++) if(binArt[i]!=null) AssetManager.fitSprite(binArt[i],laneWidth-18,144);
+            double binSize=challenge!=null && challenge.animation().filter(a->a.type()==ChallengeType.SHUFFLE).isPresent()
+                ?144-48*Math.sin(Math.PI*challenge.animation().orElseThrow().fraction()):144;
+            for(int i=0;i<4;i++) if(binArt[i]!=null) AssetManager.fitSprite(binArt[i],laneWidth-18,binSize);
             itemView.setVisible(item!=null);
             double fallingHeight=Math.max(0,bins.getLayoutY());
-            if (item == null) { effects.draw(width,fallingHeight,null,null);return; }
+            if (item == null) { itemView.showMutationCue(false); for(var label:binLabels)label.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("selected"),false); effects.draw(width,fallingHeight,null,null);return; }
             itemView.show(item,width,Math.max(100,height-214));
+            itemView.showMutationCue(challenge!=null && challenge.active(ChallengeType.MUTATION)
+                    && game.getActiveItem().isPresent() && !item.transformed()
+                    && item.y()<challenge.mutationThreshold());
             effects.draw(width,fallingHeight,itemView.objectBounds(),itemView.nameBounds());
             for (int i = 0; i < 4; i++) {
-                binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("selected"), i == item.column());
+                binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("selected"), i == game.getBins().get(item.column()).type().ordinal());
             }
         }
 

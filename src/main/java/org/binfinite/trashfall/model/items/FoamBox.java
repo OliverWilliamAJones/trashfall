@@ -9,6 +9,6 @@ public final class FoamBox extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
     @Override public String getSortingExplanation() {
-        return "EPS foam is excluded from our ordinary recycling. Check for specialist collection.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

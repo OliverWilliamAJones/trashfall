@@ -1,5 +1,7 @@
 # TrashFall
 
+Version 1.1.0 · [Release notes](docs/output/release-notes-1.1.0.md) · [Readability verification](docs/readability-polish.md)
+
 TrashFall is Team Binfinite’s Java OOP waste-sorting game. Move one falling item between four fixed columns and drop it into the correct bin. The JavaFX interface and console version share the same graphics-free engine.
 
 ## Play the Windows application
@@ -50,6 +52,8 @@ High Scores ranks the top five successful attempts per level and continuous full
 Clearing levels saves unlocks locally. Previously unlocked levels remain replayable. Selecting a level starts with score 0; Continue carries score forward, and retry restores the failed level’s starting score. Read the learning cards before advancing. Clearing all five unlocks Infinite Mode: mixed settings, capped speed increases, continuous cleanup cycles, and a separate best score. Developer mode bypasses its lock. See [Infinite rules](docs/infinite-mode.md).
 
 These are simplified teaching categories. Actual disposal follows local or facility rules; batteries and infectious clinical waste require different real collection systems. See the [educational sources](docs/educational-sources.md).
+
+How to Play includes a 38-item illustrated guide. Mall introduces Mutation Line; Beach introduces Bin Shuffle; City and Infinite allow overlap. Watch correct sorts left and follow the live item/bin labels. [Challenge rules and speed tuning](docs/challenges-and-item-guide.md).
 
 The home Settings gear offers separate confirmed resets for progress or high scores, affecting only the active normal/developer profile. [Area items, safety guidance and reset details](docs/area-items-and-settings.md).
 

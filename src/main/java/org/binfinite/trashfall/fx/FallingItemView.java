@@ -9,13 +9,14 @@ import org.binfinite.trashfall.model.ItemView;
 final class FallingItemView extends Pane {
     private final AssetManager assets;
     private final Label name = new Label();
+    private final javafx.scene.canvas.Canvas mutationCue = new javafx.scene.canvas.Canvas();
     private ImageView sprite;
     private String id;
     FallingItemView(AssetManager assets) {
         this.assets=assets;setMouseTransparent(true);setManaged(false);
         name.getStyleClass().add("floating-item-name");name.setWrapText(true);
         name.setManaged(false);name.setMouseTransparent(true);getChildren().add(name);
-        getStyleClass().add("falling-item-view");
+        getStyleClass().add("falling-item-view");mutationCue.setManaged(false);mutationCue.setMouseTransparent(true);mutationCue.setId("mutation-item-cue");getChildren().add(mutationCue);
     }
     void show(ItemView item, double width, double playableHeight) {
         resizeRelocate(0,0,width,playableHeight);
@@ -50,6 +51,19 @@ final class FallingItemView extends Pane {
         double h=name.prefHeight(labelWidth);
         double ly=clamp(y+(objectHeight-h)/2,8,playableHeight-h-8);
         name.resizeRelocate(Math.floor(lx),Math.floor(ly),Math.ceil(labelWidth),Math.ceil(h));
+    }
+    /** Small square corner marks stay distinct from Shield's mint silhouette. No image work per frame. */
+    void showMutationCue(boolean visible) {
+        mutationCue.setVisible(visible);if(!visible)return;
+        var bounds=objectBounds();double w=Math.ceil(bounds.getWidth()+12),h=Math.ceil(bounds.getHeight()+12);
+        mutationCue.setWidth(w);mutationCue.setHeight(h);mutationCue.relocate(Math.floor(bounds.getMinX()-6),Math.floor(bounds.getMinY()-6));
+        var g=mutationCue.getGraphicsContext2D();g.clearRect(0,0,w,h);
+        for(int corner=0;corner<4;corner++) {
+            boolean right=corner%2==1,bottom=corner>=2;double x=right?w-3:0,y=bottom?h-3:0;
+            g.setFill(javafx.scene.paint.Color.web("#0b1a29"));g.fillRect(right?w-14:0,y,14,3);g.fillRect(x,bottom?h-14:0,3,14);
+            g.setFill(javafx.scene.paint.Color.web("#ffb39d"));g.fillRect(right?w-12:1,bottom?h-3:1,11,2);g.fillRect(right?w-3:1,bottom?h-12:1,2,11);
+            g.setFill(javafx.scene.paint.Color.web("#fff1cf"));g.fillRect(right?w-5:3,bottom?h-5:3,2,2);
+        }
     }
     private static double clamp(double value,double low,double high){return Math.max(low,Math.min(value,high));}
     /** Read-only rendered bounds for decorative effects; logical movement is unchanged. */

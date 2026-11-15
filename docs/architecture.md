@@ -9,7 +9,7 @@ The same `GameEngine` serves the console and JavaFX. Front ends translate user a
 | WasteType | Four category values and readable labels |
 | Movable | Graphics-free `update(deltaSeconds)` contract |
 | Trash | Abstract item identity, validated column, normalized y and base speed |
-| 23 item subclasses | Specific name, category and short sorting explanation |
+| 38 item subclasses | Specific name, category and short sorting explanation |
 | TrashBin | Fixed column/type; `accepts(Trash)` asks the item's category |
 | Player | Private HP, score, combo; controlled correct/wrong/reset operations |
 | LevelConfig | Immutable level number, theme, target, fall time, item IDs and facts |
@@ -130,4 +130,18 @@ The [power-up refinement](powerup-refinement.md) splits the raised title from th
 The ten area-specific subclasses reuse Trash movement and override the same category/explanation contract as existing items. StandardLevels changes pool membership and adds necessary facts; selection, landing, timing and score algorithms remain unchanged. `MenuViews` requests level entry through GameScreen so a first-entry safety explanation can appear before Hospital or Infinite starts, without adding a gameplay state or spawning early. See [area items and Settings](area-items-and-settings.md).
 
 
-The [V3 litter/copy revision](litter-and-copy-polish.md) keeps SceneScenery as the single renderer for play/review/celebration/Infinite. Its authored data changes IDs/coordinates/order and its canvas-size calculation follows source-image scaling. It owns no random source or clock. MenuViews formats the shared four-line safety string as bullets; the console prints the same lines. Configuration/item edits change explanatory strings only, independently audited against the starting source.
+The [V3 litter/copy revision](litter-and-copy-polish.md) keeps SceneScenery as the single renderer for play/review/celebration/Infinite. Its authored data changes IDs/coordinates/order and its canvas-size calculation follows source-image scaling. It owns no random source or clock. MenuViews formats the shared safety guidance as bullets; the console prints the same lines. Configuration/item edits change explanatory strings only, independently audited against the starting source.
+
+
+### Challenges
+
+ChallengeScheduler is a pure graphics-free helper with injected per-type and queue-order randomness. It exposes immutable remaining-count/order/animation snapshots and owns correct-event opportunities and transition queues. GameEngine owns and advances it in the explicit CHALLENGE state, resolving its queue before spawn or completion. JavaFX reads its immutable snapshots. Infinite speed already reads the new completed-background counter, which increments at the cleanup target before hold/transition.
+
+ProgressProfile also owns two optional tutorial-seen flags. ProgressRepository reads absent flags as false without changing version1/version2 completion semantics. GameEngine controls explicit acknowledgement and warns nonfatally on save failure. First-use UI gates cover level selection and campaign advancement; on-demand buttons do not acknowledge. Review uses captured stable item IDs and Shield status and does not reconstruct identity from a label.
+
+
+The challenge integration adds validated Trash.continueFallFrom for a fresh replacement with identical lane/base speed, retaining exact normalized position. A monotonic engine item token is unchanged by replacement. GameEngine.getBins now returns immutable physical-lane mappings. GameController consumes inputs in CHALLENGE, and the existing frame loop advances only its animation path there. Presentation clocks preserve acquisition/effect identity while frozen. Native bin groups are category identities translated through staged paths, keeping sprites and labels together; mapping commits only in the engine.
+
+### Educational presentation
+
+ItemLessons loads immutable why/safety metadata from UTF-8 resources by stable ID. Concrete Trash subclasses still override category and explanation contracts; explanations delegate to this source. Guide and Review use the same lesson. Review retains the real landing identity/categories and Shield flag; no name matching or synthetic history is used. TeachingViews shares bullet layouts between Help and mechanic modals and lays out review portraits/comparisons. ItemView now includes the engine-owned transformed flag; FallingItemView draws warning corners only for active, untransformed items above the unchanged .40 crossing.

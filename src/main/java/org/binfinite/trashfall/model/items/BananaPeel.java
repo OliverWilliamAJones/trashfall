@@ -9,6 +9,6 @@ public final class BananaPeel extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.BIODEGRADABLE; }
     @Override public String getSortingExplanation() {
-        return "Fruit peels can go to a suitable compost or organics collection.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

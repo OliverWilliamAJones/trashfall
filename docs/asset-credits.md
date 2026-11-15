@@ -39,3 +39,21 @@ The transparent shield, snow, gold-border and plaque PNGs under assets/effects a
 ## Area-item additions
 
 Ten approved project sprites were supplied with the Area Items v1 package: used syringe, contaminated glove, worksheet, broken crayons, paper bag, foam box, fishing line, broken flip-flop, street mask and cold cigarette butt. Their individual 112×112 PNGs are bundled unchanged. No third-party pack or additional license is asserted for these supplied additions. Existing credits and license notices remain in place. See [asset hashes](audits/area-item-assets.json).
+
+
+## Approved location-item expansion
+
+Fifteen additional 112×112 PNGs were supplied in the approved New Location Items v1 pack. The pack records generated project artwork exported on a 56px logical grid with nearest-neighbor scaling. Runtime files are copied unchanged; source images, preview sheets and exporter scripts were not imported. See [verified hashes](audits/new-location-item-assets.json). Existing notices remain unchanged.
+
+
+## Challenge icons
+
+The supplied approved Challenge Expansion v1 icons mutation-core, shuffle-arrows and mechanic-alert are bundled unchanged as64×64 project PNGs, normally drawn at24–32px without smoothing. Their [hash manifest](audits/challenge-icon-assets.json) matches the supplied validation. Line, status, paths and timing are code-native; no reference screenshots, generated masters or export scripts were imported. Existing genuine license notices remain unchanged.
+
+## Active readability font — Jersey 20
+
+Jersey 20 Regular, Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey). SIL Open Font License 1.1. Official unmodified static cut and full copyright/license are bundled in assets/fonts; packaging also copies Jersey20-OFL.txt into the top-level licenses folder. No system font installation or runtime download is used. Prior Pixelify files and genuine notices remain.
+
+Official distribution: https://github.com/google/fonts/tree/main/ofl/jersey20
+
+Downloaded 15 November 2026 from raw.githubusercontent.com/google/fonts/main/ofl/jersey20/Jersey20-Regular.ttf and OFL.txt. Font SHA256: 76670D7E8826860E3D2F2846B88BC1652135B8D54B6ADFA5A87649B9FA4BD3B4. License SHA256: 436D5836064CEC796C7DDDE6FB4FAEABDB6F2F17443A24A30D0C38B75D13F922. No font-generation tool or conversion was used. [Comparison and inspection](readability-polish.md).

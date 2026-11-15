@@ -111,7 +111,7 @@ class LitterPolishGuiTest {
         root.applyCss();if(root instanceof javafx.scene.Parent parent)parent.layout();
         for(var n:root.lookupAll(".label"))if(n instanceof Label label && label.isVisible() && label.getWidth()>0 && label.getHeight()>0) {
             var rendered=label.lookup(".text");if(rendered instanceof javafx.scene.text.Text text)assertEquals(label.getText(),text.getText(),"No truncated copy: "+label.getText());
-            assertTrue(label.getFont().getFamily().contains("Pixelify"),label.getText());
+            assertTrue(label.getFont().getFamily().equals("Jersey 20"),label.getText());
         }
     }
     private void save(WritableImage image,String name) {

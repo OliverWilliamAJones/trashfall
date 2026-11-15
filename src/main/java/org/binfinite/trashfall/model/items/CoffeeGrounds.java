@@ -9,6 +9,6 @@ public final class CoffeeGrounds extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.BIODEGRADABLE; }
     @Override public String getSortingExplanation() {
-        return "Coffee grounds can be composted. This item has no plastic or metal pod.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

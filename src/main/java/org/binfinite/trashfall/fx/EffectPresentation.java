@@ -17,7 +17,7 @@ final class EffectPresentation {
 
     void observe(int attemptId, GameState state, List<ActiveEffect> effects, SortResult result, ItemView landed) {
         if(attemptId!=attempt) { clear(); attempt=attemptId; }
-        if(state!=GameState.RUNNING && state!=GameState.FEEDBACK && state!=GameState.PAUSED) { clear();return; }
+        if(state!=GameState.RUNNING && state!=GameState.CHALLENGE && state!=GameState.FEEDBACK && state!=GameState.PAUSED) { clear();return; }
         active=effects.stream().map(ActiveEffect::type).collect(Collectors.toUnmodifiableSet());
         if(result!=observedSort) {
             observedSort=result;

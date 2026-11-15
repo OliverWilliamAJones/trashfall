@@ -18,6 +18,7 @@ classDiagram
         +move(int direction)
         +update(double deltaSeconds)
         +hardDrop()
+        +continueFallFrom(Trash previous)
         +getCorrectBinType() WasteType
         +getSortingExplanation() String
     }
@@ -45,6 +46,21 @@ classDiagram
     Trash <|-- BrokenFlipFlop
     Trash <|-- StreetMask
     Trash <|-- ColdCigaretteButt
+    Trash <|-- ContaminatedIvBag
+    Trash <|-- ExpiredMedicine
+    Trash <|-- MedicineCarton
+    Trash <|-- PaperNotebook
+    Trash <|-- BrokenPlasticRuler
+    Trash <|-- PencilShavings
+    Trash <|-- ThermalReceipt
+    Trash <|-- Shoebox
+    Trash <|-- BrokenPlasticHanger
+    Trash <|-- BrokenSandSpade
+    Trash <|-- SunscreenBottle
+    Trash <|-- CoconutHusk
+    Trash <|-- PaperFlyer
+    Trash <|-- BrokenUmbrella
+    Trash <|-- DiscardedVape
     class WasteType {
         <<enumeration>>
         BIODEGRADABLE
@@ -98,6 +114,7 @@ classDiagram
     SortResult --> WasteType
     class ItemView {
         <<record>>
+        +transformed() boolean
         +id() String
         +name() String
         +column() int
@@ -112,6 +129,7 @@ classDiagram
         CLEANUP_REVIEW
         CLEANUP_PREVIEW
         RUNNING
+        CHALLENGE
         PAUSED
         FEEDBACK
         LEVEL_COMPLETE
@@ -137,6 +155,9 @@ classDiagram
         +startLevel(int number) boolean
         +showLevelSelection()
         +showHelp()
+        +getChallengeSnapshot() Optional~ChallengeSnapshot~
+        +configureChallengeRandoms(Random mutation, Random shuffle, Random order, Random replacement)
+        +markTutorialSeen(ChallengeType type) boolean
         +getProfile() ProgressProfile
         +resetProgress() boolean
         +clearHighScores() boolean
@@ -172,6 +193,9 @@ classDiagram
     GameEngine ..> StandardLevels
     class ProgressProfile {
         <<record>>
+        +mutationTutorialSeen() boolean
+        +shuffleTutorialSeen() boolean
+        +seeTutorial(ChallengeType type) ProgressProfile
         +completed() Set
         +completedLevels() int
         +isAvailable(int level) boolean
@@ -194,6 +218,8 @@ classDiagram
     }
     class Mistake {
         <<record>>
+        +itemId() String
+        +shieldProtected() boolean
         +itemName() String
         +selectedCategory() WasteType
         +correctCategory() WasteType
@@ -255,6 +281,9 @@ classDiagram
         ~release(KeyCode key)
         ~screenChanged()
     }
+    class ItemGuideView
+    MenuViews --> ItemGuideView
+    ItemGuideView --> TrashCatalog
     class MenuViews {
         ~hospitalSafetyGuide() VBox
         ~selection() Node
@@ -346,11 +375,34 @@ classDiagram
     class InfiniteConfig {
         <<record>>
         +standard() InfiniteConfig
-        +tier(int totalCorrect) int
-        +fallSeconds(int totalCorrect) double
+        +tier(int backgroundsCleared) int
+        +fallSeconds(int backgroundsCleared) double
     }
+    class ChallengeType {
+        <<enumeration>>
+        MUTATION
+        SHUFFLE
+    }
+    class ChallengeSnapshot {
+        <<record>>
+        +remaining() Map
+        +animation() Optional
+        +order() List
+    }
+    class ChallengeScheduler {
+        +correctLanding(int totalCorrect, int backgroundsCleared, double baseFallSeconds, boolean terminal)
+        +advance(double seconds)
+        +snapshot() ChallengeSnapshot
+        +busy() boolean
+    }
+    GameEngine *-- ChallengeScheduler
+    GameEngine ..> ChallengeSnapshot
+    GameScreen ..> ChallengeSnapshot
+    ChallengeScheduler --> ChallengeType
+    ChallengeScheduler ..> ChallengeSnapshot
     class InfiniteSnapshot {
         <<record>>
+        +backgroundsCleared() int
         +sceneOrdinal() int
         +cleanupTarget() int
         +phase() CleanupPhase
@@ -412,4 +464,20 @@ classDiagram
     PlayfieldEffects *-- SnowField
     PlayfieldEffects ..> PixelFrame
     RaisedEffectTitle ..> PixelFrame
+    class ItemLessons {
+        +forId(String id) Lesson
+        +ids() Set
+    }
+    class Lesson {
+        <<record>>
+        +why() String
+        +hazardSafetyTip() Optional
+    }
+    class TeachingViews
+    ItemLessons ..> Lesson
+    Trash ..> ItemLessons : concrete explanations
+    ItemGuideView ..> ItemLessons
+    TeachingViews ..> ItemLessons
+    GameScreen ..> TeachingViews
+    MenuViews ..> TeachingViews
 ```

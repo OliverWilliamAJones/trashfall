@@ -14,11 +14,10 @@ import java.util.Optional;
 /** Resources are optional and loaded from the classpath, never from personal file paths. */
 public final class AssetManager {
     public AssetManager() {
-        for (String name : new String[]{"Regular", "Bold"}) {
-            try (var font = getClass().getResourceAsStream("/assets/fonts/PixelifySans-" + name + ".ttf")) {
-                if (font != null) javafx.scene.text.Font.loadFont(font, 20);
-            } catch (java.io.IOException failure) { throw new IllegalStateException("Cannot load bundled font", failure); }
-        }
+        try (var font = getClass().getResourceAsStream("/assets/fonts/Jersey20-Regular.ttf")) {
+            if (font == null || javafx.scene.text.Font.loadFont(font, 20) == null)
+                throw new IllegalStateException("Bundled Jersey 20 font is unavailable");
+        } catch (java.io.IOException failure) { throw new IllegalStateException("Cannot load bundled font", failure); }
     }
     static String displayName(String id, String fallback) {
         return switch (id) {

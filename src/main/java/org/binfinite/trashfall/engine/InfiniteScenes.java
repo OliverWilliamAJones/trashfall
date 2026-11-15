@@ -9,7 +9,7 @@ public final class InfiniteScenes {
     private final Random random;
     private final List<LevelConfig> bag = new ArrayList<>();
     private LevelConfig current, incoming;
-    private int ordinal=1, progress;
+    private int ordinal=1, progress, backgroundsCleared;
     private CleanupPhase phase=CleanupPhase.CLEANING;
     private double phaseElapsed;
     public InfiniteScenes(List<LevelConfig> settings, InfiniteConfig config, Random random) {
@@ -26,6 +26,7 @@ public final class InfiniteScenes {
         }
         return bag.removeLast();
     }
+    public int backgroundsCleared(){return backgroundsCleared;}
     public int ordinal(){return ordinal;}
     public int target(){return settings.get(Math.min(ordinal,5)-1).target();}
     public int progress(){return progress;}
@@ -36,14 +37,14 @@ public final class InfiniteScenes {
     public void correct(int spawnedScene) {
         if(phase!=CleanupPhase.CLEANING || spawnedScene!=ordinal) return;
         progress++;
-        if(progress==target()){phase=CleanupPhase.CLEAN_HOLD;phaseElapsed=0;}
+        if(progress==target()){backgroundsCleared++;phase=CleanupPhase.CLEAN_HOLD;phaseElapsed=0;}
     }
     public void update(double seconds) {
         if(!Double.isFinite(seconds) || seconds<0)throw new IllegalArgumentException("Invalid time");
         while(seconds>0 && phase!=CleanupPhase.CLEANING) {
             double duration=phase==CleanupPhase.CLEAN_HOLD ? config.cleanHoldSeconds() : config.transitionSeconds();
             double used=Math.min(seconds,duration-phaseElapsed);phaseElapsed+=used;seconds-=used;
-            if(phaseElapsed>=duration) {
+            if(phaseElapsed>=duration-1e-12) {
                 phaseElapsed=0;
                 if(phase==CleanupPhase.CLEAN_HOLD){incoming=next();phase=CleanupPhase.TRANSITION;}
                 else {current=incoming;incoming=null;ordinal++;progress=0;phase=CleanupPhase.CLEANING;}
@@ -52,6 +53,6 @@ public final class InfiniteScenes {
     }
     public InfiniteSnapshot snapshot(int totalCorrect, double itemFallSeconds) {
         double fraction=phase==CleanupPhase.CLEANING ? 0 : phaseElapsed/(phase==CleanupPhase.CLEAN_HOLD ? config.cleanHoldSeconds() : config.transitionSeconds());
-        return new InfiniteSnapshot(totalCorrect,ordinal,current,Optional.ofNullable(incoming),progress,target(),phase,fraction,config.tier(totalCorrect),itemFallSeconds);
+        return new InfiniteSnapshot(totalCorrect,ordinal,current,Optional.ofNullable(incoming),progress,target(),phase,fraction,config.tier(backgroundsCleared),itemFallSeconds,backgroundsCleared);
     }
 }

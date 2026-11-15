@@ -64,17 +64,20 @@ try {
     $fxJars = @(Get-ChildItem -LiteralPath (Join-Path $stage 'dependencies') -Filter 'javafx-*-win.jar')
     if ($fxJars.Count -ne 3) { throw 'Expected three Windows JavaFX modules (base, graphics, controls). Check the dependency platform.' }
     $fxJars | Copy-Item -Destination $modules
-    Copy-Item -LiteralPath 'target\trashfall-1.0.0.jar' -Destination $inputFolder
+    Copy-Item -LiteralPath 'target\trashfall-1.1.0.jar' -Destination $inputFolder
     $runtime = Join-Path $stage 'runtime'
     & (Join-Path $jdkBin 'jlink.exe') --module-path "$modules;$env:JAVA_HOME\jmods" --add-modules javafx.controls --strip-debug --no-header-files --no-man-pages --output $runtime
     if ($LASTEXITCODE -ne 0) { throw 'jlink failed to build the bundled Java/JavaFX runtime.' }
     Remove-GeneratedDirectory $output
-    & (Join-Path $jdkBin 'jpackage.exe') --type app-image --name TrashFall --app-version 1.0.0 --vendor Binfinite --description 'Five-level waste sorting game' --input $inputFolder --main-jar trashfall-1.0.0.jar --main-class org.binfinite.trashfall.fx.Launcher --runtime-image $runtime --dest $destinationRoot --java-options '--add-modules=javafx.controls' --java-options '--enable-native-access=javafx.graphics'
+    & (Join-Path $jdkBin 'jpackage.exe') --type app-image --name TrashFall --app-version 1.1.0 --vendor Binfinite --description 'Five-level waste sorting game' --input $inputFolder --main-jar trashfall-1.1.0.jar --main-class org.binfinite.trashfall.fx.Launcher --runtime-image $runtime --dest $destinationRoot --java-options '--add-modules=javafx.controls' --java-options '--enable-native-access=javafx.graphics'
     if ($LASTEXITCODE -ne 0) { throw 'jpackage failed. Check the output above.' }
     Copy-Item -LiteralPath 'scripts/run-packaged-dev.ps1' -Destination $output
+    $licenses = Join-Path $output 'licenses'
+    New-Item -ItemType Directory -Force -Path $licenses | Out-Null
+    Copy-Item -LiteralPath 'src/main/resources/assets/fonts/Jersey20-OFL.txt' -Destination $licenses
     $sourceRevision = (& git rev-parse HEAD | Out-String).Trim()
     $sourceDirty = [bool](& git status --porcelain --untracked-files=normal)
-    $appHash = (Get-FileHash -LiteralPath (Join-Path $output 'app\trashfall-1.0.0.jar') -Algorithm SHA256).Hash
+    $appHash = (Get-FileHash -LiteralPath (Join-Path $output 'app\trashfall-1.1.0.jar') -Algorithm SHA256).Hash
     @("Source revision: $sourceRevision", "Uncommitted source changes: $sourceDirty", "Built UTC: $([DateTime]::UtcNow.ToString('o'))", "Application SHA256: $appHash") | Set-Content -LiteralPath (Join-Path $output 'build-info.txt')
     Copy-Item -LiteralPath 'README.md' -Destination $output
     Copy-Item -LiteralPath 'docs' -Destination (Join-Path $output 'docs') -Recurse

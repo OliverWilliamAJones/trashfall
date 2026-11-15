@@ -212,8 +212,8 @@ class GuiSmokeTest {
                     assertEquals(sceneNumber,game.getInfiniteSnapshot().orElseThrow().sceneOrdinal());
                     capture("infinite-hold-"+sceneNumber);
                     var activeBefore=game.getActiveItem().orElseThrow();
-                    game.update(1);screen.render();game.update(.3);screen.render();
-                    assertEquals(activeBefore.id(),game.getActiveItem().orElseThrow().id());assertSame(infiniteBoard,screen.lookup(".board"));
+                    game.update(.1);screen.render();assertEquals(activeBefore.id(),game.getActiveItem().orElseThrow().id());advancePlay(1.2);
+                    assertTrue(game.getActiveItem().isPresent());assertSame(infiniteBoard,screen.lookup(".board"));
                     capture("infinite-transition-"+sceneNumber);
                     var scenery = game.getInfiniteSnapshot().orElseThrow();
                     if(scenery.setting().themeId().equals("school") || scenery.incoming().orElseThrow().themeId().equals("school")) capture("school-infinite-transition");
@@ -224,7 +224,7 @@ class GuiSmokeTest {
                         click("Resume");screen.resize(1040,780);
                     }
                     sort(true); // A fresh generic item stays alive across the incoming boundary.
-                    game.update(.3);screen.render();assertEquals(sceneNumber+1,game.getInfiniteSnapshot().orElseThrow().sceneOrdinal());
+                    advancePlay(.3);assertEquals(sceneNumber+1,game.getInfiniteSnapshot().orElseThrow().sceneOrdinal());
                     assertSame(infiniteBoard,screen.lookup(".board"));assertEquals(0,game.getInfiniteSnapshot().orElseThrow().cleanupProgress());
                     sort(true);assertEquals(0,game.getInfiniteSnapshot().orElseThrow().cleanupProgress());
                 }
@@ -304,18 +304,18 @@ class GuiSmokeTest {
     }
     private void checkHelp() {
         screen.applyCss();screen.layout();
-        var tabs=(javafx.scene.control.TabPane)screen.lookup("#help-tabs");assertEquals(4,tabs.getTabs().size());
-        for(int i=0;i<4;i++){tabs.getSelectionModel().select(i);screen.applyCss();screen.layout();
+        var tabs=(javafx.scene.control.TabPane)screen.lookup("#help-tabs");assertEquals(6,tabs.getTabs().size());
+        for(int i=0;i<6;i++){tabs.getSelectionModel().select(i);screen.applyCss();screen.layout();
             String content=tabs.getTabs().get(i).getContent().toString();assertNotNull(content);capture("help-tab-"+i);
             var scroll=(javafx.scene.control.ScrollPane)tabs.getTabs().get(i).getContent();
             var body=(javafx.scene.layout.VBox)scroll.getContent();
-            String required=new String[]{"Instant drop","local or facility","half speed","closing the window"}[i];
+            String required=new String[]{"Instant drop","local collection","half speed","Appears in:","correct sorts","Closing the window"}[i];
             assertTrue(body.lookupAll(".label").stream().anyMatch(n->n instanceof javafx.scene.control.Label l && l.getText().contains(required)),"Tabs retain full accessible guidance: "+required);
             for(double[] size:new double[][]{{884,661},{1040,780},{1870,1000}}) {
                 screen.resize(size[0],size[1]);screen.applyCss();screen.layout();
                 for(var node:body.lookupAll(".label")) {
                     var label=(javafx.scene.control.Label)node;
-                    assertEquals("Pixelify Sans",label.getFont().getFamily(),label.getText());
+                    assertEquals("Jersey 20",label.getFont().getFamily(),label.getText());
                     assertTrue(label.getFont().getSize()>=16,label.getText());
                 }
                 if(i==1) {
@@ -331,9 +331,9 @@ class GuiSmokeTest {
                     for(var child:demo.getChildren())assertTrue(child.getBoundsInParent().getMaxX()<=demo.getWidth()+1,"Demo contained horizontally");
                 }
                 if(i==2) {
-                    var values=(javafx.scene.layout.GridPane)screen.lookup("#reward-milestones");assertEquals(18,values.getChildren().size());
+                    var values=(javafx.scene.layout.GridPane)screen.lookup("#reward-milestones");assertEquals(12,values.getChildren().size());
                     for(String expected:java.util.List.of("Every 5","Every 6","Every 8","Every 10","Every 12"))
-                        assertTrue(values.getChildren().stream().anyMatch(n->n instanceof javafx.scene.control.Label l && l.getText().equals(expected)));
+                        assertTrue(values.getChildren().stream().anyMatch(n->n instanceof javafx.scene.control.Label l && l.getText().equals(expected+" correct")));
                 }
                 capture("polish-help-"+i+"-"+(int)size[0]);
             }
@@ -376,13 +376,23 @@ class GuiSmokeTest {
         assertEquals(item.name(),label.getAccessibleText(),"Full sorting condition remains accessible");
         board.getChildren().remove(fixture);board.getChildren().add(original);
     }
+    /** Keep play live at the newly approved 1.1s cap while advancing scenery, sorting before landing. */
+    private void advancePlay(double seconds) {
+        while(seconds>1e-10) {
+            if(game.getState()==GameState.CHALLENGE){game.update(100);screen.render();continue;}
+            double step=Math.min(.05,seconds);game.update(step);screen.render();seconds-=step;
+            if(game.getState()==GameState.RUNNING && game.getActiveItem().orElseThrow().y()>.6)sort(true);
+        }
+    }
     private void route(boolean correct) {
-        int column = catalog.create(game.getActiveItem().orElseThrow().id(), 0, 6).getCorrectBinType().ordinal();
+        int column = game.getBins().stream().filter(bin->bin.type()==catalog.create(game.getActiveItem().orElseThrow().id(), 0, 6).getCorrectBinType()).findFirst().orElseThrow().column();
         if (!correct) column = (column + 1) % 4;
         while (game.getActiveItem().orElseThrow().column() < column) game.moveRight();
         while (game.getActiveItem().orElseThrow().column() > column) game.moveLeft();
     }
-    private void sort(boolean correct) { route(correct); game.hardDrop(); screen.render(); }
+    private void sort(boolean correct) { route(correct); game.hardDrop(); screen.render();
+        while(game.getState()==GameState.CHALLENGE)game.update(100);screen.render();
+    }
     private void key(javafx.event.EventType<KeyEvent> type, KeyCode code) {
         Event.fireEvent(scene, new KeyEvent(type, "", "", code, false, false, false, false));
     }
@@ -399,6 +409,8 @@ class GuiSmokeTest {
                 assertTrue(game.getActiveItem().isEmpty(),"Mandatory safety guide precedes sorting");
                 assertEquals(GameState.LEVEL_SELECTION,game.getState());((Button)safety).fire();screen.render();
             }
+            var tutorial=screen.lookupAll(".button").stream().filter(n->n instanceof Button b && b.getText().equals("Start level")).map(n->(Button)n).findFirst();
+            tutorial.ifPresent(b->{assertTrue(game.getActiveItem().isEmpty());b.fire();screen.render();});
         }
     }
     private Button findButton(String text) {
@@ -408,7 +420,7 @@ class GuiSmokeTest {
     }
     private void capture(String name) {
         screen.applyCss(); screen.layout();
-        for(var node:screen.lookupAll(".label"))if(node.isVisible())assertEquals("Pixelify Sans",((javafx.scene.control.Label)node).getFont().getFamily(),node.toString());
+        for(var node:screen.lookupAll(".label"))if(node.isVisible())assertEquals("Jersey 20",((javafx.scene.control.Label)node).getFont().getFamily(),node.toString());
         Node board = screen.lookup(".board");
         if (board != null && screen.lookup(".gameplay-hud") != null) {
             var hud = screen.lookup(".gameplay-hud");

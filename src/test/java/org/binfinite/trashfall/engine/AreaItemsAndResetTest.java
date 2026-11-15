@@ -14,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class AreaItemsAndResetTest {
     @TempDir Path temp;
     private final TrashCatalog catalog=new TrashCatalog();
-    @ParameterizedTest @CsvSource({"used-syringe,HAZARDOUS,sharps","contaminated-glove,HAZARDOUS,Clinical",
-        "worksheet,RECYCLABLE,unlaminated","broken-crayons,RESIDUAL,specialist","paper-bag,RECYCLABLE,uncoated",
-        "foam-box,RESIDUAL,specialist","fishing-line,RESIDUAL,entanglement","broken-flip-flop,RESIDUAL,specialist",
-        "street-mask,RESIDUAL,nonclinical","cold-cigarette-butt,RESIDUAL,cool"})
+    @ParameterizedTest @CsvSource({"used-syringe,HAZARDOUS,sharps","contaminated-glove,HAZARDOUS,blood",
+        "worksheet,RECYCLABLE,plastic coating","broken-crayons,RESIDUAL,wax","paper-bag,RECYCLABLE,uncoated",
+        "foam-box,RESIDUAL,polystyrene","fishing-line,RESIDUAL,tangle","broken-flip-flop,RESIDUAL,flexible",
+        "street-mask,RESIDUAL,nonclinical","cold-cigarette-butt,RESIDUAL,cold"})
     void newItemsUseFreshPolymorphicContracts(String id,WasteType type,String condition) {
         Trash a=catalog.create(id,0,6),b=catalog.create(id,0,6);
         assertEquals(type,a.getCorrectBinType());assertTrue(a.getSortingExplanation().contains(condition));
@@ -26,13 +26,13 @@ class AreaItemsAndResetTest {
     }
     @Test void exactPoolsCategoriesExclusiveAdditionsAndUnchangedBalance() {
         List<List<String>> expected=List.of(
-            List.of("used-syringe","food-scrap","plastic-bottle","contaminated-glove","snack-wrapper","contaminated-dressing"),
-            List.of("banana-peel","dry-leaf","worksheet","plastic-bottle","snack-wrapper","battery","broken-crayons"),
-            List.of("coffee-grounds","food-scrap","aluminum-can","paper-bag","snack-wrapper","foam-box","discarded-electronics"),
-            List.of("banana-peel","dry-leaf","fishing-line","aluminum-can","broken-flip-flop","battery"),
-            List.of("dry-leaf","coffee-grounds","newspaper","street-mask","aluminum-can","cold-cigarette-butt","ceramic-cup","battery","discarded-electronics"));
-        var levels=StandardLevels.all();assertEquals(23,catalog.ids().size());assertTrue(catalog.ids().contains("cardboard-box"));
-        assertEquals(List.of(6,7,7,6,9),levels.stream().map(l->l.itemIds().size()).toList());
+            List.of("contaminated-iv-bag","expired-medicine","medicine-carton","used-syringe","food-scrap","plastic-bottle","contaminated-glove","snack-wrapper","contaminated-dressing"),
+            List.of("paper-notebook","broken-plastic-ruler","pencil-shavings","banana-peel","dry-leaf","worksheet","plastic-bottle","snack-wrapper","battery","broken-crayons"),
+            List.of("thermal-receipt","shoebox","broken-plastic-hanger","coffee-grounds","food-scrap","aluminum-can","paper-bag","snack-wrapper","foam-box","discarded-electronics"),
+            List.of("broken-sand-spade","sunscreen-bottle","coconut-husk","banana-peel","dry-leaf","fishing-line","aluminum-can","broken-flip-flop","battery"),
+            List.of("paper-flyer","broken-umbrella","discarded-vape","dry-leaf","coffee-grounds","newspaper","street-mask","aluminum-can","cold-cigarette-butt","ceramic-cup","battery","discarded-electronics"));
+        var levels=StandardLevels.all();assertEquals(38,catalog.ids().size());assertTrue(catalog.ids().contains("cardboard-box"));
+        assertEquals(List.of(9,10,10,9,12),levels.stream().map(l->l.itemIds().size()).toList());
         assertEquals(List.of(15,25,30,40,50),levels.stream().map(LevelConfig::target).toList());
         assertEquals(List.of(6.0,5.0,4.0,3.3,2.7),levels.stream().map(LevelConfig::fallSeconds).toList());
         for(int i=0;i<5;i++) {
@@ -46,7 +46,7 @@ class AreaItemsAndResetTest {
         for(int level=1;level<=5;level++) {
             var a=seeded();var b=seeded();a.startLevel(level);b.startLevel(level);String previous=null;
             int size=a.getLevel().itemIds().size();
-            for(int round=0;round<2;round++) {
+            for(int round=0;round<1;round++) {
                 Set<String> seen=new HashSet<>();
                 for(int i=0;i<size;i++) {
                     var item=a.getActiveItem().orElseThrow();assertEquals(item,b.getActiveItem().orElseThrow());
@@ -54,7 +54,7 @@ class AreaItemsAndResetTest {
                 }
                 assertEquals(Set.copyOf(a.getLevel().itemIds()),seen);
             }
-            assertEquals(size*2,a.getProgress());assertEquals(3,a.getHp());assertEquals(a.getScore(),b.getScore());
+            assertEquals(size,a.getProgress());assertEquals(3,a.getHp());assertEquals(a.getScore(),b.getScore());
         }
     }
     @Test void progressResetPersistsButKeepsScoresAndAllowsFirstClearAgain() throws Exception {
@@ -103,7 +103,9 @@ class AreaItemsAndResetTest {
     }
     private GameEngine seeded() {return new GameEngine(StandardLevels.all(),catalog,new Random(42),new Random(2),new Random(3),InfiniteConfig.standard(),new ProgressProfile(5));}
     private void sort(GameEngine game) {
-        int lane=catalog.create(game.getActiveItem().orElseThrow().id(),0,6).getCorrectBinType().ordinal();
+        int lane = game.getBins().stream().filter(bin->bin.type()==catalog.create(game.getActiveItem().orElseThrow().id(),0,6).getCorrectBinType()).findFirst().orElseThrow().column();
         while(game.getActiveItem().orElseThrow().column()<lane)game.moveRight();while(game.getActiveItem().orElseThrow().column()>lane)game.moveLeft();game.hardDrop();
+
+        while(game.getState()==GameState.CHALLENGE)game.update(100);
     }
 }

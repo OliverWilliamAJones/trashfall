@@ -18,7 +18,7 @@ final class FeedbackPresentation {
 
     void observe(int attemptId, GameState state, SortResult result, RewardNotice notice) {
         if (attempt != attemptId) { clear(); attempt = attemptId; }
-        if (state != GameState.RUNNING && state != GameState.FEEDBACK && state != GameState.PAUSED) {
+        if (state != GameState.RUNNING && state != GameState.CHALLENGE && state != GameState.FEEDBACK && state != GameState.PAUSED) {
             clear(); return;
         }
         // The engine retains the same immutable result object until another landing.

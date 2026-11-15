@@ -9,6 +9,6 @@ public final class BrokenFlipFlop extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
     @Override public String getSortingExplanation() {
-        return "Damaged footwear is excluded from our ordinary recycling. Try repair or specialist collection.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

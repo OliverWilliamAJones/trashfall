@@ -1,5 +1,13 @@
 # Verification record
 
+## Continued challenge work — unfinished
+
+Speed stage: InfiniteModeTest14 and AreaItemsAndResetTest18 passed, followed by affected GameEngineTest23 and new BackgroundSpeedTest2 after correcting the long-bag fixture for expanded pools. Scheduler helper: six tests passed; live challenge engine/presentation integration remains pending. Review: GameplayFlowTest4 and LearningReviewGuiTest1 passed with in-memory data. Optional tutorial storage: TutorialProgressTest3, ProgressTest7 and AreaItemsAndResetTest18 passed using temporary files. Full final regression, representative capture inspection, packaging and ZIP remain pending until the entire request is complete. No real player saves were read/reset for these checks.
+
+## Item-guide/content foundation — 15 November 2026 (unfinished revision)
+
+On feature/challenges-and-item-guide, 34 focused checks passed: 15 item factory/category/exclusive-pool cases, 18 item/reset regressions and one real-window catalog coverage/layout check. All 124 targeted protected hashes and 15 supplied sprite hashes match. No real profiles used. Full challenge implementation, full regression and final packaging remain pending; see [status](challenges-and-item-guide.md). This entry does not certify the whole requested revision.
+
 ## V3 litter and concise copy — 31 October 2026
 
 Started clean at 1663c87; feature/litter-and-copy-polish preserves 182 protected full-file hashes and eleven independently compared nontext sources. Approved V3 Hospital/School corrections, City road placement, 72px source-scaled litter and sixteen-piece/four-group mixes are implemented. One Mall bag moves to exposed floor after the normal-layout crop check found all signature centers hidden. Twenty focused unit cases and five focused/existing GUI suites passed; only affected checks were repeated after fixture fixes and that placement change. No real save was used, no full campaign was replayed and no reference composite became a runtime background. The unchanged standard packaging script supplies final core regression/build; the handoff reports its actual outcome and isolated startup. [Audit, implementation, captures and limitations](litter-and-copy-polish.md).
@@ -164,3 +172,15 @@ Started clean at 5f0358b on feature/gameplay-help-polish, then created feature/p
 ## Raised title, snow and border refinement — 2026-10-31
 
 Started clean at 0956323; feature/powerup-refinement preserves 171 audited existing files, including GameScreen, FallingItemView, effect clocks and all artwork. Only PlayfieldEffects changes existing production behavior, limited to the requested presentation. Four SnowField tests and the focused effect GUI suite passed. Existing focused gameplay/help GUI regression passed separately. New assertions cover centered single-line title, reserved-gutter containment, no name/sprite/Shield collision in all lanes including large newly spawned items, unchanged layout during activation/overlap/expiry, exact six-pixel inward frame, snow density/speed/recycling and prior lifecycle behavior. Representative captures were inspected. The local HTML preview source was fully read; interactive Chrome inspection was blocked when Computer Use could not verify its current URL. No further desktop UI automation was attempted. Final core regression and standard packaging use the unchanged script. See [scope, audit and evidence](powerup-refinement.md).
+
+
+## Live challenge integration — 15 November 2026
+
+Live Mutation/Shuffle, timers/queues, physical mapping, profile flags/first-use gates, six Help tabs, educational review and speed tuning are implemented. Focused challenge engine7, scheduler6, tutorial3, feedback8 and existing effect5 checks passed. Affected normal gameplay suites passed after routing helpers followed physical bins and drained challenge states. ChallengeGuiTest, existing footer/effect GUI and full GuiSmokeTest passed separately. Captures were inspected; actual reward/status overlap and mid-shuffle occlusion were fixed, with only affected checks repeated. Legacy scenery ticks were adapted to keep live items alive at1.1s. All124 protected hashes and15+3 approved asset hashes match. Final clean regression/package/ZIP identities are reported in the handoff and generated package verification note. Real saves were not used. See [rules, evidence and remaining human checks](challenges-and-item-guide.md).
+
+
+Final focused follow-up: ChallengeGuiTest, AreaSettingsGuiTest, ItemGuideGuiTest and LearningReviewGuiTest passed separately from the normal build. The final challenge capture check also passed after validating mapping-aware accessible bin names and preserving an empty board when pausing setup. Mid-shuffle captures were re-inspected after separated staging fixed sprite occlusion; current captures show all four sprites/labels. The reward slot retains its original36px height, separate from the fixed44px challenge slot. No package has been built during intermediate stages. Final clean regression results and shipped identity are in the package verification note/handoff.
+
+## Final readability revision
+
+See [copy/font/layout decisions, focused checks and limitations](readability-polish.md). Its final clean regression and isolated packaged launch are recorded in the generated current package verification note; historical counts above describe earlier builds.

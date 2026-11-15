@@ -36,7 +36,7 @@ final class PlayfieldEffects extends Pane {
     private static Image load(AssetManager assets,String name) {return assets.image("/assets/effects/"+name+".png").orElse(null);}
     private static Label title(String id,int size) {
         Label label=new Label();label.setId(id);label.setManaged(false);label.setMouseTransparent(true);
-        label.setStyle("-fx-font-family: 'Pixelify Sans'; -fx-font-size: "+size+"px; -fx-font-weight: bold; -fx-text-fill: #defff6; -fx-padding: 5 8;");
+        label.setStyle("-fx-font-family: 'Jersey 20'; -fx-font-size: "+size+"px; -fx-font-weight: bold; -fx-text-fill: #defff6; -fx-padding: 5 8;");
         label.setVisible(false);return label;
     }
     void draw(double width,double height,Bounds object,Bounds name) {

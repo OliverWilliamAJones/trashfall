@@ -9,6 +9,6 @@ public final class Battery extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.HAZARDOUS; }
     @Override public String getSortingExplanation() {
-        return "Use a dedicated battery collection service. Lithium-ion batteries can cause fires in ordinary waste or recycling.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

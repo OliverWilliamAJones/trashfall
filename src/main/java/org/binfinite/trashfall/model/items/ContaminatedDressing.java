@@ -9,6 +9,6 @@ public final class ContaminatedDressing extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.HAZARDOUS; }
     @Override public String getSortingExplanation() {
-        return "Clinical waste contaminated with blood needs the facility's infectious-waste procedure, not ordinary recycling.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

@@ -1,0 +1,534 @@
+[
+  {
+    "path": "src/main/resources/assets/backgrounds/beach.png",
+    "sha256": "EC47B7582000FE8F4F56C1A06836EE546B7FBE45430498E8A6215F6E1839B1A6"
+  },
+  {
+    "path": "src/main/resources/assets/backgrounds/city.png",
+    "sha256": "1D2B683C7EA142B8ABBAF5726F645F7F6E97696066ECFFD6A2C16B96AAA738C9"
+  },
+  {
+    "path": "src/main/resources/assets/backgrounds/hospital.png",
+    "sha256": "E28867BC0681FDD66C3F640E26E5EA3AC238A3EEA2D9837F476C4E7BD27360D4"
+  },
+  {
+    "path": "src/main/resources/assets/backgrounds/litter.properties",
+    "sha256": "6C598A7AF162E6C9FEA99DD05ECF0C419D0636AAA538B2CBBBE07F73F4773606"
+  },
+  {
+    "path": "src/main/resources/assets/backgrounds/mall.png",
+    "sha256": "9EEBE0962E28D21EB77FECBCFE096EA2FDCC0F92F771B0EE5F593031437DD61D"
+  },
+  {
+    "path": "src/main/resources/assets/backgrounds/school.png",
+    "sha256": "26103A59E8C32D8C7464BAC2C92473115FB13F477ECB7C99FF879790DD277B8B"
+  },
+  {
+    "path": "src/main/resources/assets/bins/amber.png",
+    "sha256": "BA4D6E5EB9DF92923ACC0F954E393D78AF7D560EF1FF8FDE2FD9E9B791F8DDCD"
+  },
+  {
+    "path": "src/main/resources/assets/bins/blue.png",
+    "sha256": "21232AE05D50C764617AF98C2CEB924C6E3A258D61429BEF6195DF6E81B85895"
+  },
+  {
+    "path": "src/main/resources/assets/bins/gray.png",
+    "sha256": "E0CFC8C80747A10BF88049D132C701ACF90CBD63A578614B8404551AE9375493"
+  },
+  {
+    "path": "src/main/resources/assets/bins/green.png",
+    "sha256": "F994D025429DF54727407881AC9A070360131F9AE102D0816C47C8FA244F2EBD"
+  },
+  {
+    "path": "src/main/resources/assets/effects/gold-corner.png",
+    "sha256": "B8873B55480F18224DF5CF9B04B46BB3909FA5E4827971DE6AB7F81C47551763"
+  },
+  {
+    "path": "src/main/resources/assets/effects/gold-edge.png",
+    "sha256": "F769AE9FC5B7E6CC1D842876E3B945C3F29FD18C474FC2F7C1FC9D21F5CE5558"
+  },
+  {
+    "path": "src/main/resources/assets/effects/plaque-combined.png",
+    "sha256": "90FFFB9F5E1D3E90132B4C629C22F81CE1DDF807C7FAD89F54CDABBD211CFDC3"
+  },
+  {
+    "path": "src/main/resources/assets/effects/plaque-gold.png",
+    "sha256": "5F3A6148370EB87A98BA85B1A6C67B58D4107B768CCBC70DC7405FD0DA18A72B"
+  },
+  {
+    "path": "src/main/resources/assets/effects/plaque-mint.png",
+    "sha256": "2B98CF188FA8DF4A9E2E35C7F236EDB85D45ACD712134927BE58C5200FD2DE0B"
+  },
+  {
+    "path": "src/main/resources/assets/effects/shield-0.png",
+    "sha256": "840B36B5B2A4212D1EE9E26A77749191DEDE0509C4CD32FA72752E3FF23B1BB7"
+  },
+  {
+    "path": "src/main/resources/assets/effects/shield-1.png",
+    "sha256": "B56865B2EB18CA6836483A9319DA68360F147F078C649D747188B263718FFD67"
+  },
+  {
+    "path": "src/main/resources/assets/effects/shield-2.png",
+    "sha256": "6E4DE266D59287D1DFFD7D015C656AFA5232C43CFBEE7DCB8FB5DB40C25C6F1E"
+  },
+  {
+    "path": "src/main/resources/assets/effects/snow-0.png",
+    "sha256": "F44E5BAD3981378F52FA0CE9D6072244414DD583F63D538689226B2E9EA2C0C1"
+  },
+  {
+    "path": "src/main/resources/assets/effects/snow-1.png",
+    "sha256": "BAB7658F60701F619C7D4AEBA1051CFDCCC2B32F155402FB802101197834A914"
+  },
+  {
+    "path": "src/main/resources/assets/effects/snow-2.png",
+    "sha256": "8B6069BABFEEE05A8069E96F6D72340380D20AA0D3E19889C76EF325AF195109"
+  },
+  {
+    "path": "src/main/resources/assets/fonts/OFL.txt",
+    "sha256": "B66BA46F511A851AB09998B5A5A9FDBB102545A3864CB993095E1745996873A7"
+  },
+  {
+    "path": "src/main/resources/assets/fonts/PixelifySans-Bold.ttf",
+    "sha256": "3C3C203A3F3B862B944E836E4EC0FCE201EDDC1952CBCA0D682E382D668B293C"
+  },
+  {
+    "path": "src/main/resources/assets/fonts/PixelifySans-Regular.ttf",
+    "sha256": "5436D485D1713AFA376E1744911CBBCC0849EAE1EB55EC9BC34C0753993FFEF9"
+  },
+  {
+    "path": "src/main/resources/assets/trash/aluminum-can.png",
+    "sha256": "627BB53DFCC5CC4F02DAE9778281D1AF56440D65F6F62E7644B9D9A338148DE7"
+  },
+  {
+    "path": "src/main/resources/assets/trash/banana-peel.png",
+    "sha256": "0D3C5E458179D5224984A55DB1FB044DC1FB90CD3603BFF2B625BB498D7E7AEC"
+  },
+  {
+    "path": "src/main/resources/assets/trash/battery.png",
+    "sha256": "D2C9E4A0CE4FD9D707419F2C607C0D61D546CCC2C9B057EF4767A2B035AEAF98"
+  },
+  {
+    "path": "src/main/resources/assets/trash/broken-crayons.png",
+    "sha256": "7FB20B84F5AB350799F76BC9708CA83953819D863C3AD41058427DC0EDDB8DC8"
+  },
+  {
+    "path": "src/main/resources/assets/trash/broken-flip-flop.png",
+    "sha256": "2C339C62D9259A6DF13BCB7AFC8BC106CAE957549D373C0C7836544D055C622B"
+  },
+  {
+    "path": "src/main/resources/assets/trash/broken-plastic-hanger.png",
+    "sha256": "BC651194DF771A6E4D5AD454E88941C8D4B1E1C90636815074807810C6BE7640"
+  },
+  {
+    "path": "src/main/resources/assets/trash/broken-plastic-ruler.png",
+    "sha256": "8D9D48D53060DDBDF78B833D27BD450191E6D02899474E60EEA137724A0E40AE"
+  },
+  {
+    "path": "src/main/resources/assets/trash/broken-sand-spade.png",
+    "sha256": "E63FFF57B9D9369C36DC6ED2F3A448F85F360268B6632AC54000C761F1ED6890"
+  },
+  {
+    "path": "src/main/resources/assets/trash/broken-umbrella.png",
+    "sha256": "A4C4076FBAB763841FE3F00B443BA2ABB013CE037DF1C8792177C9A452CCC8A2"
+  },
+  {
+    "path": "src/main/resources/assets/trash/cardboard-box.png",
+    "sha256": "C32DC114047BD7646191D408AD9060ADE1E3B2671177FA89772AA6FECBD9E311"
+  },
+  {
+    "path": "src/main/resources/assets/trash/ceramic-cup.png",
+    "sha256": "34F4E2CC829DA80B07DFB08D95327C2E2F6CEB8ABBF72AB82EE20405A4D4AD61"
+  },
+  {
+    "path": "src/main/resources/assets/trash/coconut-husk.png",
+    "sha256": "B21970A024C159577077E2900392179CBF6165410380EB323F1B741C541CA563"
+  },
+  {
+    "path": "src/main/resources/assets/trash/coffee-grounds.png",
+    "sha256": "187EB135749EABCB11A4E1A80AE27AC86BF01358A3DD0566F234E97ECB98E61F"
+  },
+  {
+    "path": "src/main/resources/assets/trash/cold-cigarette-butt.png",
+    "sha256": "7B6BE6F90CEECF6BFD3B911B740A6A498A495A00829CE659EF294B4140AF92B8"
+  },
+  {
+    "path": "src/main/resources/assets/trash/contaminated-dressing.png",
+    "sha256": "2E0918BA4300E10731B3E9CFA308C86772DEFE24F7BF5DE7C3C84B5A8165393B"
+  },
+  {
+    "path": "src/main/resources/assets/trash/contaminated-glove.png",
+    "sha256": "EDFFB8E08DACCF4F31F3F1FB5FEC59470A7AD27D5C150931555A055C0694853C"
+  },
+  {
+    "path": "src/main/resources/assets/trash/contaminated-iv-bag.png",
+    "sha256": "5EF49FC33191A516F9ADF8EDC0E198694FF5E2DA1093F55093ABADCCFAFB6442"
+  },
+  {
+    "path": "src/main/resources/assets/trash/discarded-electronics.png",
+    "sha256": "698F3064A2C4D9874BCD98089B7907B12031322AA914F30D12C61B6CA21A8835"
+  },
+  {
+    "path": "src/main/resources/assets/trash/discarded-vape.png",
+    "sha256": "B4388D41AF92EF0789540E2EC046F9E418D39297F3C61BED3357970742CEB77C"
+  },
+  {
+    "path": "src/main/resources/assets/trash/dry-leaf.png",
+    "sha256": "0F44D982DE6F8DEA0AEB9C8745E40C29E01134811B3D447B07DF56FD6333ABB5"
+  },
+  {
+    "path": "src/main/resources/assets/trash/expired-medicine.png",
+    "sha256": "410BF268357ABB73916ADD5B0316ACFEA73A05F528E45FE340FBBD07B8866B9A"
+  },
+  {
+    "path": "src/main/resources/assets/trash/fishing-line.png",
+    "sha256": "FB1C014BE8FEB58624EE994453D4F5BD098581A852B9C208E072E56DEAA57330"
+  },
+  {
+    "path": "src/main/resources/assets/trash/foam-box.png",
+    "sha256": "CB573F166932463FD64C190EA5DA2DF710DF46BD69CFE9E1D5AE852D1AFFE7C3"
+  },
+  {
+    "path": "src/main/resources/assets/trash/food-scrap.png",
+    "sha256": "32DDC369C0F3DF8955217B2146EA44DB0D5BB7947DB107C7A7078E4B8458E1C9"
+  },
+  {
+    "path": "src/main/resources/assets/trash/medicine-carton.png",
+    "sha256": "3BE4525EF2B1F744749A17E742FA08EA30B8CB80889FF6B0E9E9BEEF67F2D33A"
+  },
+  {
+    "path": "src/main/resources/assets/trash/newspaper.png",
+    "sha256": "D763ED16036587212A4785050D247243EEB601C53DB4D5C877D512EAE05F1392"
+  },
+  {
+    "path": "src/main/resources/assets/trash/paper-bag.png",
+    "sha256": "68C5275A1F5323F82E73C88FD04161FF154DD6A9275CEEC060515D9F261B511A"
+  },
+  {
+    "path": "src/main/resources/assets/trash/paper-flyer.png",
+    "sha256": "CB40A975D13BDA970C50485EA95E155FAF9FD5A505E314DDBEF6B72FB38E6B19"
+  },
+  {
+    "path": "src/main/resources/assets/trash/paper-notebook.png",
+    "sha256": "BAC822E1A9B9CA4DC17B597A06D9232A08079B5689C670AB1CC1E47D350E6275"
+  },
+  {
+    "path": "src/main/resources/assets/trash/pencil-shavings.png",
+    "sha256": "E09FA49C8F56011D8CC39BC1B08FD1C30B08A231E273735797047B1C3096029F"
+  },
+  {
+    "path": "src/main/resources/assets/trash/plastic-bottle.png",
+    "sha256": "1ED505E913867365D4D5A7D2E542E3B13F15AD850AC252827F8BBFA6E52ECB4E"
+  },
+  {
+    "path": "src/main/resources/assets/trash/shoebox.png",
+    "sha256": "D411B145A68E0EE084A583DCB4CC3C24C0C64DFCB634EA56B4A0A1C9E7962163"
+  },
+  {
+    "path": "src/main/resources/assets/trash/snack-wrapper.png",
+    "sha256": "F47791661A91D8B709CFA31EB851CDD47587370B03B65D89A0953F7678485A92"
+  },
+  {
+    "path": "src/main/resources/assets/trash/street-mask.png",
+    "sha256": "248875AB0DCECDA88F4A0ACBA881D75EF632A529C6F396D45153EC9E95C68D0B"
+  },
+  {
+    "path": "src/main/resources/assets/trash/sunscreen-bottle.png",
+    "sha256": "AEFA6A35E6FDFFE47F65BAFA9FAFF65F58CDAA9D81714529380A07A5D40A6AC1"
+  },
+  {
+    "path": "src/main/resources/assets/trash/thermal-receipt.png",
+    "sha256": "FC0DA69D65AF1F394A5A3D20507C801CE7DA85CA3560C66AB185DED334B3499A"
+  },
+  {
+    "path": "src/main/resources/assets/trash/used-syringe.png",
+    "sha256": "F1966C6ECA481C3D89596CEBA9427A6AA51BA92811E5961D2BEF66E2778605C7"
+  },
+  {
+    "path": "src/main/resources/assets/trash/worksheet.png",
+    "sha256": "DCD37A00551E063ECA28BB2DA77140D482476033F428AE1831B0DF3FAE8CAFDC"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/arrow-down.png",
+    "sha256": "05FB8488FCB3FAA3597F8FA7990FC0C5E6A5365CE7F7866C030E3261BD85D075"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/back.png",
+    "sha256": "5C51A18B1BC9ACEB18C17F28A4AE445855C856ADF9C5D111E268BCFF1E5551DD"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/beach.png",
+    "sha256": "96EAB31D8B3436C3D9DB17448A18C59DFAB346CF1A8871D5D152C6778A36760D"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/check.png",
+    "sha256": "37EFFD48797889AA7319DA55C5415889AC0F9BD712F04C59212948CDC7E90181"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/chevron-left.png",
+    "sha256": "6A24700A027EDEC08A6214ED406BD7CF8E9231FBFEB6B60791FA528D7391A5BF"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/chevron-right.png",
+    "sha256": "1AF546C57F1F2A6F0056817DF531F43E8A566AA90E4BC81C3CCB4BE1D3AD643F"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/city.png",
+    "sha256": "050182C44953F41E72AFBDA6C1F8351476F2EF36277FFDEFF35BAAE9D5931D3D"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/clock.png",
+    "sha256": "AF5C5A6C575B7AD790706218149F0535B8FFD79192D17DC56AAEF1341278EC8B"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/close.png",
+    "sha256": "8874B9D9A7E5CFDC0DEED0FE4A2F7C5489275DF136CADB618A98AB1D9C88544F"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/cross.png",
+    "sha256": "3E10449CC7010F2AD81CD2317E9234538DB83D85762BDC9AEF7947D8795D99CA"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/double-points.png",
+    "sha256": "140ADD25CEE333BB8691C803F11FA47BA8AAC7C8537A74621C581AD7F5989C96"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-icon-disabled.png",
+    "sha256": "DA548C39A99FA7291003525C3A15C5A46BE2B508640123DCB3A3C427D0830BC3"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-icon-focused.png",
+    "sha256": "B5CC58B540B426457DFEF25E12A9EE618DEEA5B0AF25D05C02EF53A49EBC8003"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-icon-hover.png",
+    "sha256": "4BF12AFDA687BB9531F8424A968A8C8C31BEE29308E5F5DF8BD77F352630AF29"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-icon-normal.png",
+    "sha256": "885A82DCF2ED71F129C32673A1C70E4E591B6CC67FB0F48F3F8B08280470BEE0"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-icon-pressed.png",
+    "sha256": "BD10574E7150CEB79BBB23F590DAB1ADCECF8F7BB585567AFA3792E9F3F185C4"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-primary-disabled.png",
+    "sha256": "DA548C39A99FA7291003525C3A15C5A46BE2B508640123DCB3A3C427D0830BC3"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-primary-focused.png",
+    "sha256": "F9CE2DE53E23D800D0C46A495DB89B933B8CF2EB671118AF387296C260FCF22C"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-primary-hover.png",
+    "sha256": "C6963CBA2FBDE77A7EEDA90A8438E762FDAA6BE4F3B9F100FFC316D4AE1F6CBE"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-primary-normal.png",
+    "sha256": "0C4D426F87A3309B56A62BC4E0E9E36A127DAC01CB6186C0DFA57DCA2FB03CEC"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-primary-pressed.png",
+    "sha256": "7097201EE781ED17C5928159B6AF0DC6955F1FCAC2DE254550435EED5D4EDC5B"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-secondary-disabled.png",
+    "sha256": "DA548C39A99FA7291003525C3A15C5A46BE2B508640123DCB3A3C427D0830BC3"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-secondary-focused.png",
+    "sha256": "B5CC58B540B426457DFEF25E12A9EE618DEEA5B0AF25D05C02EF53A49EBC8003"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-secondary-hover.png",
+    "sha256": "4BF12AFDA687BB9531F8424A968A8C8C31BEE29308E5F5DF8BD77F352630AF29"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-secondary-normal.png",
+    "sha256": "885A82DCF2ED71F129C32673A1C70E4E591B6CC67FB0F48F3F8B08280470BEE0"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-secondary-pressed.png",
+    "sha256": "BD10574E7150CEB79BBB23F590DAB1ADCECF8F7BB585567AFA3792E9F3F185C4"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/card-completed.png",
+    "sha256": "AC7E22A1D1CA0D320FDA6CC0A46416DE81FA80A225DFB3B86A5B4A173184DCA7"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/card-locked.png",
+    "sha256": "50469125759559CEA95F093ACDC04B88585D94ED26B03A86ADD0BCF6B9B947DD"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/danger-fill.png",
+    "sha256": "EB30FADFF4BEDC3376F36F8FD23CC8F0E73AE97E023D4BA01AB1AFC9CAF07B0E"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/panel-board.png",
+    "sha256": "C5731FC9F5A2B2E08019E935374F8C9970BE4710EC41370E505CCE93B4059395"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/panel-card.png",
+    "sha256": "885A82DCF2ED71F129C32673A1C70E4E591B6CC67FB0F48F3F8B08280470BEE0"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/panel-hud.png",
+    "sha256": "885A82DCF2ED71F129C32673A1C70E4E591B6CC67FB0F48F3F8B08280470BEE0"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/panel-modal.png",
+    "sha256": "BEF3173C806A0D84F8B30400BB49BADE3A27254109BA6E330BA97101A3953B4E"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/panel-tooltip.png",
+    "sha256": "03CBA5B5D5FC4F124A7CBDC6700805D31645C60B2206C13B14FE54949EF9A4EF"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/progress-fill.png",
+    "sha256": "B43F1D5621F690412257AA94972B1DFF900F67CABD1130494B0FC15141444A21"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/progress-track.png",
+    "sha256": "3FC29C54F3D621CAA97AAC23E0DAB6EA2D199FC407FA41A67E1C7D9FBB7DD0EF"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/timer-fill.png",
+    "sha256": "4E1B34E5CFEEFD5449D23B25F328D2D8A25EF659A38EC289D3A17DB5C56CAB3D"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/heart-empty.png",
+    "sha256": "787CFC20BDFE0753059060BD918DB477686D52C2499EC300C6B29C1C33DD9F52"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/heart-full.png",
+    "sha256": "2C11FDCB850D650D1637C9CF20DE6C760C388D7129A01CE24CC3B8E873ACEDA9"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/home.png",
+    "sha256": "A9114A8A48F1E4F40B1936D3C667D8C17B41CFB050B198C89077A1714365F974"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/hospital.png",
+    "sha256": "7B5D43FF7F1B2FCBEC6D627534603954CA77D59B9DEA3352300E4FD807059719"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/infinite.png",
+    "sha256": "B01EC85E9BCC4B058062284050048BEA07D5FF7D87EAB0163C099CC02984CDAB"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/info.png",
+    "sha256": "E42075094178E7DDADC7941E274414E8E093CA745438357988279EB1F20980D6"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/lock.png",
+    "sha256": "E7EFB031A6FD127165891ABB91B269A3D0184FB032051809B109AC4CB168FAC8"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/mall.png",
+    "sha256": "12878783365928DA59E2F820A3A8E3DD5A6E33088D9B8A5040B019B7A99BB7F5"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/mechanic-alert.png",
+    "sha256": "4C459634A7BE7A070155172EB781F66A364E5D5347F100C23505B529D131B1B5"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/menu.png",
+    "sha256": "03F52A3C15D5227800D862F46140C947C335CAD3614D11DFC9CF4FE7D97CC251"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/mutation-core.png",
+    "sha256": "82D13DD5B560238C778FAD25C7EA6C244A81D128B9627F9FB228DE6AB05C4E14"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/pause.png",
+    "sha256": "4F0554CD85BC84D5624A2E5F035D13B3C6B5E4923A4F0C0E1196A43FF95399DE"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/play.png",
+    "sha256": "986210918FAC3E512806D0F29659ECC0490AEBD8614F9D66A6036C00AB1F83DA"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/retry.png",
+    "sha256": "5C2995FDBF7145F47EC3FCC72CB493FF06390A54C75C66786BD1DEDB9F413ED9"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/school.png",
+    "sha256": "51139EFE9EA6156F6B99AB7EA71062C6DF3EE3C3E41FBE5FCD70AA67439E92A1"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/settings.png",
+    "sha256": "6B4BEADDBF60C964955C0DB194A6DE2C0653A588866807D32A9E7529EA08B22B"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/shield-empty.png",
+    "sha256": "B7880DAF76F0B00D8825A207FE3BD4D54B80C3B9697F2DC2D053ED9B2C8EAC38"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/shield.png",
+    "sha256": "48070F3E61C06AD5C3C0A2DE1B0A5DFEC288732A3A348AF1D4BB05C183E3B7B2"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/shuffle-arrows.png",
+    "sha256": "499C8EE466BA5DAD2ED9AF693D431D28701376820A1C24ADFEA6B9DEBD6C6AC5"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/skip.png",
+    "sha256": "5D8D4A128DE15134D40ECF3A7A13127287AA76DAE17E2D7E6E8354FD34E148BB"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/slow-motion.png",
+    "sha256": "99DB653A0F0F0AAEECEFE9C592D86900816C06D5356A9EA81E5C645910E96DFB"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/sound-off.png",
+    "sha256": "A9F870853FDB48FB6B2AE35E9B9210121CBDAF8A970127E68080360F73363691"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/sound-on.png",
+    "sha256": "909983571194B2C1EB6300F9FF186E6286D0D5E24CAF042AC74EAC78FB1E93FA"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/sparkle.png",
+    "sha256": "E7B970472FD2049CF09BBB22B5E1927E7ABF82272C8D696B3D69E6DCB3B7BC87"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/trophy.png",
+    "sha256": "075BFC358648849EB23E222D5CB62557412EE425DAB6EF71B699B8750F71DBAC"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/unlock.png",
+    "sha256": "20C44E5059DB9AF1D69F24FFEBC7DE76B062AB18121613B7D78F0AA280EDCF5E"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/warning.png",
+    "sha256": "1B7F2A82A27E72592BC9B7D6248AB1C490636692BDA2D41DFDE3A24A3CFE93DD"
+  },
+  {
+    "path": "src/main/resources/assets/ui/flatus/CC0-1.0.txt",
+    "sha256": "A2010F343487D3F7618AFFE54F789F5487602331C0A8D03F49E9A7C547CF0499"
+  },
+  {
+    "path": "src/main/resources/assets/ui/flatus/NOTICE.txt",
+    "sha256": "0703EFC7232D0A0D4FB7F465DFD5A2DF95A1EE290EC1ABDB7AF3B004CF5A1E95"
+  },
+  {
+    "path": "src/main/resources/assets/ui/flatus/gdp_icons.png",
+    "sha256": "19994E7071DDEB7638FCC550AA683C706B6885C3A3718A323FF31FC1211254DF"
+  },
+  {
+    "path": "pom.xml",
+    "sha256": "942102722284C2ECF043BF3BBFB849BBDCB343893F6358ED5DD11385A13679A4"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/fx/FreshKeys.java",
+    "sha256": "E0C9F182E4734376C33715F12544FD5266199C19A46F88FEBE35810156B0EB80"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/engine/ChallengeScheduler.java",
+    "sha256": "A654A391253F759244E04059E619A3C067D4406A87F67B3AEC4333F769390F71"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/engine/PowerUps.java",
+    "sha256": "7985F975BD3AEE90B842A8867601A5068164EB7EAB45151591C172F5CE28D71B"
+  }
+]

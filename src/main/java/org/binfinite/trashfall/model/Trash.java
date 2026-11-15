@@ -31,6 +31,12 @@ public abstract class Trash implements Movable {
         y = Math.min(1, y + deltaSeconds * baseFallingSpeed);
     }
 
+    /** Transfer motion only to a fresh replacement with the same lane and base speed. */
+    public final void continueFallFrom(Trash previous) {
+        Objects.requireNonNull(previous);
+        if(y!=0 || column!=previous.column || baseFallingSpeed!=previous.baseFallingSpeed)throw new IllegalArgumentException("Replacement motion mismatch");
+        y=previous.y;
+    }
     public final void hardDrop() { y = 1; }
     public final String getId() { return id; }
     public final String getName() { return name; }
