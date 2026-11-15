@@ -90,7 +90,7 @@ final class MenuViews {
                 "Read the learning cards, then choose Continue to advance."),
             text("Check real collection rules","section-title"),
             rules("These are game categories. Material, condition, contamination and local/facility rules matter.",
-                "Hazardous means special collection. Real sharps, batteries, electronics and clinical waste need separate systems; do not mix them.",
+                "Hazardous means special collection. Real sharps, batteries, electronics, pharmaceuticals and clinical waste need separate systems; do not mix them.",
                 "Ordinary hospital packaging here comes from nonclinical areas."),
             text("Hospital safety","section-title"),hospitalSafetyGuide(),
             text("Game collection policy","section-title"),

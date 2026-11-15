@@ -408,12 +408,13 @@ public final class GameScreen extends BorderPane {
             g.setStroke(Color.web("#ffffff", .28)); g.setLineWidth(1);
             for (int i = 1; i < 4; i++) g.strokeLine(i * laneWidth, 0, i * laneWidth, height - 214);
             bins.resizeRelocate(0, height - 214, width, 210);
-            var item = game.getState()==GameState.CHALLENGE?null:game.getDisplayItem().orElse(null);
             var challenge=game.getChallengeSnapshot().orElse(null);
+            var item = challenge!=null && challenge.animation().isPresent()?null:game.getDisplayItem().orElse(null);
             if(challenge!=null) {
                 var animation=challenge.animation().orElse(null);
                 for(int category=0;category<4;category++) {
                     var type=WasteType.values()[category];double lane=challenge.order().indexOf(type),raise=0;
+                    binLabels[category].setAccessibleText(((int)lane+1)+" "+type.getLabel());
                     if(animation!=null && animation.type()==ChallengeType.SHUFFLE) {
                         double f=animation.fraction(),stagingLane=category%2==0?.5:2.5;
                         double lift=category<2?-Math.min(120,Math.max(0,height-214-8)):0;
@@ -430,7 +431,7 @@ public final class GameScreen extends BorderPane {
                     assets.image("/assets/ui/arcade/mutation-core.png").ifPresent(im->{g.setImageSmoothing(false);g.drawImage(im,4,lineY-12,24,24);});
                 }
             }
-            if(challenge==null)for(var label:binLabels){label.setTranslateX(0);label.setTranslateY(0);}
+            if(challenge==null)for(int i=0;i<4;i++){var label=binLabels[i];label.setTranslateX(0);label.setTranslateY(0);label.setAccessibleText((i+1)+" "+WasteType.values()[i].getLabel());}
             for (int i = 0; i < 4; i++) {
                 var result = feedbackClock.highlighted();
                 boolean wrong = result != null && game.getState()!=GameState.CHALLENGE;

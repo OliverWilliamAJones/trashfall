@@ -32,9 +32,10 @@ class ChallengeGuiTest {
                 game.returnToMenu();screen.render();click("Start Game");((Button)screen.lookup("#about-mutation")).fire();layout();assertTrue(game.getActiveItem().isEmpty());assertFalse(game.getProfile().mutationTutorialSeen());save("about");screen.closeMenuModal();
                 choose(3);assertTrue(game.getActiveItem().isEmpty());screen.closeMenuModal();assertFalse(game.getProfile().mutationTutorialSeen());choose(3);click("Got it / Start");assertTrue(game.getProfile().mutationTutorialSeen());assertEquals(0,game.getActiveItem().orElseThrow().y());
                 for(int i=0;i<5;i++)sort(true);assertEquals(GameState.CHALLENGE,game.getState());assertTrue(game.getActiveItem().isEmpty());
-                var frozen=game.getChallengeSnapshot();game.pause();game.update(20);assertEquals(frozen,game.getChallengeSnapshot());game.resume();game.update(.4);screen.render();layout();save("mutation-intro");drain();
+                var frozen=game.getChallengeSnapshot();game.pause();screen.render();layout();assertFalse(screen.lookup(".falling-item-view").isVisible());game.update(20);assertEquals(frozen,game.getChallengeSnapshot());game.resume();game.update(.4);screen.render();layout();save("mutation-intro");drain();
                 game.returnToMenu();screen.render();click("Start Game");choose(5);assertEquals(GameState.RUNNING,game.getState());
                 for(int i=0;i<38;i++){sort(true);drain();}
+                for(var bin:game.getBins())assertEquals((bin.column()+1)+" "+bin.type().getLabel(),screen.lookup(".bin-"+bin.type().ordinal()).getAccessibleText());
                 assertEquals(3,game.getActiveEffects().size());assertTrue(game.getChallengeSnapshot().orElseThrow().active(ChallengeType.SHUFFLE));assertTrue(game.getChallengeSnapshot().orElseThrow().active(ChallengeType.MUTATION));
                 for(int w:new int[]{884,1040,1870}){screen.resize(w,w==1870?1000:661);layout();save("overlap-"+w);}
                 var old=game.getActiveItem().orElseThrow();game.update(2);screen.render();layout();assertNotEquals(old.id(),game.getActiveItem().orElseThrow().id());String changed=game.getActiveItem().orElseThrow().id();save("changed-item");

@@ -43,7 +43,7 @@ public final class ConsoleRunner {
                             if(game.getState()==GameState.LEVEL_COMPLETE && tutorial!=null && !game.getProfile().tutorialSeen(tutorial))System.out.println(tutorial.instructions()+"\nUse ack "+tutorial.name().toLowerCase(Locale.ROOT)+", then continue.");else game.continueLevel();
                         }
                         case "ack" -> {if(command.length<2)throw new IllegalArgumentException("Use ack mutation or ack shuffle");System.out.println(game.markTutorialSeen(org.binfinite.trashfall.model.ChallengeType.valueOf(command[1].toUpperCase(Locale.ROOT)))?"Instructions acknowledged.":"Instructions unavailable here.");}
-                        case "review" -> game.getMistakes().forEach(System.out::println);
+                        case "review" -> {if(game.getMistakes().isEmpty())System.out.println("No mistakes this attempt. Keep checking item conditions!");else game.getMistakes().forEach(System.out::println);}
                         case "retry" -> game.retry();
                         case "menu" -> game.returnToMenu();
                         case "quit" -> { game.returnToMenu(); return; }
