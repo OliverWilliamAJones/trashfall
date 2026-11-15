@@ -1,5 +1,9 @@
 # Verification record
 
+## Continued challenge work — unfinished
+
+Speed stage: InfiniteModeTest14 and AreaItemsAndResetTest18 passed, followed by affected GameEngineTest23 and new BackgroundSpeedTest2 after correcting the long-bag fixture for expanded pools. Scheduler helper: six tests passed; live challenge engine/presentation integration remains pending. Review: GameplayFlowTest4 and LearningReviewGuiTest1 passed with in-memory data. Optional tutorial storage: TutorialProgressTest3, ProgressTest7 and AreaItemsAndResetTest18 passed using temporary files. Full final regression, representative capture inspection, packaging and ZIP remain pending until the entire request is complete. No real player saves were read/reset for these checks.
+
 ## Item-guide/content foundation — 15 November 2026 (unfinished revision)
 
 On feature/challenges-and-item-guide, 34 focused checks passed: 15 item factory/category/exclusive-pool cases, 18 item/reset regressions and one real-window catalog coverage/layout check. All 124 targeted protected hashes and 15 supplied sprite hashes match. No real profiles used. Full challenge implementation, full regression and final packaging remain pending; see [status](challenges-and-item-guide.md). This entry does not certify the whole requested revision.

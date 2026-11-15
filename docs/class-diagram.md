@@ -187,6 +187,9 @@ classDiagram
     GameEngine ..> StandardLevels
     class ProgressProfile {
         <<record>>
+        +mutationTutorialSeen() boolean
+        +shuffleTutorialSeen() boolean
+        +seeTutorial(ChallengeType type) ProgressProfile
         +completed() Set
         +completedLevels() int
         +isAvailable(int level) boolean
@@ -209,6 +212,8 @@ classDiagram
     }
     class Mistake {
         <<record>>
+        +itemId() String
+        +shieldProtected() boolean
         +itemName() String
         +selectedCategory() WasteType
         +correctCategory() WasteType

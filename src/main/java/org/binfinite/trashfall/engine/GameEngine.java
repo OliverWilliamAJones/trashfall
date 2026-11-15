@@ -165,7 +165,7 @@ public final class GameEngine {
     public boolean isFeedbackVisible() { return feedbackRemaining > 0; }
     public Optional<ItemView> getDisplayItem() { return active == null ? Optional.ofNullable(lastLanding) : getActiveItem(); }
     public void reviewMistakes() {
-        if ((state == GameState.GAME_OVER || state == GameState.LEVEL_COMPLETE) && !mistakes.isEmpty()) {
+        if (state == GameState.GAME_OVER || state == GameState.LEVEL_COMPLETE) {
             reviewState = state; state = GameState.REVIEW_MISTAKES;
         }
     }
@@ -200,6 +200,15 @@ public final class GameEngine {
             if(scoreRepository!=null)try {highScores=scoreRepository.load();}catch(IOException | SecurityException ignored) { }
             return false;
         }
+    }
+    /** Called only by explicit pre-entry confirmation; on-demand Help does not call this. */
+    public boolean markTutorialSeen(ChallengeType type) {
+        Objects.requireNonNull(type);
+        if((state!=GameState.READY && state!=GameState.LEVEL_SELECTION) || !canSelectLevel(type==ChallengeType.MUTATION?3:4))return false;
+        var next=profile.seeTutorial(type);if(next.equals(profile))return true;
+        profile=next;
+        if(repository!=null)try {repository.save(profile);}catch(IOException | SecurityException failure){warn("Tutorial reminder could not be saved. It may appear again next launch.");}
+        return true;
     }
     public List<LevelConfig> getLevels() { return levels; }
     public void showLevelSelection() { if (state == GameState.READY) state = GameState.LEVEL_SELECTION; }

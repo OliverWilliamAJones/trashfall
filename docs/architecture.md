@@ -136,3 +136,5 @@ The [V3 litter/copy revision](litter-and-copy-polish.md) keeps SceneScenery as t
 ### Challenge work in progress
 
 ChallengeScheduler is a pure graphics-free helper with injected per-type and queue-order randomness. It exposes immutable remaining-count/order/animation snapshots and owns correct-event opportunities and transition queues. It is tested independently but not yet wired into GameEngine or JavaFX; see the implementation status before assuming live challenge behavior. Infinite speed already reads the new completed-background counter, which increments at the cleanup target before hold/transition.
+
+ProgressProfile also owns two optional tutorial-seen flags. ProgressRepository reads absent flags as false without changing version1/version2 completion semantics. GameEngine controls explicit acknowledgement and warns nonfatally on save failure. First-use UI wiring remains pending. Review uses captured stable item IDs and Shield status and does not reconstruct identity from a label.

@@ -232,12 +232,18 @@ public final class GameScreen extends BorderPane {
     }
     private void showReview() {
         VBox content = new VBox(16, label("Learn for your next run", "title"));
+        if(game.getMistakes().isEmpty())content.getChildren().add(paragraph("No mistakes this attempt. Keep checking each item's condition!"));
         for (Mistake mistake : game.getMistakes()) {
             StackPane art=new StackPane();art.setMinHeight(96);
             assets.sprite("/assets/trash/"+mistake.itemId()+".png",96,96).ifPresent(art.getChildren()::add);
             VBox card = new VBox(10, art,label(AssetManager.displayName(mistake.itemId(),mistake.itemName()), "card-title"),
                 reviewBin("You chose",mistake.selectedCategory()),reviewBin("Try this bin",mistake.correctCategory()),
-                paragraph("Why? "+mistake.explanation()));
+                paragraph("Why? "+mistake.explanation()),paragraph("In real life: "+switch(mistake.correctCategory()) {
+                    case BIODEGRADABLE -> "Use suitable managed composting or organics collection; never leave food litter behind.";
+                    case RECYCLABLE -> "Check that your collector accepts this exact material and condition.";
+                    case RESIDUAL -> "Check reuse or dedicated collection options before ordinary disposal.";
+                    case HAZARDOUS -> "Ask trained staff about dedicated collection. Keep clinical, pharmaceutical and battery waste separate.";
+                }));
             if(mistake.shieldProtected())card.getChildren().add(paragraph("Shield protected your HP."));
             card.getStyleClass().add("learning-card"); content.getChildren().add(card);
         }

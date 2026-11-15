@@ -17,7 +17,7 @@ Focused verification: ExpandedItemsTest (15 cases), AreaItemsAndResetTest (18 ca
 2. Natural-crossing Mutation with preserved anchor/column/base speed/cleanup eligibility, all-catalog Infinite replacement and hard-drop bypass; segment integration through Slow Motion and landing.
 3. Uniform derangements, authoritative lane mapping, stable active episodes and canonical restoration; rendering/highlights must follow mapping.
 4. Nonblocking code-native intro/outro rendering, status/warnings and fresh-key barriers; overlap, focus/pause lifecycle and console routes.
-5. Optional persisted tutorial flags, backward-compatible files/reset semantics, first-use L3/L4 modals and separate accessible level-card info buttons.
+5. Optional persisted tutorial flags and engine acknowledgement are implemented/tested; first-use L3/L4 modals and separate accessible level-card info buttons remain required.
 6. Speed rebalance is implemented and verified; challenge integration must preserve it.
 7. Challenges Help tab in the requested six-tab order, final condition-aware lesson-card polish, final HUD/help updates and reference verification.
 8. Targeted engine/GUI tests, full regression once, updated architecture/rules/verification documentation, final commit and a single standard package rebuild/startup after implementation is complete.
@@ -36,3 +36,9 @@ Focused verification: InfiniteModeTest14 and AreaItemsAndResetTest18 passed. The
 ChallengeScheduler and immutable ChallengeSnapshot/ChallengeType implement independent milestone samples and repeat opportunities, all nine uniformly selected derangements, captured active/animation durations, expiry-before-intro queues, sequential full animations with excess-time discard, atomic mapping commit, and three blocked subsequent correct events before repeat eligibility. The helper uses three explicitly injected random streams separate from gameplay randomness; GameEngine wiring is still pending. No live challenge is claimed at this checkpoint.
 
 ChallengeSchedulerTest: six focused cases passed, covering single-use milestones, queued overlap, captured counters, atomic mapping, cooldown off-by-one, failed-roll aging, nine derangements, duration clamps and terminal restoration. These are helper tests, not engine/mutation/GUI integration tests. No full regression or package was repeated.
+
+## Review and tutorial-storage milestone
+
+Review cards now include a short actionable “In real life” row, retaining captured ID/image, selected/correct bin images/names, explanation and Shield marker. Individual errors remain separate; an empty completed attempt can enter/leave review without invented records and has encouraging copy. LearningReviewGuiTest and GameplayFlowTest passed five checks using in-memory fixtures. Representative captured-state visual inspection remains pending.
+
+ProgressProfile now has optional mutationTutorialSeen/shuffleTutorialSeen booleans. Existing version1/version2 files default absent flags to false; invalid flag values fail safely. Completion preserves flags, Reset Progress clears them and Clear High Scores preserves them. GameEngine.markTutorialSeen requires READY/LEVEL_SELECTION and actual access to the appropriate level; it retains session acknowledgement with the existing nonfatal warning policy on write failure. Normal/developer paths are unchanged. TutorialProgressTest3, ProgressTest7 and AreaItemsAndResetTest18 passed (28 cases) in temporary profiles. No automatic tutorial modal or on-demand card button is wired yet; starting/opening a level does not itself mark seen.
