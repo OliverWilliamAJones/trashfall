@@ -1,5 +1,9 @@
 # Verification record
 
+## Item-guide/content foundation — 15 November 2026 (unfinished revision)
+
+On feature/challenges-and-item-guide, 34 focused checks passed: 15 item factory/category/exclusive-pool cases, 18 item/reset regressions and one real-window catalog coverage/layout check. All 124 targeted protected hashes and 15 supplied sprite hashes match. No real profiles used. Full challenge implementation, full regression and final packaging remain pending; see [status](challenges-and-item-guide.md). This entry does not certify the whole requested revision.
+
 ## V3 litter and concise copy — 31 October 2026
 
 Started clean at 1663c87; feature/litter-and-copy-polish preserves 182 protected full-file hashes and eleven independently compared nontext sources. Approved V3 Hospital/School corrections, City road placement, 72px source-scaled litter and sixteen-piece/four-group mixes are implemented. One Mall bag moves to exposed floor after the normal-layout crop check found all signature centers hidden. Twenty focused unit cases and five focused/existing GUI suites passed; only affected checks were repeated after fixture fixes and that placement change. No real save was used, no full campaign was replayed and no reference composite became a runtime background. The unchanged standard packaging script supplies final core regression/build; the handoff reports its actual outcome and isolated startup. [Audit, implementation, captures and limitations](litter-and-copy-polish.md).

@@ -79,3 +79,28 @@ All four cards per setting are retained in the concise-copy revision; the tracea
 ## V3 litter/copy editorial revision — 31 October 2026
 
 Approved shorter explanations, safety bullets and twenty cards paraphrase the existing supported claims; categories, full condition names and declared service assumptions are unchanged. No new local acceptance or disposal claim was introduced. Detailed conditions and source limitations above remain authoritative. Decorative syringe litter never authorizes handling found sharps: the existing pre-entry warning remains mandatory.
+
+
+## Location-item expansion — 15 November 2026
+
+The approved expansion adds the following conditioned examples under the game collection policy. Foreign sources are examples, not Philippine legal acceptance. Real infectious, pharmaceutical and battery/nicotine collections remain separate. Original source notes/design files are not runtime assets.
+
+| ID | Condition / game lesson | Primary source |
+|---|---|---|
+| contaminated-iv-bag | Blood-contaminated IV plastic needs the facility's infectious-waste stream. No needle is attached; sharps stay separate. | [Source](https://www.who.int/news-room/fact-sheets/detail/health-care-waste/) |
+| expired-medicine | Unused or expired medicines need the facility's pharmaceutical-waste collection, not drains or ordinary bins. | [Source](https://www.who.int/publications/i/item/9789240106710) |
+| medicine-carton | Only clean, empty, uncontaminated paperboard outer packaging. No medicines or clinical waste inside. | [Source](https://www.nlwa.gov.uk/whatcanwerecycle/medicine-packs) |
+| paper-notebook | Clean, dry paper cover/pages without plastic lamination. Reuse blank pages first; follow local binding rules. | [Source](https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables) |
+| broken-plastic-ruler | Broken non-electronic plastic stationery is excluded from this game's ordinary container recycling. | [Source](https://www.northyorks.gov.uk/bins-recycling-and-waste/plastic-recycling) |
+| pencil-shavings | Only clean shavings from untreated, unpainted wooden pencils. Suitable managed composting; not colored coatings or eraser debris. | [Source](https://s3.us-west-1.amazonaws.com/wakegov.com.if-us-west-1/documents/2020-11/Guide_Backyard%20Composting%20in%20Wake%20County.pdf) |
+| thermal-receipt | Thermal-coated receipt: excluded from this game's paper recycling. Ordinary uncoated receipts may differ. | [Source](https://www.nea.gov.sg/docs/default-source/our-services/waste-management/recycling-guide_v6.pdf) |
+| shoebox | Clean, dry plain paperboard box, no plastic window or laminated coating. Flatten it; reuse first. | [Source](https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables) |
+| broken-plastic-hanger | Broken all-plastic hanger: excluded from this game's ordinary container recycling. Reuse or retailer take-back first if available. | [Source](https://www.nlwa.gov.uk/whatcanwerecycle/coat-hangers) |
+| broken-sand-spade | Broken non-electronic rigid-plastic toy: excluded from this game's ordinary bottle/container collection. Repair/reuse or specialist collection first. | [Source](https://www.worcestershire.gov.uk/lets-waste-less/a-to-z-recycling/hard-plastic-toys-furniture) |
+| sunscreen-bottle | Empty non-aerosol rigid HDPE bottle, no remaining lotion; accepted by the game's bottle recycling program. Local acceptance varies. | [Source](https://www.shoalhaven.nsw.gov.au/Home-and-property/Recycling-and-waste/A-Z-recycling-and-disposal-guide/Sunscreen) |
+| coconut-husk | Discarded vendor food husk, not naturally occurring habitat material. Biodegradable but slow: suitable managed processing, never leave on the sand. | [Source](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2210020&lang=1&reg=1) |
+| paper-flyer | Clean, dry, uncoated paper with no tape or lamination. Collect and recycle; not a laminated sign. | [Source](https://www.nea.gov.sg/docs/default-source/our-services/waste-management/recycling-guide_v6.pdf) |
+| broken-umbrella | Broken fabric-and-metal umbrella: repair first, otherwise residual under the game policy; specialist recovery may exist. | [Source](https://www.nlwa.gov.uk/whatcanwerecycle/umbrella) |
+| discarded-vape | Battery and possible nicotine residue require dedicated collection. Never put a vape into ordinary trash or mixed recycling; do not dismantle it. | [Source](https://www.epa.gov/hw/how-safely-dispose-e-cigarettes-information-schools-and-small-businesses) |
+
+WHO health-care waste, the WHO pharmaceutical guidance overview, EPA common recyclables/vape guidance, NLWA medicine-card/hanger/umbrella pages, North Yorkshire plastics, Worcestershire hard-plastic examples, Shoalhaven sunscreen guidance, Wake County compost guidance and the Indian government coconut-processing examples were retrieved. The supplied NEA PDF timed out; thermal-receipt exclusion remains explicitly a game policy, with the supplied primary citation awaiting retrieval. No local collection approval has been established. The pharmaceutical publication overview was retrieved, not its full 94-page manual.

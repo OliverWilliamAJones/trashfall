@@ -45,6 +45,21 @@ classDiagram
     Trash <|-- BrokenFlipFlop
     Trash <|-- StreetMask
     Trash <|-- ColdCigaretteButt
+    Trash <|-- ContaminatedIvBag
+    Trash <|-- ExpiredMedicine
+    Trash <|-- MedicineCarton
+    Trash <|-- PaperNotebook
+    Trash <|-- BrokenPlasticRuler
+    Trash <|-- PencilShavings
+    Trash <|-- ThermalReceipt
+    Trash <|-- Shoebox
+    Trash <|-- BrokenPlasticHanger
+    Trash <|-- BrokenSandSpade
+    Trash <|-- SunscreenBottle
+    Trash <|-- CoconutHusk
+    Trash <|-- PaperFlyer
+    Trash <|-- BrokenUmbrella
+    Trash <|-- DiscardedVape
     class WasteType {
         <<enumeration>>
         BIODEGRADABLE
@@ -255,6 +270,9 @@ classDiagram
         ~release(KeyCode key)
         ~screenChanged()
     }
+    class ItemGuideView
+    MenuViews --> ItemGuideView
+    ItemGuideView --> TrashCatalog
     class MenuViews {
         ~hospitalSafetyGuide() VBox
         ~selection() Node

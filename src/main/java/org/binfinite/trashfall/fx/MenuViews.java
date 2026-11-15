@@ -124,7 +124,7 @@ final class MenuViews {
             text("Ending a run","card-heading"),rules("Game Over or an in-game exit records positive run scores. Closing the window does not finalize a run.",
                 "Play Again starts fresh. Standard-level Retry restores its starting score.",
                 "Standard levels keep learning cards and explicit Continue."));
-        String[] names={"Controls","Sorting","Power-ups","Infinite"};VBox[] bodies={controls,sorting,powers,infinite};
+        String[] names={"Controls","Sorting","Power-ups","Item Guide","Infinite"};VBox[] bodies={controls,sorting,powers,new ItemGuideView(assets),infinite};
         for(int i=0;i<names.length;i++){bodies[i].getStyleClass().add("reading-panel");tabs.getTabs().add(new Tab(names[i],reading(i==0?readingBody(controlsLayout):bodies[i])));}
         return page("How to Play",tabs,bar(button("Back to menu",game::returnToMenu)));
     }

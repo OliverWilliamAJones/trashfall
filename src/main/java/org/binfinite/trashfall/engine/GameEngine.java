@@ -295,7 +295,7 @@ public final class GameEngine {
             active.getSortingExplanation(), points, shieldUsed);
         lastLanding = new ItemView(active.getId(), active.getName(), active.getColumn(), 1);
         feedbackRemaining = correct ? GameTiming.CORRECT_DISPLAY_SECONDS : GameTiming.INCORRECT_DISPLAY_SECONDS;
-        if (!correct) mistakes.add(new Mistake(active.getName(), selected.type(), active.getCorrectBinType(), active.getSortingExplanation()));
+        if (!correct) mistakes.add(new Mistake(active.getId(), active.getName(), selected.type(), active.getCorrectBinType(), active.getSortingExplanation(), shieldUsed));
         active = null; // Remove ownership before making any transition: this item cannot resolve twice.
         if (correct) { player.correctSort(points); progress++; if(mode==GameMode.INFINITE)scenes.correct(itemCleanupScene); }
         else player.wrongSort(shieldUsed);

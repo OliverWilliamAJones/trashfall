@@ -9,7 +9,7 @@ The same `GameEngine` serves the console and JavaFX. Front ends translate user a
 | WasteType | Four category values and readable labels |
 | Movable | Graphics-free `update(deltaSeconds)` contract |
 | Trash | Abstract item identity, validated column, normalized y and base speed |
-| 23 item subclasses | Specific name, category and short sorting explanation |
+| 38 item subclasses | Specific name, category and short sorting explanation |
 | TrashBin | Fixed column/type; `accepts(Trash)` asks the item's category |
 | Player | Private HP, score, combo; controlled correct/wrong/reset operations |
 | LevelConfig | Immutable level number, theme, target, fall time, item IDs and facts |

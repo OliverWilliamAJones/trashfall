@@ -39,3 +39,8 @@ The transparent shield, snow, gold-border and plaque PNGs under assets/effects a
 ## Area-item additions
 
 Ten approved project sprites were supplied with the Area Items v1 package: used syringe, contaminated glove, worksheet, broken crayons, paper bag, foam box, fishing line, broken flip-flop, street mask and cold cigarette butt. Their individual 112×112 PNGs are bundled unchanged. No third-party pack or additional license is asserted for these supplied additions. Existing credits and license notices remain in place. See [asset hashes](audits/area-item-assets.json).
+
+
+## Approved location-item expansion
+
+Fifteen additional 112×112 PNGs were supplied in the approved New Location Items v1 pack. The pack records generated project artwork exported on a 56px logical grid with nearest-neighbor scaling. Runtime files are copied unchanged; source images, preview sheets and exporter scripts were not imported. See [verified hashes](audits/new-location-item-assets.json). Existing notices remain unchanged.

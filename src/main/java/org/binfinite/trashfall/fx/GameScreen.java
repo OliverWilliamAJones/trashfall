@@ -231,15 +231,23 @@ public final class GameScreen extends BorderPane {
         gameplay.setCenter(assembly);
     }
     private void showReview() {
-        VBox content = new VBox(16, label("Review Mistakes", "title"));
+        VBox content = new VBox(16, label("Learn for your next run", "title"));
         for (Mistake mistake : game.getMistakes()) {
-            VBox card = new VBox(6, label(mistake.itemName(), "card-title"),
-                paragraph("Selected: " + mistake.selectedCategory().getLabel() + " · Correct: " + mistake.correctCategory().getLabel()),
-                paragraph(mistake.explanation()));
+            StackPane art=new StackPane();art.setMinHeight(96);
+            assets.sprite("/assets/trash/"+mistake.itemId()+".png",96,96).ifPresent(art.getChildren()::add);
+            VBox card = new VBox(10, art,label(AssetManager.displayName(mistake.itemId(),mistake.itemName()), "card-title"),
+                reviewBin("You chose",mistake.selectedCategory()),reviewBin("Try this bin",mistake.correctCategory()),
+                paragraph("Why? "+mistake.explanation()));
+            if(mistake.shieldProtected())card.getChildren().add(paragraph("Shield protected your HP."));
             card.getStyleClass().add("learning-card"); content.getChildren().add(card);
         }
         content.getChildren().add(button("Back", game::closeReview, false));
         setCenter(scroll(content));
+    }
+    private Node reviewBin(String heading,WasteType type) {
+        var art=new StackPane();String color=new String[]{"green","blue","gray","amber"}[type.ordinal()];
+        assets.sprite("/assets/bins/"+color+".png",48,48).ifPresent(art.getChildren()::add);
+        HBox row=new HBox(12,art,paragraph(heading+": "+type.getLabel()));row.setAlignment(Pos.CENTER_LEFT);return row;
     }
     private void showHighScores() { setCenter(menus().scores()); }
     private void showCelebration(boolean preview) {

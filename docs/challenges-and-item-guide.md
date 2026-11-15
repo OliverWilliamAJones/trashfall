@@ -1,0 +1,25 @@
+# Challenges and item guide: implementation status
+
+This is an unfinished implementation checkpoint, not a completed release of the challenge brief.
+
+## Verified content foundation
+
+- Fifteen approved item subclasses/PNGs added without removing current pool members. Catalog: 38; pools: 9/10/10/9/12. Existing twenty facts and Infinite generic pool retained.
+- Item Guide in How to Play: General plus the five settings, category-labelled image cards, conditions and membership derived from StandardLevels. Every catalog ID appears once. General includes the twelve specified common types; clinical dressing remains in Hospital. No mutation availability claim is shown before that mechanic exists.
+- Mistake snapshots now capture stable itemId and Shield protection at landing. Review uses that ID for its image and displays selected/correct bin images and names. It no longer depends on fuzzy item-name reconstruction. Console retains record text.
+- New artwork hashes match supplied validation. All 124 targeted protected files match, including existing resources/litter, scripts, fonts, PowerUps, SettingsPanel and FreshKeys.
+
+Focused verification: ExpandedItemsTest (15 cases), AreaItemsAndResetTest (18 cases), ItemGuideGuiTest (1 real-window layout case at 884/1040/1870 widths): **34 passed, zero failures/errors/skips**. Full regression, broader visual inspection, review navigation and packaged checks have not yet run. Real profiles were never used.
+
+## Still required before final packaging
+
+1. Independent seeded challenge scheduler and immutable phase/order snapshots; correct-sort triggers, durations, independent chance/cooldown, expiry-first queue and terminal restoration.
+2. Natural-crossing Mutation with preserved anchor/column/base speed/cleanup eligibility, all-catalog Infinite replacement and hard-drop bypass; segment integration through Slow Motion and landing.
+3. Uniform derangements, authoritative lane mapping, stable active episodes and canonical restoration; rendering/highlights must follow mapping.
+4. Nonblocking code-native intro/outro rendering, status/warnings and fresh-key barriers; overlap, focus/pause lifecycle and console routes.
+5. Optional persisted tutorial flags, backward-compatible files/reset semantics, first-use L3/L4 modals and separate accessible level-card info buttons.
+6. Standard fall times 3.1/2.5; Infinite completed-background count and 3.2 minus .55 per clear, minimum1.1. Current speed rules remain unchanged at this checkpoint.
+7. Challenges Help tab in the requested six-tab order, final condition-aware lesson-card polish, final HUD/help updates and reference verification.
+8. Targeted engine/GUI tests, full regression once, updated architecture/rules/verification documentation, final commit and a single standard package rebuild/startup after implementation is complete.
+
+The current dist/TrashFall is still the earlier 24624c2 V3-litter build. Do not describe it as containing this checkpoint. The final package build has deliberately not been consumed before completing the brief.

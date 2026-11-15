@@ -2,7 +2,7 @@
 
 The approved artwork is bundled under src/main/resources/assets and works offline. Restart after changing resources because images are cached. Rebuild the Windows package after any art, font, CSS or code change.
 
-- trash/<catalog-id>.png: 23 transparent 112 x 112 item canvases.
+- trash/<catalog-id>.png: 38 transparent 112 x 112 item canvases.
 - bins/green.png, blue.png, gray.png, amber.png: four 144 x 144 bins with built-in symbols.
 - backgrounds/hospital.png, school.png, mall.png, beach.png, city.png: distinct clean scenery images.
 - backgrounds/litter.properties: 16 source-normalized ground positions per setting, four cleanup groups each.

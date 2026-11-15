@@ -1,5 +1,7 @@
 # Game design
 
+The [item-guide/challenge work](challenges-and-item-guide.md) is currently an unfinished source checkpoint: fifteen items and guide/review foundations are present, while challenge mechanics and new speed tuning remain pending. Existing challenge-free mechanics below still apply.
+
 The [area-item and Settings revision](area-items-and-settings.md) documents ten setting-specific additions, collection assumptions and independent confirmed home reset actions. Existing gameplay rules below remain in effect.
 
 TrashFall is a single-player sorting game for Team Binfinite. Move the trash itself; there is no avatar, rotation, stacking or line clearing.
