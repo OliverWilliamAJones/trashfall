@@ -32,17 +32,17 @@ class InfiniteModeTest {
         assertEquals(new ProgressProfile(5),new ProgressRepository(path).load());
     }
     @Test void configValidatesAndSpeedCapsWithoutUsingScore() {
-        var c=InfiniteConfig.standard();for(int n=0;n<5;n++)assertEquals(List.of(3.2,2.65,2.1,1.55,1.1).get(n),c.fallSeconds(n),1e-10);
-        assertEquals(1.1,c.fallSeconds(130));assertEquals(1.1,c.fallSeconds(Integer.MAX_VALUE));
+        var c=InfiniteConfig.standard();for(int n=0;n<5;n++)assertEquals(List.of(3.5,3.3,3.1,2.9,2.7).get(n),c.fallSeconds(n),1e-10);
+        assertEquals(1.8,c.fallSeconds(130));assertEquals(1.8,c.fallSeconds(Integer.MAX_VALUE));
         assertThrows(IllegalArgumentException.class,()->c.tier(-1));
         assertThrows(IllegalArgumentException.class,()->new InfiniteConfig(3.5,0,.15,1.6,12,1,.6,List.of("banana-peel")));
         assertThrows(IllegalArgumentException.class,()->new InfiniteConfig(Double.NaN,10,.15,1.6,12,1,.6,List.of("banana-peel")));
     }
     @Test void freshResetNoTargetNoStandardRecordsAndSpeedChangesAtSpawn() {
-        var g=game(1);g.startInfinite();assertEquals(3.2,snap(g).fallSeconds());assertEquals(15,snap(g).cleanupTarget());
-        for(int i=0;i<9;i++)sort(g,true);assertEquals(0,snap(g).speedTier());assertEquals(3.2,snap(g).fallSeconds());
-        sort(g,true);assertEquals(0,snap(g).speedTier());assertEquals(3.2,snap(g).fallSeconds(),1e-10);
-        for(int i=0;i<150;i++)sort(g,true);assertEquals(GameState.RUNNING,g.getState());assertEquals(2.65,snap(g).fallSeconds(),1e-10);assertTrue(g.getHighScores().isEmpty());
+        var g=game(1);g.startInfinite();assertEquals(3.5,snap(g).fallSeconds());assertEquals(15,snap(g).cleanupTarget());
+        for(int i=0;i<9;i++)sort(g,true);assertEquals(0,snap(g).speedTier());assertEquals(3.5,snap(g).fallSeconds());
+        sort(g,true);assertEquals(0,snap(g).speedTier());assertEquals(3.5,snap(g).fallSeconds(),1e-10);
+        for(int i=0;i<150;i++)sort(g,true);assertEquals(GameState.RUNNING,g.getState());assertEquals(3.3,snap(g).fallSeconds(),1e-10);assertTrue(g.getHighScores().isEmpty());
         g.returnToMenu();assertEquals(1,g.getHighScores().size());g.startInfinite();assertEquals(0,g.getScore());assertEquals(0,g.getProgress());assertEquals(0,g.getCombo());assertEquals(3,g.getHp());assertEquals(1,snap(g).sceneOrdinal());assertEquals(15,snap(g).cleanupTarget());assertTrue(g.getActiveEffects().isEmpty());assertTrue(g.getMistakes().isEmpty());
     }
     @Test void sceneOrdinalControlsTargetsAcrossMultipleBagsAndSeededOrder() {

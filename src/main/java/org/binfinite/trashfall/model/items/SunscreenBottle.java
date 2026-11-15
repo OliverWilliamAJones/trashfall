@@ -8,5 +8,6 @@ public final class SunscreenBottle extends Trash {
         super("sunscreen-bottle", "Empty sunscreen bottle", column, fallSeconds);
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RECYCLABLE; }
-    @Override public String getSortingExplanation() { return "Empty non-aerosol rigid HDPE bottle, no remaining lotion; accepted by the game's bottle recycling program. Local acceptance varies."; }
+    @Override public String getSortingExplanation() {
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why(); }
 }

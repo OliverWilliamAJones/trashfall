@@ -41,9 +41,9 @@ class ChallengeEngineTest {
     }
     @Test void naturalCrossingChangesIdOncePreservingMotionTokenAndUsesNewCategory() {
         var g=game(3,false);for(int i=0;i<5;i++)sort(g);drain(g);
-        var old=g.getActiveItem().orElseThrow();long token=g.getItemToken();g.update(1.6);
-        var changed=g.getActiveItem().orElseThrow();assertNotEquals(old.id(),changed.id());assertEquals(old.column(),changed.column());assertEquals(.4,changed.y(),1e-9);assertEquals(token,g.getItemToken());
-        g.update(.1);assertEquals(changed.id(),g.getActiveItem().orElseThrow().id());sort(g);assertEquals(6,g.getProgress());assertTrue(g.getLastResult().orElseThrow().correct());
+        var old=g.getActiveItem().orElseThrow();assertFalse(old.transformed());long token=g.getItemToken();g.update(1.6);
+        var changed=g.getActiveItem().orElseThrow();assertTrue(changed.transformed());assertNotEquals(old.id(),changed.id());assertEquals(old.column(),changed.column());assertEquals(.4,changed.y(),1e-9);assertEquals(token,g.getItemToken());
+        g.update(.1);assertEquals(changed.id(),g.getActiveItem().orElseThrow().id());sort(g);assertEquals(6,g.getProgress());assertTrue(g.getLastResult().orElseThrow().correct());assertFalse(g.getActiveItem().orElseThrow().transformed());
     }
     @Test void shuffledPhysicalLanesAreAuthoritativeAndRestoreAfterSixCorrectItems() {
         var g=game(4,false);for(int i=0;i<5;i++)sort(g);var canonical=g.getBins();drain(g);
@@ -64,7 +64,7 @@ class ChallengeEngineTest {
         g.configureChallengeRandoms(new Trigger(),new Trigger(),new Random(4),pick);g.startInfinite();
         for(int i=0;i<5;i++)sort(g);drain(g);var item=g.getActiveItem().orElseThrow();
         var choices=catalog.ids().stream().sorted().filter(id->!id.equals(item.id())).toList();String replacement=choices.stream().filter(id->!g.getSetting().itemIds().contains(id)).findFirst().orElseThrow();pick.index=choices.indexOf(replacement);
-        int cleanup=g.getInfiniteSnapshot().orElseThrow().cleanupProgress();long token=g.getItemToken();g.update(1.3);
+        int cleanup=g.getInfiniteSnapshot().orElseThrow().cleanupProgress();long token=g.getItemToken();g.update(InfiniteConfig.standard().startingFallSeconds()*.4+.01);
         assertEquals(replacement,g.getActiveItem().orElseThrow().id());assertEquals(token,g.getItemToken());assertEquals(item.column(),g.getActiveItem().orElseThrow().column());
         sort(g);assertEquals(cleanup+1,g.getInfiniteSnapshot().orElseThrow().cleanupProgress());
     }

@@ -180,3 +180,7 @@ Live Mutation/Shuffle, timers/queues, physical mapping, profile flags/first-use 
 
 
 Final focused follow-up: ChallengeGuiTest, AreaSettingsGuiTest, ItemGuideGuiTest and LearningReviewGuiTest passed separately from the normal build. The final challenge capture check also passed after validating mapping-aware accessible bin names and preserving an empty board when pausing setup. Mid-shuffle captures were re-inspected after separated staging fixed sprite occlusion; current captures show all four sprites/labels. The reward slot retains its original36px height, separate from the fixed44px challenge slot. No package has been built during intermediate stages. Final clean regression results and shipped identity are in the package verification note/handoff.
+
+## Final readability revision
+
+See [copy/font/layout decisions, focused checks and limitations](readability-polish.md). Its final clean regression and isolated packaged launch are recorded in the generated current package verification note; historical counts above describe earlier builds.

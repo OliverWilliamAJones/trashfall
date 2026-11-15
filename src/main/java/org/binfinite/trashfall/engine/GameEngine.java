@@ -394,6 +394,6 @@ public final class GameEngine {
     public Optional<SortResult> getLastResult() { return Optional.ofNullable(lastResult); }
     public Optional<ItemView> getActiveItem() {
         return active == null ? Optional.empty() : Optional.of(new ItemView(
-            active.getId(), active.getName(), active.getColumn(), active.getY()));
+            active.getId(), active.getName(), active.getColumn(), active.getY(), transformed));
     }
 }

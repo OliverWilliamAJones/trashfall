@@ -9,6 +9,6 @@ public final class FishingLine extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
     @Override public String getSortingExplanation() {
-        return "Use dedicated line collection where available. Otherwise secure short lengths in covered residual waste to prevent entanglement.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

@@ -9,6 +9,6 @@ public final class Newspaper extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RECYCLABLE; }
     @Override public String getSortingExplanation() {
-        return "Clean newspaper is recyclable paper. Keep it dry and follow local collection rules.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

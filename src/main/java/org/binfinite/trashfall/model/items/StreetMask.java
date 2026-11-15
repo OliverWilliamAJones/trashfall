@@ -9,6 +9,6 @@ public final class StreetMask extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
     @Override public String getSortingExplanation() {
-        return "This nonclinical disposable mask goes in Residual under our collection rules.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

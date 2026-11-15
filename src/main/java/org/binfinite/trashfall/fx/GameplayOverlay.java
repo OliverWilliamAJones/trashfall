@@ -10,7 +10,7 @@ import javafx.scene.layout.VBox;
 final class GameplayOverlay extends StackPane {
     GameplayOverlay(String title, String details, Button... buttons) {
         getStyleClass().add("gameplay-overlay");
-        Label heading = new Label(title); heading.getStyleClass().add("title");
+        Label heading = new Label(title); heading.setWrapText(true); heading.getStyleClass().add("title");
         VBox panel = new VBox(16, heading); panel.setAlignment(Pos.CENTER);
         if (!details.isBlank()) { Label info = new Label(details); info.setWrapText(true); panel.getChildren().add(info); }
         panel.getChildren().addAll(buttons);

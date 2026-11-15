@@ -9,6 +9,6 @@ public final class AluminumCan extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RECYCLABLE; }
     @Override public String getSortingExplanation() {
-        return "Empty aluminum drink cans can be collected for recycling.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

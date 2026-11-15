@@ -9,6 +9,6 @@ public final class SnackWrapper extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
     @Override public String getSortingExplanation() {
-        return "This mixed-layer wrapper is not accepted by the game's ordinary recycling program. Special schemes may differ.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

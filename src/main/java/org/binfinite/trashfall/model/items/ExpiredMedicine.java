@@ -8,5 +8,6 @@ public final class ExpiredMedicine extends Trash {
         super("expired-medicine", "Expired medicine", column, fallSeconds);
     }
     @Override public WasteType getCorrectBinType() { return WasteType.HAZARDOUS; }
-    @Override public String getSortingExplanation() { return "Unused or expired medicines need the facility's pharmaceutical-waste collection, not drains or ordinary bins."; }
+    @Override public String getSortingExplanation() {
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why(); }
 }

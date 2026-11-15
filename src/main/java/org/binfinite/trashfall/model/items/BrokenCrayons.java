@@ -9,6 +9,6 @@ public final class BrokenCrayons extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
     @Override public String getSortingExplanation() {
-        return "Wax crayons do not belong in paper recycling. Reuse or specialist collection may be available.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

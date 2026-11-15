@@ -50,7 +50,7 @@ final class CleanupPresentation extends Pane {
                 if(((col*7+row*3)%20)/20.0>elapsed/1.1)g.fillRect(col*sw/20,row*sh/12,Math.ceil(sw/20),Math.ceil(sh/12));
         }
         if(!review && elapsed>3){g.setFill(Color.web("#f0deb1"));for(int i=0;i<6;i++)g.fillRect((i+1)*sw/7,12+((i*11+(int)(elapsed*5))%4)*4,4,4);}
-        g.restore();g.setFill(Color.WHITE);g.setFont(Font.font("Pixelify Sans",24));
+        g.restore();g.setFill(Color.WHITE);g.setFont(Font.font("Jersey 20",24));
         String text=preview ? level.setting()+" · Preview (no records)" : review ? "LEVEL "+level.number()+" · "+level.setting()+" · Before / After" : level.setting()+" cleared!";
         g.fillText(text,Math.max(8,x),Math.max(24,y-18));
         if(!review && lastBoard!=null && elapsed<1.1) {

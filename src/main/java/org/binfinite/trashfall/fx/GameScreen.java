@@ -170,10 +170,9 @@ public final class GameScreen extends BorderPane {
     }
     private void showChallengeGuide(ChallengeType type,Runnable start) {
         Button back=button(start==null?"Close":"Back",this::closeModal,false);
-        Button understood=button("Got it / Start",()->{if(game.markTutorialSeen(type)){closeModal();start.run();}},true);
-        String copy=type.instructions();
-        var guide=new GameplayOverlay(type.label(),copy+"\nGameplay pauses during setup and restoration.",start==null?new Button[]{back}:new Button[]{back,understood});
-        var panel=(VBox)guide.lookup(".overlay-panel");panel.setMaxWidth(620);panel.getChildren().add(1,assets.icon(type==ChallengeType.MUTATION?"mutation-core":"shuffle-arrows",type.label()));
+        Button understood=button("Start level",()->{if(game.markTutorialSeen(type)){closeModal();start.run();}},true);
+        var guide=new GameplayOverlay(TeachingViews.challengeTitle(type),"",start==null?new Button[]{back}:new Button[]{back,understood});
+        var panel=(VBox)guide.lookup(".overlay-panel");panel.setMaxWidth(650);panel.getChildren().add(1,TeachingViews.challenge(type,assets));
         showModal(guide);back.requestFocus();
     }
     private void requestStart(boolean infinite,int number) {
@@ -181,9 +180,9 @@ public final class GameScreen extends BorderPane {
         Runnable start=()->{if(infinite)game.startInfinite();else game.startLevel(number);};
         if(hospitalExplained || (!infinite && number!=1)){start.run();return;}
         Button back=button("Back",this::closeModal,false);
-        Button understood=button("Understood",()->{hospitalExplained=true;closeModal();start.run();},true);
+        Button understood=button("Start level",()->{hospitalExplained=true;closeModal();start.run();},true);
         understood.setId("hospital-understood");
-        var guide=new GameplayOverlay("Hospital safety","",back,understood);
+        var guide=new GameplayOverlay("Before you sort at the hospital","",back,understood);
         var panel=(VBox)guide.lookup(".overlay-panel");
         panel.getChildren().add(1,MenuViews.hospitalSafetyGuide());
         panel.setMaxWidth(620);
@@ -261,29 +260,14 @@ public final class GameScreen extends BorderPane {
         gameplay.setCenter(assembly);
     }
     private void showReview() {
-        VBox content = new VBox(16, label("Learn for your next run", "title"));
-        if(game.getMistakes().isEmpty())content.getChildren().add(paragraph("No mistakes this attempt. Keep checking each item's condition!"));
-        for (Mistake mistake : game.getMistakes()) {
-            StackPane art=new StackPane();art.setMinHeight(96);
-            assets.sprite("/assets/trash/"+mistake.itemId()+".png",96,96).ifPresent(art.getChildren()::add);
-            VBox card = new VBox(10, art,label(AssetManager.displayName(mistake.itemId(),mistake.itemName()), "card-title"),
-                reviewBin("You chose",mistake.selectedCategory()),reviewBin("Try this bin",mistake.correctCategory()),
-                paragraph("Why? "+mistake.explanation()),paragraph("In real life: "+switch(mistake.correctCategory()) {
-                    case BIODEGRADABLE -> "Use suitable managed composting or organics collection; never leave food litter behind.";
-                    case RECYCLABLE -> "Check that your collector accepts this exact material and condition.";
-                    case RESIDUAL -> "Check reuse or dedicated collection options before ordinary disposal.";
-                    case HAZARDOUS -> "Ask trained staff about dedicated collection. Keep clinical, pharmaceutical and battery waste separate.";
-                }));
-            if(mistake.shieldProtected())card.getChildren().add(paragraph("Shield protected your HP."));
-            card.getStyleClass().add("learning-card"); content.getChildren().add(card);
-        }
-        content.getChildren().add(button("Back", game::closeReview, false));
-        setCenter(scroll(content));
-    }
-    private Node reviewBin(String heading,WasteType type) {
-        var art=new StackPane();String color=new String[]{"green","blue","gray","amber"}[type.ordinal()];
-        assets.sprite("/assets/bins/"+color+".png",48,48).ifPresent(art.getChildren()::add);
-        HBox row=new HBox(12,art,paragraph(heading+": "+type.getLabel()));row.setAlignment(Pos.CENTER_LEFT);return row;
+        VBox content = new VBox(16, label("Learn for your next run", "title"), paragraph(ItemLessons.COLLECTION_NOTE));
+        content.setAlignment(Pos.TOP_CENTER);content.setFillWidth(true);
+        if(game.getMistakes().isEmpty())content.getChildren().add(paragraph("No mistakes to review. Nice sorting!"));
+        for (Mistake mistake : game.getMistakes()) content.getChildren().add(TeachingViews.review(mistake,assets));
+        BorderPane page=new BorderPane(scroll(content));
+        page.setBottom(button("Back",game::closeReview,false));
+        BorderPane.setMargin(page.getBottom(),new Insets(12,0,0,0));
+        setCenter(page);
     }
     private void showHighScores() { setCenter(menus().scores()); }
     private void showCelebration(boolean preview) {
@@ -312,8 +296,8 @@ public final class GameScreen extends BorderPane {
     private void showLearning() { presentation=null;setCenter(menus().learning()); }
     private void showCompletion() {
         setCenter(centered(new VBox(20, label("CAMPAIGN COMPLETE", "eyebrow"),
-            label("Five places. Better habits.", "title"), label("Final score  " + game.getScore(), "hero"),
-            paragraph("You completed all five settings and their learning cards.\nKeep checking local disposal rules beyond the game."),
+            label("All five places cleared!", "title"), label("Final score  " + game.getScore(), "hero"),
+            paragraph("You finished the campaign. You can replay any level or try Infinite Mode."),
             button("Return to menu", game::returnToMenu, true))));
     }
     private Button button(String text, Runnable action, boolean primary) {
@@ -332,7 +316,7 @@ public final class GameScreen extends BorderPane {
         return new StackPane(content);
     }
     private ScrollPane scroll(VBox content) {
-        content.setPadding(new Insets(20)); content.setMaxWidth(850);
+        content.setPadding(new Insets(20)); content.setMaxWidth(1090);
         StackPane wrapper = new StackPane(content); wrapper.setAlignment(Pos.TOP_CENTER);
         ScrollPane scroll = new ScrollPane(wrapper); scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); return scroll;
@@ -427,7 +411,8 @@ public final class GameScreen extends BorderPane {
                 if(mutation) {
                     double fraction=animation!=null && animation.type()==ChallengeType.MUTATION?(animation.restoring()?1-animation.fraction():animation.fraction()):1;
                     double lineY=Math.floor(10+.4*Math.max(0,height-214-122));g.setFill(Color.web(challenge.remaining().getOrDefault(ChallengeType.MUTATION,0)<=3 && challenge.remaining().getOrDefault(ChallengeType.MUTATION,0)%2==0?"#bb817d":"#ee887b"));
-                    for(int x=16;x<width*fraction-16;x+=12)g.fillRect(x,lineY+((x/12)%2)*2,12,2);
+                    g.setStroke(Color.web("#102333"));g.setLineWidth(6);g.strokeLine(16,lineY+2,Math.max(16,width*fraction-16),lineY+2);
+                    for(int x=16;x<width*fraction-16;x+=12)g.fillRect(x,lineY+((x/12)%2),12,4);
                     assets.image("/assets/ui/arcade/mutation-core.png").ifPresent(im->{g.setImageSmoothing(false);g.drawImage(im,4,lineY-12,24,24);});
                 }
             }
@@ -445,8 +430,11 @@ public final class GameScreen extends BorderPane {
             for(int i=0;i<4;i++) if(binArt[i]!=null) AssetManager.fitSprite(binArt[i],laneWidth-18,binSize);
             itemView.setVisible(item!=null);
             double fallingHeight=Math.max(0,bins.getLayoutY());
-            if (item == null) { for(var label:binLabels)label.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("selected"),false); effects.draw(width,fallingHeight,null,null);return; }
+            if (item == null) { itemView.showMutationCue(false); for(var label:binLabels)label.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("selected"),false); effects.draw(width,fallingHeight,null,null);return; }
             itemView.show(item,width,Math.max(100,height-214));
+            itemView.showMutationCue(challenge!=null && challenge.active(ChallengeType.MUTATION)
+                    && game.getActiveItem().isPresent() && !item.transformed()
+                    && item.y()<challenge.mutationThreshold());
             effects.draw(width,fallingHeight,itemView.objectBounds(),itemView.nameBounds());
             for (int i = 0; i < 4; i++) {
                 binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("selected"), i == game.getBins().get(item.column()).type().ordinal());

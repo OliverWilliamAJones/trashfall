@@ -32,7 +32,7 @@ final class MenuViews {
         return points;
     }
     private static VBox rules(String... lines){
-        VBox rows=new VBox(8);for(String line:lines)rows.getChildren().add(text(line,"paragraph"));return rows;
+        return TeachingViews.bullets(lines);
     }
     private static ScrollPane reading(Node body){ScrollPane s=new ScrollPane(body);s.setFitToWidth(true);s.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);return s;}
     private BorderPane page(String title,Node body,Node footer){
@@ -83,69 +83,62 @@ final class MenuViews {
         VBox controls=new VBox(14,text("Keyboard controls","section-title"),bar(key("← / A"),key("→ / D")),text("Move one lane per fresh press.","paragraph"),bar(key("SPACE"),key("↓ / S")),text("Instant drop. Release keys between actions.","paragraph"),bar(key("ESC"),text("Pause / Resume","paragraph")),text("You can also use the on-screen controls. Switching windows pauses play. If a key was held while switching, release it before playing again.","paragraph"));
         Node controlsLayout=pair(controls,controlDemo());
         VBox sorting=new VBox(18,categoryCards(),
-            text("Points, HP and retry","section-title"),
-            rules("Correct: +1 point and +1 progress. Double Points awards +2 points.",
-                "Mistake: lose 1 HP; combo resets. Shield blocks the HP loss.",
-                "Start each level with 3 HP. Retry restores its starting score.",
-                "Read the learning cards, then choose Continue to advance."),
-            text("Check real collection rules","section-title"),
-            rules("These are game categories. Material, condition, contamination and local/facility rules matter.",
-                "Hazardous means special collection. Real sharps, batteries, electronics, pharmaceuticals and clinical waste need separate systems; do not mix them.",
-                "Ordinary hospital packaging here comes from nonclinical areas."),
-            text("Hospital safety","section-title"),hospitalSafetyGuide(),
-            text("Game collection policy","section-title"),
-            rules("Paper: clean, dry worksheets and uncoated bags; named clean containers fit our collection.",
-                "Crayons, EPS foam and damaged footwear: excluded from our ordinary recycling. Reuse or specialist options may exist.",
-                "Fishing line has no hook: dedicated collection first; otherwise secure short lengths in covered residual waste.",
-                "Street mask: nonclinical. Cigarette butt: fully extinguished and cold, never hot ash.",
-                "Check school/local acceptance. It has not been confirmed by this project."));
-        VBox powers=new VBox(14,text("Automatic combo rewards","section-title"),
-            text("Build a correct-sort streak. Each milestone can activate a random inactive power-up automatically.","paragraph"));
+            text("Points & hearts","section-title"),
+            rules("Correct sort: +1 score and +1 progress.",
+                "Double Points: +2 score, still +1 progress.",
+                "A mistake costs 1 heart unless Shield blocks it. Every mistake resets your combo.",
+                "Start each level with 3 hearts. Retry restores the level-start score.",
+                "After a clear, read the learning cards and choose Continue."),
+            text("Real-world sorting","section-title"),text(ItemLessons.COLLECTION_NOTE,"paragraph"),
+            text("Find each object's material and condition in Item Guide. Special-handling waste needs separate collection routes.","paragraph"),
+            text("Hospital safety","section-title"),hospitalSafetyGuide());
+        VBox powers=new VBox(14,text("Power-ups","section-title"));
         for(PowerUpType type:PowerUpType.values()) {
-            VBox copy=new VBox(4,text(type==PowerUpType.SHIELD?"Shield":type.getLabel(),"card-heading"),text(switch(type){
-                case SLOW_MOTION -> "Half-speed falling for 8 active seconds. Instant drop still works.";
-                case SHIELD -> "Blocks one HP loss. A mistake still resets combo and is recorded in Review Mistakes.";
-                case DOUBLE_POINTS -> "2 points per correct sort for 10 active seconds. Progress stays +1.";
-            },"paragraph"));
+            String summary=switch(type){
+                case SLOW_MOTION -> "Falling slows to half speed for 8 seconds of play. Instant drop still works.";
+                case SHIELD -> "Blocks one lost heart. It stays until used. A mistake still resets your combo and appears in Review Mistakes.";
+                case DOUBLE_POINTS -> "Correct sorts earn 2 points for 10 seconds of play. Each still adds just 1 progress.";
+            };
+            VBox copy=new VBox(6,text(type.getLabel(),"card-heading"),text(summary,"paragraph"));
             copy.setMinWidth(0);HBox.setHgrow(copy,Priority.ALWAYS);
             HBox row=new HBox(12,assets.icon(RewardToast.icon(type),""),copy);row.setAlignment(Pos.TOP_LEFT);row.getStyleClass().add("help-card");powers.getChildren().add(row);
         }
-        powers.getChildren().add(text("Correct sorts needed for each reward","section-title"));
+        powers.getChildren().addAll(text("Earn one by keeping a correct streak","section-title"),
+            text("Each milestone picks a random effect that isn't already active.","paragraph"));
         GridPane milestones=new GridPane();milestones.setHgap(20);milestones.setVgap(8);milestones.setId("reward-milestones");
-        int row=0;for(var level:game.getLevels()) milestones.addRow(row++,text("Level "+level.number(),"paragraph"),text(level.setting(),"paragraph"),text("Every "+level.powerUpComboInterval(),"paragraph"));
-        milestones.addRow(row,text("Infinite","paragraph"),text("","paragraph"),text("Every "+InfiniteConfig.standard().rewardInterval(),"paragraph"));
-        powers.getChildren().addAll(milestones,
-            text("In School, rewards can trigger at streaks of 6, 12 and 18. A mistake resets your streak.","paragraph"),
-            text("Overlap and skipped rewards","section-title"),
-            rules("Overlap: different effects can overlap; active effects are never duplicated or refreshed.",
-                "Skipped rewards: all effects active means no new reward. A level-clearing item gives no extra reward."),
-            text("Timers and fresh attempts","section-title"),
-            rules("Timers: frozen during pause, focus loss and mistake transitions.",
-                "Fresh attempts: effects reset when an attempt ends. Retry restores the level-start score.",
-                "Controls: release each drop key between items."));
-        VBox infinite=new VBox(14,text("An uninterrupted run","section-title"),
-            text("Access","card-heading"),text("Clear all five standard levels to unlock. Infinite has no finish target.","paragraph"),
-            text("Speed","card-heading"),text("Starts at 3.2 seconds per fall. Each fully cleaned background reduces it by 0.55 seconds, to a minimum of 1.1. The next item uses the new speed.","paragraph"),
-            text("Cleanup cycles","card-heading"),rules("Scenery cleans while play continues. Targets: 15, 25, 30, 40, then 50 for every later scene.",
-                "Transition items still score but do not clean the next scene."),
-            text("Ending a run","card-heading"),rules("Game Over or an in-game exit records positive run scores. Closing the window does not finalize a run.",
-                "Play Again starts fresh. Standard-level Retry restores its starting score.",
-                "Standard levels keep learning cards and explicit Continue."));
-        VBox challenges=new VBox(14,text("Challenges count correct sorts","section-title"),
-            assets.icon("mutation-core","Mutation Line"),text("Mutation Line · Mall, City & Infinite","card-heading"),
-            text("Cross the red line and your item changes. Sort the NEW item. Drop before the line to keep the old one.","paragraph"),
-            text("This is an arcade mechanic, not a claim that real waste changes category.","paragraph"),
-            assets.icon("shuffle-arrows","Bin Shuffle"),text("Bin Shuffle · Beach, City & Infinite","card-heading"),
-            text("The bins switch places. Follow their labels, not their old lanes. All four return to normal order when the counter ends.","paragraph"),
-            rules("Setup begins after a correct sort, never before sort 5. Gameplay pauses during setup and restoration.",
-                "Mall: Mutation lasts 5 correct sorts. Beach: Shuffle lasts 6. City: each lasts 7.",
-                "Infinite: each lasts 7–10 correct sorts, captured from backgrounds cleared. Watch the last 3 warnings.",
-                "City and Infinite can overlap. The NEW item then sorts against the shuffled bin labels.",
-                "Mistakes do not reduce challenge counters. Expiry blocks repeats for 3 further correct sorts.",
-                "Pause and window focus loss freeze setup/restoration. Release controls between actions."));
-        infinite.getChildren().add(rules("Both challenges can trigger after the first five correct sorts, independent of the current setting.","Mutation may select any of the 38 catalog items. Generic transition items still never clean the next scene.","Repeat chances grow only through eligible failed correct-sort opportunities, with a 3-correct-sort cooldown after expiry."));
+        var nameColumn=new ColumnConstraints();nameColumn.setPercentWidth(65);var countColumn=new ColumnConstraints();countColumn.setPercentWidth(35);milestones.getColumnConstraints().addAll(nameColumn,countColumn);
+        int row=0;for(var level:game.getLevels()) milestones.addRow(row++,text(level.setting(),"paragraph"),text("Every "+level.powerUpComboInterval()+" correct","paragraph"));
+        milestones.addRow(row,text("Infinite","paragraph"),text("Every "+InfiniteConfig.standard().rewardInterval()+" correct","paragraph"));
+        powers.getChildren().addAll(milestones,rules(
+            "Different effects can overlap. A reward never duplicates an active effect or refreshes its duration.",
+            "All effects active? That reward is skipped. A level-clearing item gives no extra reward.",
+            "Effect timers freeze during pause, window focus loss, mistakes and challenge setup.",
+            "A new attempt starts without effects."));
+        var balance=InfiniteConfig.standard();
+        VBox infinite=new VBox(14,text("Unlock","section-title"),text("Clear all five standard levels to unlock Infinite.","paragraph"),
+            text("Keep playing","section-title"),rules("There is no finish target. Keep sorting until you lose your hearts or choose to end the run.",
+                "Clean each background while playing. Targets are 15, 25, 30, 40, then 50 for every later scene.",
+                "Items arriving during the clean hold or scenery change still score, but never clean the next scene."),
+            text("Speed","section-title"),text("Starts at "+balance.startingFallSeconds()+" seconds per fall. Each cleaned background shortens falls by "+balance.secondsPerStep()+" seconds, down to "+balance.minimumFallSeconds()+". The next item uses the new speed.","paragraph"),
+            text("The background's theme does not change speed. Score bonuses don't speed up cleanup.","paragraph"),
+            text("Challenges","section-title"),rules("Both challenges can appear and overlap. Watch their counters and the bins' labels.",
+                "Mutation can change your item into any of the 38 items, even one from another setting."),
+            text("Saving your score","section-title"),rules("Game Over or an in-game exit saves a positive run score. Closing the window does not finish a score.",
+                "Play Again starts a fresh run. Infinite scores have their own board."));
+        VBox challenges=new VBox(14,text("Watch, then choose your bin","section-title"));
+        for(var type:ChallengeType.values()) {
+            var card=new VBox(10,text(TeachingViews.challengeTitle(type),"card-heading"),TeachingViews.challenge(type,assets));
+            card.getStyleClass().add("help-card");challenges.getChildren().add(card);
+        }
+        challenges.getChildren().addAll(text("Watch the counter","section-title"),rules(
+            "Mall: Mutation lasts 5 correct sorts. Beach: Shuffle lasts 6. City: each lasts 7.",
+            "Infinite: each lasts 7 to 10 correct sorts as you clean more backgrounds.",
+            "The last 3 counts give a gentle warning. Mistakes don't reduce the counter.",
+            "City and Infinite can have both challenges at once. Sort the changed item using the bins' current labels.",
+            "Pause and switching windows freeze setup and restoration."));
         String[] names={"Controls","Sorting","Power-ups","Item Guide","Challenges","Infinite"};VBox[] bodies={controls,sorting,powers,new ItemGuideView(assets),challenges,infinite};
-        for(int i=0;i<names.length;i++){bodies[i].getStyleClass().add("reading-panel");tabs.getTabs().add(new Tab(names[i],reading(i==0?readingBody(controlsLayout):bodies[i])));}
+        for(int i=0;i<names.length;i++){bodies[i].getStyleClass().add("reading-panel");var pane=reading(i==0?readingBody(controlsLayout):bodies[i]);
+            var tab=new Tab(names[i],pane);tab.selectedProperty().addListener((o,old,selected)->{if(selected)pane.setVvalue(0);});tabs.getTabs().add(tab);}
         return page("How to Play",tabs,bar(button("Back to menu",game::returnToMenu)));
     }
     private static Node pair(Node left,Node right){
@@ -170,7 +163,12 @@ final class MenuViews {
         for(int i=0;i<4;i++) {
             var item=catalog.create(ids[i],0,6);
             VBox card=new VBox(8,sprite("/assets/bins/"+colors[i]+".png",90),text(WasteType.values()[i].getLabel(),"card-heading"),
-                text(item.getSortingExplanation(),"paragraph"),sprite("/assets/trash/"+ids[i]+".png",64),text(item.getName(),"example-caption"));
+                text(new String[]{
+                    "Plant and food scraps that can break down in a suitable compost system.",
+                    "Materials our collection can recover, such as clean paper and empty accepted bottles or cans.",
+                    "Items our ordinary recycling and compost collections do not accept.",
+                    "Items that need separate handling, such as sharps, medicines or battery-powered waste."
+                }[i],"paragraph"),sprite("/assets/trash/"+ids[i]+".png",64),text(item.getName(),"example-caption"));
             card.setMinWidth(0);card.setMaxHeight(Region.USE_PREF_SIZE);card.setAlignment(Pos.TOP_CENTER);GridPane.setValignment(card,javafx.geometry.VPos.TOP);card.getStyleClass().add("help-card");grid.getChildren().add(card);
         }
         Runnable reflow=()->{int columns=grid.getWidth()>=1050?4:2;grid.getColumnConstraints().clear();for(int i=0;i<columns;i++){var col=new ColumnConstraints();col.setPercentWidth(100.0/columns);col.setFillWidth(true);grid.getColumnConstraints().add(col);}for(int i=0;i<4;i++)GridPane.setConstraints(grid.getChildren().get(i),i%columns,i/columns);};

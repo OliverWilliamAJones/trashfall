@@ -6,11 +6,11 @@ The requested source implementation is complete. Final clean regression, package
 
 The catalog contains 38 subclasses and unchanged approved PNGs. Pools contain 9/10/10/9/12 items, retaining every prior member and all twenty learning cards. Infinite themed pools inherit additions; its six-item generic pool is unchanged. How to Play tabs are Controls, Sorting, Power-ups, Item Guide, Challenges, Infinite. The guide shows each ID once across General and five settings, deriving actual location membership from StandardLevels. Mutation in Infinite can select any catalog ID.
 
-Review Mistakes uses the captured actual item ID, item/category snapshots, bin images and labels, short explanation, a practical collection tip and Shield status. Different mistakes remain individual cards. Back returns to the same result state; the empty state invents no data. History is attempt-only.
+Review Mistakes uses the captured actual item ID, item/category snapshots, bin images and labels, shared item lesson and Shield status. Only hazardous items have an extra Handle safely strip. Different mistakes remain individual cards. Back returns to the same result state; the empty state invents no data. History is attempt-only.
 
 ## Speed
 
-Standard fall times: 6.0/5.0/4.0/3.1/2.5 seconds. Infinite base fall time is max(1.1, 3.2 - .55 × backgroundsCleared). A clear increments once at the cleanup target, before hold/transition; neither transition completion nor score adds a clear. New speed applies at next spawn. Slow Motion still applies its existing multiplier. Reward interval12, scene targets15/25/30/40/50, generic eligibility and hold1/transition.6 seconds remain.
+Standard fall times: 6.0/5.0/4.0/3.3/2.7 seconds. Infinite base fall time is max(1.8, 3.5 - .20 × backgroundsCleared). A clear increments once at the cleanup target, before hold/transition; neither transition completion nor score adds a clear. New speed applies at next spawn. Slow Motion still applies its existing multiplier. Reward interval12, scene targets15/25/30/40/50, generic eligibility and hold1/transition.6 seconds remain.
 
 ## Challenge rules
 
@@ -38,7 +38,7 @@ Timed falling at normalized anchor y=.40 replaces the item once with a different
 
 Uniform choice among all nine canonical derangements moves all four categories. Physical movement lanes remain fixed. Authority commits the new mapping atomically after setup and restores canonical order after expiry. All sorting and highlight routes use category-to-physical-lane mapping. The view moves each real sprite and label together through separated staging positions with modest sprite scaling; labels retain their font. Canonical sizing/positions return at endpoints. The board/footer/sidebar geometry never changes when challenges toggle.
 
-A thin coral stepped line, small imported icons and a permanently reserved challenge-status slot coexist with the existing power-up layer. Last-three warning text remains explicit; subtle outlines/tints change only with correct-count events. No dense blinking or full-screen tint is used. Reward toast and challenge status have separate fixed slots. No item falls during setup/restoration.
+A four-pixel coral stepped line with a dark edge, small imported icons and a permanently reserved challenge-status slot coexist with the existing power-up layer. Last-three warning text remains explicit; subtle outlines/tints change only with correct-count events. No dense blinking or full-screen tint is used. Reward toast and challenge status have separate fixed slots. No item falls during setup/restoration.
 
 ## Tutorials and storage
 
@@ -50,7 +50,7 @@ Optional mutationTutorialSeen/shuffleTutorialSeen booleans extend existing versi
 
 Started from edc962b on feature/challenges-and-item-guide. Local milestones: 1a0454d speed, 724cbb7 scheduler, 66a9038 review/tutorial storage; subsequent integration joins them. All124 targeted protected hashes remain unchanged: old resources/litter/fonts/art, dependencies, scripts, SettingsPanel, FreshKeys and PowerUps. Fifteen item and three icon hashes match supplied validation. [Audits](audits/) retain original baselines. Model/engine graphics-import scan is empty.
 
-Focused checks passed: speed/engine/reset suites; scheduler6; challenge engine7 (natural/hard-drop/large-delta/Slow-expiry/global-pool/eligibility/mapping/terminal cases); tutorial storage3 plus existing storage/reset tests; review GUI and flow; six-tab/access/overlap/transformed-review GUI; existing footer/effect GUI and full GUI navigation. Legacy helpers now route by physical mapping and explicitly drain challenge animations. The old scenery GUI fixture uses short live-play steps to keep items alive at the new1.1s cap rather than expecting an item to survive a1.3s tick. Assertions were adapted to new rules, not removed.
+Focused checks passed: speed/engine/reset suites; scheduler6; challenge engine7 (natural/hard-drop/large-delta/Slow-expiry/global-pool/eligibility/mapping/terminal cases); tutorial storage3 plus existing storage/reset tests; review GUI and flow; six-tab/access/overlap/transformed-review GUI; existing footer/effect GUI and full GUI navigation. Legacy helpers now route by physical mapping and explicitly drain challenge animations. The old scenery GUI fixture uses short live-play steps to keep items alive at the former 1.1s cap (historical fixture) rather than expecting an item to survive a1.3s tick. Assertions were adapted to new rules, not removed.
 
 Visual inspection found and fixed reward-status overlap and mid-shuffle sprite occlusion; the affected checks were repeated. [Representative captures](screenshots/challenges/) show line setup, separated shuffle/restore, all-three-power-up overlap, minimum Help and actual-item review. The final package script supplies one clean normal regression; opt-in GUI checks run separately. Build-info and the generated package verification note identify the shipped commit and actual outcomes.
 
@@ -59,3 +59,7 @@ Remaining human checks: school hardware/OS scaling, physical held keys, extended
 ## Design references
 
 [JavaFX25 AnimationTimer](https://openjfx.io/javadoc/25/javafx.graphics/javafx/animation/AnimationTimer.html) supports the existing nonblocking FX frame loop; only elapsed seconds enter the engine. [Controls reminders](https://gameaccessibilityguidelines.com/indicate-allow-reminder-of-controls-during-gameplay/), [non-colour cues](https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-a-fixed-colour-alone/) and [avoiding flicker](https://gameaccessibilityguidelines.com/avoid-flickering-images-and-repetitive-patterns/) inform our design. The exact geometry, timings/probabilities and separated motion are project choices, not values prescribed by those sources.
+
+## Final readability revision
+
+The follow-up release 1.1.0 uses the slower values above, shared stable-ID ItemLessons, Jersey 20 reading text, responsive lesson comparisons, native dark scrollbars and authoritative mutation warning corners. Challenge scheduling, cooldowns and setup/restore formulas are unchanged. See [current verification and copy/font decisions](readability-polish.md).

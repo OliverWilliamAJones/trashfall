@@ -9,6 +9,6 @@ public final class FoodScrap extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.BIODEGRADABLE; }
     @Override public String getSortingExplanation() {
-        return "Unpackaged vegetable scraps are suitable compost ingredients.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

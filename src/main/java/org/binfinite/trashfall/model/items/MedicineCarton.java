@@ -8,5 +8,6 @@ public final class MedicineCarton extends Trash {
         super("medicine-carton", "Clean medicine carton", column, fallSeconds);
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RECYCLABLE; }
-    @Override public String getSortingExplanation() { return "Only clean, empty, uncontaminated paperboard outer packaging. No medicines or clinical waste inside."; }
+    @Override public String getSortingExplanation() {
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why(); }
 }

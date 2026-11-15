@@ -8,5 +8,6 @@ public final class ThermalReceipt extends Trash {
         super("thermal-receipt", "Thermal receipt", column, fallSeconds);
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
-    @Override public String getSortingExplanation() { return "Thermal-coated receipt: excluded from this game's paper recycling. Ordinary uncoated receipts may differ."; }
+    @Override public String getSortingExplanation() {
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why(); }
 }

@@ -8,5 +8,6 @@ public final class PaperFlyer extends Trash {
         super("paper-flyer", "Torn paper flyer", column, fallSeconds);
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RECYCLABLE; }
-    @Override public String getSortingExplanation() { return "Clean, dry, uncoated paper with no tape or lamination. Collect and recycle; not a laminated sign."; }
+    @Override public String getSortingExplanation() {
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why(); }
 }

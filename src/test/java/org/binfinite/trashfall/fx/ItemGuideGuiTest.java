@@ -22,7 +22,12 @@ class ItemGuideGuiTest {
                 for(double width:new double[]{884,1040,1870}) {
                     scroll.resize(width,661);scroll.applyCss();scroll.layout();
                     assertEquals(38,guide.lookupAll(".help-card").size());
-                    for(String id:new TrashCatalog().ids())assertNotNull(guide.lookup("#guide-"+id));
+                    for(String id:new TrashCatalog().ids()) {
+                        var card=guide.lookup("#guide-"+id);assertNotNull(card);
+                        var lesson=org.binfinite.trashfall.model.ItemLessons.forId(id);
+                        assertTrue(card.lookupAll(".label").stream().anyMatch(n->((javafx.scene.control.Label)n).getText().equals(lesson.why())));
+                        assertEquals(lesson.hazardSafetyTip().isPresent()?1:0,card.lookupAll(".safety-strip").size());
+                    }
                     for(var node:guide.lookupAll(".help-card"))assertTrue(node.getBoundsInParent().getWidth()>200);
                 }
             } finally {stage.close();}

@@ -14,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class AreaItemsAndResetTest {
     @TempDir Path temp;
     private final TrashCatalog catalog=new TrashCatalog();
-    @ParameterizedTest @CsvSource({"used-syringe,HAZARDOUS,sharps","contaminated-glove,HAZARDOUS,Clinical",
-        "worksheet,RECYCLABLE,unlaminated","broken-crayons,RESIDUAL,specialist","paper-bag,RECYCLABLE,uncoated",
-        "foam-box,RESIDUAL,specialist","fishing-line,RESIDUAL,entanglement","broken-flip-flop,RESIDUAL,specialist",
-        "street-mask,RESIDUAL,nonclinical","cold-cigarette-butt,RESIDUAL,cool"})
+    @ParameterizedTest @CsvSource({"used-syringe,HAZARDOUS,sharps","contaminated-glove,HAZARDOUS,blood",
+        "worksheet,RECYCLABLE,plastic coating","broken-crayons,RESIDUAL,wax","paper-bag,RECYCLABLE,uncoated",
+        "foam-box,RESIDUAL,polystyrene","fishing-line,RESIDUAL,tangle","broken-flip-flop,RESIDUAL,flexible",
+        "street-mask,RESIDUAL,nonclinical","cold-cigarette-butt,RESIDUAL,cold"})
     void newItemsUseFreshPolymorphicContracts(String id,WasteType type,String condition) {
         Trash a=catalog.create(id,0,6),b=catalog.create(id,0,6);
         assertEquals(type,a.getCorrectBinType());assertTrue(a.getSortingExplanation().contains(condition));
@@ -34,7 +34,7 @@ class AreaItemsAndResetTest {
         var levels=StandardLevels.all();assertEquals(38,catalog.ids().size());assertTrue(catalog.ids().contains("cardboard-box"));
         assertEquals(List.of(9,10,10,9,12),levels.stream().map(l->l.itemIds().size()).toList());
         assertEquals(List.of(15,25,30,40,50),levels.stream().map(LevelConfig::target).toList());
-        assertEquals(List.of(6.0,5.0,4.0,3.1,2.5),levels.stream().map(LevelConfig::fallSeconds).toList());
+        assertEquals(List.of(6.0,5.0,4.0,3.3,2.7),levels.stream().map(LevelConfig::fallSeconds).toList());
         for(int i=0;i<5;i++) {
             assertEquals(expected.get(i),levels.get(i).itemIds());var types=new HashSet<WasteType>();
             levels.get(i).itemIds().forEach(id->types.add(catalog.create(id,0,6).getCorrectBinType()));

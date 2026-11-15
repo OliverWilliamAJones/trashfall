@@ -34,3 +34,6 @@ nbproject/private/
 scores.json
 .env
 !.mvn/wrapper/maven-wrapper.jar
+
+# Generated release checksums depend on the final ZIP bytes.
+docs/output/*.sha256

@@ -8,5 +8,6 @@ public final class Shoebox extends Trash {
         super("shoebox", "Clean shoebox", column, fallSeconds);
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RECYCLABLE; }
-    @Override public String getSortingExplanation() { return "Clean, dry plain paperboard box, no plastic window or laminated coating. Flatten it; reuse first."; }
+    @Override public String getSortingExplanation() {
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why(); }
 }

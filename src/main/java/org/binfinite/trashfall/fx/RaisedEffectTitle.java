@@ -14,7 +14,7 @@ final class RaisedEffectTitle extends Pane {
     RaisedEffectTitle() {
         setManaged(false);setMouseTransparent(true);setId("effect-title");
         text.setId("effect-plaque");text.setManaged(false);text.setAlignment(Pos.CENTER);
-        text.setStyle("-fx-font-family: 'Pixelify Sans'; -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #f2f3df; -fx-padding: 5 18;");
+        text.setStyle("-fx-font-family: 'Jersey 20'; -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #f2f3df; -fx-padding: 5 18;");
         getChildren().addAll(frame,text);setVisible(false);text.setVisible(false);
     }
     Bounds show(double width,boolean slow,boolean gold,Bounds... obstacles) {

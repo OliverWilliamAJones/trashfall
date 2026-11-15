@@ -25,9 +25,9 @@ class GameEngineTest {
 
     @ParameterizedTest
     @CsvSource({"banana-peel,BIODEGRADABLE,compost", "food-scrap,BIODEGRADABLE,compost", "dry-leaf,BIODEGRADABLE,carbon",
-        "coffee-grounds,BIODEGRADABLE,pod", "plastic-bottle,RECYCLABLE,local", "aluminum-can,RECYCLABLE,Empty",
-        "newspaper,RECYCLABLE,dry", "cardboard-box,RECYCLABLE,Flatten", "snack-wrapper,RESIDUAL,Special schemes",
-        "ceramic-cup,RESIDUAL,glass", "battery,HAZARDOUS,fires", "discarded-electronics,HAZARDOUS,collection",
+        "coffee-grounds,BIODEGRADABLE,pod", "plastic-bottle,RECYCLABLE,PET", "aluminum-can,RECYCLABLE,empty",
+        "newspaper,RECYCLABLE,dry", "cardboard-box,RECYCLABLE,Flatten", "snack-wrapper,RESIDUAL,layers",
+        "ceramic-cup,RESIDUAL,glass", "battery,HAZARDOUS,fire", "discarded-electronics,HAZARDOUS,collection",
         "contaminated-dressing,HAZARDOUS,infectious"})
     void verifiedItemContracts(String id, WasteType expected, String explanationKeyword) {
         Trash first = catalog.create(id, 0, 6);
@@ -147,7 +147,7 @@ class GameEngineTest {
     @Test void configurationsAndDefensiveCopies() {
         var levels = StandardLevels.all();
         assertEquals(List.of(15,25,30,40,50), levels.stream().map(LevelConfig::target).toList());
-        assertEquals(List.of(6.0,5.0,4.0,3.1,2.5), levels.stream().map(LevelConfig::fallSeconds).toList());
+        assertEquals(List.of(6.0,5.0,4.0,3.3,2.7), levels.stream().map(LevelConfig::fallSeconds).toList());
         for (var level : levels) {
             assertTrue(level.facts().size() >= 3);
             assertTrue(catalog.ids().containsAll(level.itemIds()));

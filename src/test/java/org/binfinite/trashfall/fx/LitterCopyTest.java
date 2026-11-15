@@ -35,10 +35,11 @@ class LitterCopyTest {
         }
     }
     @Test void conciseSafetyAndCardsKeepTheTeachingConditions() {
-        var lines=StandardLevels.hospitalSafetyNotice().lines().toList();assertEquals(4,lines.size());
-        assertTrue(lines.get(0).contains("special handling"));assertTrue(lines.get(1).contains("puncture-resistant"));assertTrue(lines.get(1).contains("open bins"));
-        assertTrue(lines.get(2).contains("Leave it") && lines.get(2).contains("trained staff"));
-        assertTrue(lines.get(3).contains("clinically contaminated") && lines.get(3).contains("Ordinary gloves") && lines.get(3).contains("clean packaging"));
+        var notice=StandardLevels.hospitalSafetyNotice();
+        assertTrue(notice.contains("Leave it alone") && notice.contains("hospital staff"));
+        assertTrue(notice.contains("Blood-contaminated") && notice.contains("clinical-waste"));
+        assertTrue(notice.contains("Medicines and sharps") && notice.contains("separate"));
+        assertTrue(notice.contains("Clean outer packaging"));
         for(var level:StandardLevels.all()) {
             assertEquals(4,level.facts().size());
             level.facts().forEach(fact->{assertFalse(fact.topic().isBlank());assertFalse(fact.message().isBlank());assertTrue(fact.message().length()<170);});

@@ -8,5 +8,6 @@ public final class ContaminatedIvBag extends Trash {
         super("contaminated-iv-bag", "Contaminated IV bag", column, fallSeconds);
     }
     @Override public WasteType getCorrectBinType() { return WasteType.HAZARDOUS; }
-    @Override public String getSortingExplanation() { return "Blood-contaminated IV plastic needs the facility's infectious-waste stream. No needle is attached; sharps stay separate."; }
+    @Override public String getSortingExplanation() {
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why(); }
 }

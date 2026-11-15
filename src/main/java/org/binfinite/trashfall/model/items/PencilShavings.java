@@ -8,5 +8,6 @@ public final class PencilShavings extends Trash {
         super("pencil-shavings", "Unpainted pencil shavings", column, fallSeconds);
     }
     @Override public WasteType getCorrectBinType() { return WasteType.BIODEGRADABLE; }
-    @Override public String getSortingExplanation() { return "Only clean shavings from untreated, unpainted wooden pencils. Suitable managed composting; not colored coatings or eraser debris."; }
+    @Override public String getSortingExplanation() {
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why(); }
 }

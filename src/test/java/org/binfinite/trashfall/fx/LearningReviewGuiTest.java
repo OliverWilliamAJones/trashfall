@@ -30,7 +30,7 @@ class LearningReviewGuiTest {
             scene.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());var stage=new Stage();stage.setScene(scene);stage.show();
             try {
                 screen.render();screen.applyCss();screen.layout();assertEquals(4,screen.lookupAll(".learning-card").size());
-                assertEquals(4,screen.lookupAll(".label").stream().filter(n->n instanceof Label l && l.getText().startsWith("In real life:")).count());
+                assertEquals(4,screen.lookupAll(".label").stream().filter(n->n instanceof Label l && l.getText().equals("Handle safely")).count());
                 assertTrue(screen.lookupAll("ImageView").stream().filter(n->n instanceof ImageView).count()>=12);
                 game.closeReview();assertEquals(GameState.GAME_OVER,game.getState());
                 var emptyLevel=new LevelConfig(1,"School","school",1,6,5,List.of("banana-peel"),level.facts());

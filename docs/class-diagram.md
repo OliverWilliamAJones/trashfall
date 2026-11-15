@@ -114,6 +114,7 @@ classDiagram
     SortResult --> WasteType
     class ItemView {
         <<record>>
+        +transformed() boolean
         +id() String
         +name() String
         +column() int
@@ -463,4 +464,20 @@ classDiagram
     PlayfieldEffects *-- SnowField
     PlayfieldEffects ..> PixelFrame
     RaisedEffectTitle ..> PixelFrame
+    class ItemLessons {
+        +forId(String id) Lesson
+        +ids() Set
+    }
+    class Lesson {
+        <<record>>
+        +why() String
+        +hazardSafetyTip() Optional
+    }
+    class TeachingViews
+    ItemLessons ..> Lesson
+    Trash ..> ItemLessons : concrete explanations
+    ItemGuideView ..> ItemLessons
+    TeachingViews ..> ItemLessons
+    GameScreen ..> TeachingViews
+    MenuViews ..> TeachingViews
 ```

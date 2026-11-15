@@ -9,6 +9,6 @@ public final class Worksheet extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RECYCLABLE; }
     @Override public String getSortingExplanation() {
-        return "Clean, dry, unlaminated paper fits this game's recycling collection.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

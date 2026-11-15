@@ -9,6 +9,6 @@ public final class PaperBag extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RECYCLABLE; }
     @Override public String getSortingExplanation() {
-        return "Reuse first. Clean, dry, uncoated paper bags fit this game's paper recycling.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

@@ -9,6 +9,6 @@ public final class DryLeaf extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.BIODEGRADABLE; }
     @Override public String getSortingExplanation() {
-        return "Dry leaves supply carbon to a managed compost pile.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

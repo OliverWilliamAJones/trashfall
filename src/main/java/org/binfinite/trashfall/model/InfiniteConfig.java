@@ -15,7 +15,7 @@ public record InfiniteConfig(double startingFallSeconds, int backgroundsPerStep,
             throw new IllegalArgumentException("Invalid Infinite configuration");
     }
     public static InfiniteConfig standard() {
-        return new InfiniteConfig(3.2,1,.55,1.1,12,1,.6,
+        return new InfiniteConfig(3.5,1,.20,1.8,12,1,.6,
             List.of("banana-peel","plastic-bottle","aluminum-can","cardboard-box","newspaper","snack-wrapper"));
     }
     public int tier(int backgroundsCleared) {

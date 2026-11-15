@@ -9,6 +9,6 @@ public final class DiscardedElectronics extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.HAZARDOUS; }
     @Override public String getSortingExplanation() {
-        return "Use an approved electronics collection service. This battery-containing phone needs special handling, not an ordinary bin.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

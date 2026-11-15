@@ -9,6 +9,6 @@ public final class ColdCigaretteButt extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
     @Override public String getSortingExplanation() {
-        return "Fully extinguish and cool it before disposal. The plastic-containing filter is not compostable.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

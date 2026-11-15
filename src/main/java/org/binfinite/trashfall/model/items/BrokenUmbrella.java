@@ -8,5 +8,6 @@ public final class BrokenUmbrella extends Trash {
         super("broken-umbrella", "Broken umbrella", column, fallSeconds);
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
-    @Override public String getSortingExplanation() { return "Broken fabric-and-metal umbrella: repair first, otherwise residual under the game policy; specialist recovery may exist."; }
+    @Override public String getSortingExplanation() {
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why(); }
 }

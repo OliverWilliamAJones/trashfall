@@ -8,5 +8,6 @@ public final class BrokenPlasticRuler extends Trash {
         super("broken-plastic-ruler", "Broken plastic ruler", column, fallSeconds);
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RESIDUAL; }
-    @Override public String getSortingExplanation() { return "Broken non-electronic plastic stationery is excluded from this game's ordinary container recycling."; }
+    @Override public String getSortingExplanation() {
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why(); }
 }

@@ -9,6 +9,6 @@ public final class PlasticBottle extends Trash {
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RECYCLABLE; }
     @Override public String getSortingExplanation() {
-        return "This clean empty drink bottle is accepted by the game's recycling program. Check local acceptance.";
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why();
     }
 }

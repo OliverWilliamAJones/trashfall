@@ -7,7 +7,7 @@ The approved artwork is bundled under src/main/resources/assets and works offlin
 - backgrounds/hospital.png, school.png, mall.png, beach.png, city.png: distinct clean scenery images.
 - backgrounds/litter.properties: 16 source-normalized ground positions per setting, four cleanup groups each.
 - ui/arcade/: matching 32px UI icons and frames/ nine-slice resources.
-- fonts/: Pixelify Sans Regular/Bold plus OFL license.
+- fonts/: Jersey20-Regular.ttf and Jersey20-OFL.txt are the active bundled typeface/license. Legacy Pixelify Sans files remain for compatibility.
 
 Do not bake text or rubbish into background replacements. Keep asset IDs and educational conditions consistent with the existing catalog. Display names can be shortened in AssetManager without changing model names or classification. Category colors are reinforced with symbols, live text and accessible names.
 
@@ -19,7 +19,7 @@ See [integration notes](approved-art-integration.md), [credits](asset-credits.md
 
 ## Active power-up visuals
 
-`assets/effects/` contains 11 clean transparent PNGs: three aligned 64×80 shield frames, three 8×8 snow shapes, a 16×16 gold corner and 8×6 repeatable edge, and three 72×24 title frames. Text is live Pixelify Sans. These are precise project pixel-grid drawings following the approved reference, without importing its shaded background. `scripts/draw-powerup-effects.py` reproduces only this new directory using standard Python. See [effect geometry, scaling and evidence](powerup-visuals.md).
+`assets/effects/` contains 11 clean transparent PNGs: three aligned 64×80 shield frames, three 8×8 snow shapes, a 16×16 gold corner and 8×6 repeatable edge, and three 72×24 title frames. Text is live Jersey 20. These are precise project pixel-grid drawings following the approved reference, without importing its shaded background. `scripts/draw-powerup-effects.py` reproduces only this new directory using standard Python. See [effect geometry, scaling and evidence](powerup-visuals.md).
 
 
 The subsequent [power-up refinement](powerup-refinement.md) retains every original effect PNG unchanged. Shield still uses its three aligned images. The thicker border and raised plaque now use precise JavaFX pixel-grid drawing; SnowField draws 3px dots and occasional 7/9px crosses. The old snow/border/plaque PNGs remain bundled as reference/replacement assets. No new image cutouts, fonts or licenses were introduced.

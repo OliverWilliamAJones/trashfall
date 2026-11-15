@@ -14,10 +14,10 @@ InfiniteConfig centralizes these playtesting values:
 
 | Setting | Initial value |
 |---|---|
-| Starting full-height fall time | 3.2 seconds |
+| Starting full-height fall time | 3.5 seconds |
 | Completed backgrounds per speed step | 1 |
-| Reduction per step | 0.55 seconds |
-| Minimum full-height fall time | 1.1 seconds |
+| Reduction per step | 0.20 seconds |
+| Minimum full-height fall time | 1.8 seconds |
 | Reward combo interval | 12 |
 | Fully clean hold | 1 running second |
 | Pixel scenery transition | 0.6 running seconds |

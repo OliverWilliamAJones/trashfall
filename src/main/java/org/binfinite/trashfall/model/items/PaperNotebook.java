@@ -8,5 +8,6 @@ public final class PaperNotebook extends Trash {
         super("paper-notebook", "Used paper notebook", column, fallSeconds);
     }
     @Override public WasteType getCorrectBinType() { return WasteType.RECYCLABLE; }
-    @Override public String getSortingExplanation() { return "Clean, dry paper cover/pages without plastic lamination. Reuse blank pages first; follow local binding rules."; }
+    @Override public String getSortingExplanation() {
+        return org.binfinite.trashfall.model.ItemLessons.forId(getId()).why(); }
 }
