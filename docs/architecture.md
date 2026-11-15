@@ -131,3 +131,8 @@ The ten area-specific subclasses reuse Trash movement and override the same cate
 
 
 The [V3 litter/copy revision](litter-and-copy-polish.md) keeps SceneScenery as the single renderer for play/review/celebration/Infinite. Its authored data changes IDs/coordinates/order and its canvas-size calculation follows source-image scaling. It owns no random source or clock. MenuViews formats the shared four-line safety string as bullets; the console prints the same lines. Configuration/item edits change explanatory strings only, independently audited against the starting source.
+
+
+### Challenge work in progress
+
+ChallengeScheduler is a pure graphics-free helper with injected per-type and queue-order randomness. It exposes immutable remaining-count/order/animation snapshots and owns correct-event opportunities and transition queues. It is tested independently but not yet wired into GameEngine or JavaFX; see the implementation status before assuming live challenge behavior. Infinite speed already reads the new completed-background counter, which increments at the cleanup target before hold/transition.

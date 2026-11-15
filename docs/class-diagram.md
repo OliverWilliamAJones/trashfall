@@ -364,11 +364,31 @@ classDiagram
     class InfiniteConfig {
         <<record>>
         +standard() InfiniteConfig
-        +tier(int totalCorrect) int
-        +fallSeconds(int totalCorrect) double
+        +tier(int backgroundsCleared) int
+        +fallSeconds(int backgroundsCleared) double
     }
+    class ChallengeType {
+        <<enumeration>>
+        MUTATION
+        SHUFFLE
+    }
+    class ChallengeSnapshot {
+        <<record>>
+        +remaining() Map
+        +animation() Optional
+        +order() List
+    }
+    class ChallengeScheduler {
+        +correctLanding(int totalCorrect, int backgroundsCleared, double baseFallSeconds, boolean terminal)
+        +advance(double seconds)
+        +snapshot() ChallengeSnapshot
+        +busy() boolean
+    }
+    ChallengeScheduler --> ChallengeType
+    ChallengeScheduler ..> ChallengeSnapshot
     class InfiniteSnapshot {
         <<record>>
+        +backgroundsCleared() int
         +sceneOrdinal() int
         +cleanupTarget() int
         +phase() CleanupPhase

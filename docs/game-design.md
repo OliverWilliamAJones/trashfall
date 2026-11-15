@@ -1,6 +1,6 @@
 # Game design
 
-The [item-guide/challenge work](challenges-and-item-guide.md) is currently an unfinished source checkpoint: fifteen items and guide/review foundations are present, while challenge mechanics and new speed tuning remain pending. Existing challenge-free mechanics below still apply.
+The [item-guide/challenge work](challenges-and-item-guide.md) is currently an unfinished source checkpoint: fifteen items and guide/review foundations are present, while challenge gameplay integration remains pending; speed tuning is implemented. Existing challenge-free mechanics below still apply.
 
 The [area-item and Settings revision](area-items-and-settings.md) documents ten setting-specific additions, collection assumptions and independent confirmed home reset actions. Existing gameplay rules below remain in effect.
 
@@ -21,10 +21,10 @@ Each attempt starts with 3 HP, zero combo and zero level progress. Score carries
 | 1 | Hospital | 15 | 6.0 |
 | 2 | School | 25 | 5.0 |
 | 3 | Shopping Mall | 30 | 4.0 |
-| 4 | Beach | 40 | 3.3 |
-| 5 | City Streets | 50 | 2.7 |
+| 4 | Beach | 40 | 3.1 |
+| 5 | City Streets | 50 | 2.5 |
 
-These initial playtesting values are centralized in `StandardLevels`. Each immutable `LevelConfig` contains its facts and allowed item IDs. A shuffled bag shows every allowed item before refilling, and avoids repeating the final item immediately across bag boundaries. Items always start at the top; the shortest travel time is 2.7 seconds for at most three key presses.
+These initial playtesting values are centralized in `StandardLevels`. Each immutable `LevelConfig` contains its facts and allowed item IDs. A shuffled bag shows every allowed item before refilling, and avoids repeating the final item immediately across bag boundaries. Items always start at the top; the shortest standard travel time is 2.5 seconds for at most three key presses.
 
 Each completed level displays three cards. Continue explicitly advances; even Level 5 shows its cards before the campaign result. A standard campaign from Level 1 requires 160 correct sorts; score can be higher through Double Points. There is no time limit on cards or mistake review.
 

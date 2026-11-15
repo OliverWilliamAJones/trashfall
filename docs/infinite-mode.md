@@ -14,15 +14,15 @@ InfiniteConfig centralizes these playtesting values:
 
 | Setting | Initial value |
 |---|---|
-| Starting full-height fall time | 3.5 seconds |
-| Correct sorts per speed step | 10 |
-| Reduction per step | 0.15 seconds |
-| Minimum full-height fall time | 1.6 seconds |
+| Starting full-height fall time | 3.2 seconds |
+| Completed backgrounds per speed step | 1 |
+| Reduction per step | 0.55 seconds |
+| Minimum full-height fall time | 1.1 seconds |
 | Reward combo interval | 12 |
 | Fully clean hold | 1 running second |
 | Pixel scenery transition | 0.6 running seconds |
 
-Speed depends on total correct sorts, independently of score, combo and scenery. Each step affects only newly spawned items; the active item's base speed stays fixed. Slow Motion uses its existing temporary multiplier, without overwriting base speed. Mistakes reset combo, including Shield-protected mistakes; they do not reverse speed or cleanup. Scene changes preserve HP, score, combo, effects and active item position.
+Speed depends on completed cleanup backgrounds, counted once at target before the hold, independently of score, combo, total correct sorts and theme. Transition completion never adds a clear. Each step affects only newly spawned items; the active item's base speed stays fixed. Slow Motion uses its existing temporary multiplier, without overwriting base speed. Mistakes reset combo, including Shield-protected mistakes; they do not reverse speed or cleanup. Scene changes preserve HP, score, combo, effects and active item position.
 
 ## Settings and scene-order cleanup
 
