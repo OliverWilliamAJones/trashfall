@@ -40,4 +40,14 @@ class AudioTest {
         game.pause();events.observe(game);int stopped=fake.stops;events.observe(game);assertEquals(stopped,fake.stops);game.update(100);game.resume();events.observe(game);assertEquals("shield-block",fake.cues.getLast());
         fake.configure(new AudioPreferences(.5,true));game.update(.5);while(game.getActiveItem().orElseThrow().column()>0)game.moveLeft();game.hardDrop();events.observe(game);assertEquals(count+1,fake.cues.size());
     }
+    @Test void castsTransformAndEndingSoonUseStablePhasesRatherThanRedraws(){
+        class First extends Random{public int nextInt(int n){return 0;}}
+        var catalog=new TrashCatalog();var game=new GameEngine(StandardLevels.all(),catalog,new First(),new First(),new First(),InfiniteConfig.standard(),new ProgressProfile(5));game.configureChallengeRandoms(new First(),new First(),new First(),new First());
+        var fake=new Fake();var events=new SoundEvents(fake);events.observe(game);game.startLevel(3);events.observe(game);
+        Runnable sort=()->{var type=catalog.create(game.getActiveItem().orElseThrow().id(),0,6).getCorrectBinType();while(game.getActiveItem().orElseThrow().column()<type.ordinal())game.moveRight();while(game.getActiveItem().orElseThrow().column()>type.ordinal())game.moveLeft();game.hardDrop();events.observe(game);};
+        for(int i=0;i<5;i++)sort.run();var animation=game.getChallengeSnapshot().orElseThrow().animation().orElseThrow();game.update(animation.seconds()*.46);events.observe(game);assertFalse(fake.cues.contains("mutation-cast"));game.update(animation.seconds()*.02);events.observe(game);assertEquals("mutation-cast",fake.cues.getLast());
+        int casts=Collections.frequency(fake.cues,"mutation-cast");game.pause();events.observe(game);game.update(100);game.resume();events.observe(game);for(int i=0;i<10;i++)events.observe(game);assertEquals(casts,Collections.frequency(fake.cues,"mutation-cast"));
+        game.update(100);events.observe(game);game.update(1.6);events.observe(game);assertEquals("mutation-transform",fake.cues.getLast());events.observe(game);assertEquals(1,Collections.frequency(fake.cues,"mutation-transform"));
+        sort.run();sort.run();assertEquals(1,Collections.frequency(fake.cues,"challenge-warning"));events.observe(game);assertEquals(1,Collections.frequency(fake.cues,"challenge-warning"));
+    }
 }

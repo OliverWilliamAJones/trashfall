@@ -145,3 +145,9 @@ The challenge integration adds validated Trash.continueFallFrom for a fresh repl
 ### Educational presentation
 
 ItemLessons loads immutable why/safety metadata from UTF-8 resources by stable ID. Concrete Trash subclasses still override category and explanation contracts; explanations delegate to this source. Guide and Review use the same lesson. Review retains the real landing identity/categories and Shield flag; no name matching or synthetic history is used. TeachingViews shares bullet layouts between Help and mechanic modals and lays out review portraits/comparisons. ItemView now includes the engine-owned transformed flag; FallingItemView draws warning corners only for active, untransformed items above the unchanged .40 crossing.
+
+## Story and audio (1.2.0)
+
+StoryCatalog/StoryProgress are immutable graphics-free data. StoryDirector coordinates pre-start gates and discovery persistence through GameEngine; StorySession advances typewriter/defeat presentation with simulated focused time. StoryView and StoryRecap render that shared content. ShowmanFrames maps scheduler fractions to authored cells; ShowmanCameo only finds available drawing space. Corruption supplies fixed ground decorations to shared SceneScenery. Neither changes gameplay rules.
+
+AudioService separates sound from rules. SoundEvents compares typed snapshots; DesktopAudioService caches PCM and bounds asynchronous output. AudioPreferencesRepository atomically stores independent settings; AudioSettings owns only the controls/debounce. Engine/model import no audio or graphics APIs. See [implementation and save migration](story-and-audio.md).

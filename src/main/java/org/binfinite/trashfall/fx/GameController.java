@@ -58,14 +58,16 @@ public final class GameController {
         if (game.getState() != GameState.RUNNING && game.getState() != GameState.FEEDBACK && game.getState()!=GameState.CHALLENGE && key != KeyCode.ESCAPE && fresh) return;
         event.consume();
         if (!fresh || !focused) return;
+        var before=game.getState();
         switch (key) {
             case LEFT, A -> game.moveLeft();
             case RIGHT, D -> game.moveRight();
             case SPACE, DOWN, S -> {if(game.getState()==GameState.RUNNING)screen.playSound("hard-drop");game.hardDrop();}
-            case ESCAPE -> { if(!screen.closeMenuModal()){var old=game.getState();game.togglePause();if(old!=game.getState())screen.playSound(game.getState()==GameState.PAUSED?"pause":"resume");} }
+            case ESCAPE -> { if(!screen.closeMenuModal())game.togglePause(); }
             default -> { }
         }
         refresh();
+        if(before!=game.getState() && (before==GameState.PAUSED || game.getState()==GameState.PAUSED))screen.playSound(game.getState()==GameState.PAUSED?"pause":"resume");
     }
     private void perform(Runnable action) {
         keys.screenChanged();

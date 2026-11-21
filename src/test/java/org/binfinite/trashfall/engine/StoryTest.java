@@ -47,4 +47,22 @@ class StoryTest {
         var session=new StorySession(StoryCatalog.scene("intro"),StoryCatalog.scene("intro").lines(),s->{},()->{});
         session.update(.1);assertTrue(session.snapshot().text().length()>0);session.next();assertEquals(session.snapshot().fullText(),session.snapshot().text());session.next();assertEquals(1,session.snapshot().line());session.update(.2);session.next();assertEquals(2,session.snapshot().line());assertEquals("story-boast",session.snapshot().pose());
     }
+    @Test void interruptedFirstVictoryResumesPresentationWithoutReawarding()throws Exception{
+        var config=new LaunchConfig(true,temp.resolve("pending.properties"));var repository=new ProgressRepository(config.progressFile());repository.save(new ProgressProfile(4));
+        var game=new GameEngine(config);game.startLevel(5);var catalog=new TrashCatalog();
+        while(game.getState()!=GameState.LEVEL_COMPLETE){
+            if(game.getState()==GameState.CHALLENGE){game.update(100);continue;}
+            var item=game.getActiveItem().orElseThrow();var type=catalog.create(item.id(),0,6).getCorrectBinType();int lane=game.getBins().stream().filter(b->b.type()==type).findFirst().orElseThrow().column();while(game.getActiveItem().orElseThrow().column()<lane)game.moveRight();while(game.getActiveItem().orElseThrow().column()>lane)game.moveLeft();game.hardDrop();
+        }
+        assertTrue(repository.load().story().pendingEnding());var records=game.getHighScores();
+        var restarted=new GameEngine(config);var director=new StoryDirector(restarted);assertEquals("ending",director.startScene().orElseThrow());
+        var ending=director.begin("ending",false,()->{});ending.skip();ending.update(.4);assertTrue(repository.load().story().pendingEnding());
+        var again=new GameEngine(config);var second=new StoryDirector(again).begin("ending",false,()->{});second.skip();second.update(1.3);second.update(10);
+        assertFalse(repository.load().story().pendingEnding());assertEquals(records,again.getHighScores());assertEquals(0,again.getScore());assertEquals(Set.of("ending-1"),again.getProfile().story().encountered());
+        again.returnToMenu();assertTrue(again.clearHighScores());assertEquals(Set.of("ending-1"),again.getProfile().story().encountered());assertTrue(again.resetProgress());assertEquals(StoryProgress.fresh(),again.getProfile().story());
+    }
+    @Test void unsupportedProfileIsNotOverwrittenByAutomaticStoryDiscovery()throws Exception{
+        var path=temp.resolve("future.properties");String original="version=99\nfuture=data\n";Files.writeString(path,original);var game=new GameEngine(new ProgressRepository(path));
+        new StoryDirector(game).begin("intro",false,()->{}).skip();assertEquals(original,Files.readString(path));assertTrue(game.resetProgress());assertEquals(new ProgressProfile(0),new ProgressRepository(path).load());
+    }
 }

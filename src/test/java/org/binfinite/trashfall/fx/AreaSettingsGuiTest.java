@@ -55,15 +55,15 @@ class AreaSettingsGuiTest {
                 assertEquals(new ProgressProfile(0),loadProgress(normal));click("Close");click("Start Game");
                 assertTrue(buttonStarting("Level 2 · School").isDisabled());assertTrue(buttonStarting("Infinite Mode").isDisabled());
                 assertTrue(buttonStarting("Level 1 · Hospital").getText().contains("Best: 42"));capture("refreshed-locks");
-                buttonStarting("Level 1 · Hospital").fire();screen.render();
+                buttonStarting("Level 1 · Hospital").fire();screen.render();finishStory();
                 assertTrue(game.getActiveItem().isEmpty());assertNotNull(screen.lookup("#hospital-understood"));capture("hospital-safety-minimum");checkPanel();
                 key(KeyCode.ESCAPE);assertNull(screen.lookup("#hospital-understood"));assertTrue(game.getActiveItem().isEmpty());
-                buttonStarting("Level 1 · Hospital").fire();screen.render();
+                buttonStarting("Level 1 · Hospital").fire();screen.render();finishStory();
                 ((Button)screen.lookup("#hospital-understood")).requestFocus();key(KeyCode.SPACE);
                 assertEquals(GameState.RUNNING,game.getState());assertEquals(0,game.getScore());assertEquals(3,game.getHp());
                 assertEquals(0,game.getActiveItem().orElseThrow().y(),"Activation Space cannot also drop the first item");
-                game.returnToMenu();screen.render();((Button)screen.lookup("#settings-gear")).fire();click("Clear High Scores");click("Confirm clear");
-                assertTrue(game.getHighScores().isEmpty());assertEquals(new ProgressProfile(0),game.getProfile());click("Close");click("Start Game");
+                game.returnToMenu();screen.render();var keptProfile=game.getProfile();((Button)screen.lookup("#settings-gear")).fire();click("Clear High Scores");click("Confirm clear");
+                assertTrue(game.getHighScores().isEmpty());assertEquals(keptProfile,game.getProfile());click("Close");click("Start Game");
                 assertTrue(buttonStarting("Level 1 · Hospital").getText().contains("Best: —"));capture("refreshed-best");
                 game.returnToMenu();screen.render();checkSprites();
             });
@@ -118,7 +118,7 @@ class AreaSettingsGuiTest {
         screen.applyCss();screen.layout();return screen.lookupAll(".button").stream().filter(n->n instanceof Button b && !b.isDisabled() && b.getText().equals(text)).map(n->(Button)n).findFirst().orElseThrow(()->new AssertionError("Missing "+text));
     }
     private Button buttonStarting(String prefix) {screen.applyCss();screen.layout();return screen.lookupAll(".button").stream().filter(n->n instanceof Button b && b.getText().startsWith(prefix)).map(n->(Button)n).findFirst().orElseThrow();}
-    private void click(String text) {button(text).fire();screen.render();}
+    private void click(String text) {button(text).fire();screen.render();finishStory();}
     private byte[] read(Path path) {try{return Files.readAllBytes(path);}catch(Exception e){throw new AssertionError(e);}}
     private ProgressProfile loadProgress(LaunchConfig config) {try{return new ProgressRepository(config.progressFile()).load();}catch(Exception e){throw new AssertionError(e);}}
     private void checkPanel() {var p=screen.lookup(".overlay-panel");var b=p.localToScene(p.getBoundsInLocal());assertTrue(b.getMinY()>=0 && b.getMaxY()<=screen.getHeight());assertTrue(b.getMinX()>=0 && b.getMaxX()<=screen.getWidth());}
@@ -129,4 +129,6 @@ class AreaSettingsGuiTest {
         try{var folder=Path.of("target","area-settings-gui");Files.createDirectories(folder);javax.imageio.ImageIO.write(png,"png",folder.resolve(name+".png").toFile());}catch(Exception e){throw new AssertionError(e);}
     }
     private void fx(Runnable action) throws Exception {var task=new FutureTask<Void>(action,null);Platform.runLater(task);task.get(45,TimeUnit.SECONDS);}
+    private void finishStory(){if(screen.isStoryActive()){assertTrue(game.getActiveItem().isEmpty());screen.storySkip();screen.advancePresentation(1.3);screen.render();}}
+
 }

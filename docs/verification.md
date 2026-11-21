@@ -184,3 +184,7 @@ Final focused follow-up: ChallengeGuiTest, AreaSettingsGuiTest, ItemGuideGuiTest
 ## Final readability revision
 
 See [copy/font/layout decisions, focused checks and limitations](readability-polish.md). Its final clean regression and isolated packaged launch are recorded in the generated current package verification note; historical counts above describe earlier builds.
+
+## Story and sound — 1.2.0
+
+See [implementation, focused checks, captures and limitations](story-and-audio.md). Existing story-aware GUI fixtures retain input/scoring/save checks. All protected artwork, lessons, challenge scheduler, power-up rules and FreshKeys are hash-checked against the pre-edit baseline. Real saves are hashed read-only, never reset/seeded. Final clean regression and packaged resource/audio/ZIP identity are recorded in generated `dist/story-release-verification.txt`, separate from the source commit so final build identity remains clean.

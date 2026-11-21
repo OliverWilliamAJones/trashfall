@@ -225,7 +225,7 @@ public final class GameScreen extends BorderPane {
     private void showModal(Node modal) {
         if(modalUnderlay!=null)return;
         navigationVersion++;audio.stopAll();
-        modalUnderlay=getCenter();modalUnderlay.setDisable(true);setCenter(new StackPane(modalUnderlay,modal));
+        modalUnderlay=getCenter();modalUnderlay.setDisable(true);setCenter(new StackPane(modalUnderlay,modal));audio.play("ui-confirm");
         applyCss();layout();
     }
     private void closeModal() {
@@ -237,11 +237,10 @@ public final class GameScreen extends BorderPane {
     }
     /** Escape cancels home confirmations/guidance before any gameplay pause command. */
     public boolean closeMenuModal() {
-        if(modalUnderlay==null){if(recapOpen){navigationVersion++;showMenu();requestFocus();return true;}return false;}
+        if(modalUnderlay==null){if(recapOpen){navigationVersion++;showMenu();return true;}return false;}
         if(settings!=null)settings.cancelOrClose();else closeModal();return true;
     }
     private void showSettings() {
-        audio.play("ui-confirm");
         if(game.getState()!=GameState.READY || modalUnderlay!=null)return;
         settings=new SettingsPanel(game,actions,this::closeModal,()->{hospitalExplained=false;celebratedAttempt=-1;},audio,preferences,audioPreferences,p->audioPreferences=p);
         showModal(settings);settings.focusDefault();
@@ -263,7 +262,7 @@ public final class GameScreen extends BorderPane {
         start.requestFocus();
     }
     private void showSelection() { setCenter(menus().selection()); }
-    private void showHelp() { audio.play("ui-confirm");setCenter(menus().help()); }
+    private void showHelp() { setCenter(menus().help()); }
     private void showPlayfield() {
         gameplay = new BorderPane(); gameplay.getStyleClass().add("playfield");
         gameplay.setPadding(new Insets(16)); gameplay.setMaxSize(1180, 940);

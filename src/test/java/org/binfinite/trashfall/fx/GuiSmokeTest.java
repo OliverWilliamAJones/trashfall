@@ -78,6 +78,8 @@ class GuiSmokeTest {
                 levelButton.requestFocus();
                 Event.fireEvent(levelButton, new KeyEvent(KeyEvent.KEY_PRESSED, " ", " ", KeyCode.SPACE, false, false, false, false));
                 Event.fireEvent(levelButton, new KeyEvent(KeyEvent.KEY_RELEASED, " ", " ", KeyCode.SPACE, false, false, false, false));
+                finishStory();
+                var entryGuide=screen.lookup("#hospital-understood");if(entryGuide!=null){((Button)entryGuide).fire();screen.render();}
                 assertEquals(GameState.RUNNING, game.getState());
                 assertEquals(0, game.getScore()); assertEquals(3, game.getHp()); assertEquals(0, game.getActiveItem().orElseThrow().y());
                 assertTrue(stage.isFocused(), "Keyboard smoke test needs the test window focused");
@@ -144,7 +146,7 @@ class GuiSmokeTest {
                     assertTrue(findButton("Skip").isVisible());
                     capture("level-" + level + "-celebration");
                     screen.advancePresentation(2);capture("cleanup-wipe-"+level);
-                    if(level==1)click("Skip");else screen.advancePresentation(3);
+                    if(level==1)click("Skip");else screen.advancePresentation(3);finishStory();
                     capture("level-" + level + "-cards");
                     int savedScore=game.getScore(); var savedEntries=game.getHighScores();
                     click("View Cleanup");click("After");screen.advancePresentation(.5);capture("cleanup-after-"+level);
@@ -187,12 +189,14 @@ class GuiSmokeTest {
                 screen=new GameScreen(game,new AssetManager());scene=new Scene(screen,1040,780);
                 scene.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());stage.setScene(scene);
                 controller=new GameController(game,screen,scene,stage);screen.render();
-                click("Start Game");click("Preview cleanup (no records)");assertEquals(GameState.CLEANUP_PREVIEW,game.getState());
+                click("Start Game");
+                byte[] discoveryBeforePreview;try{discoveryBeforePreview=Files.readAllBytes(previewRoot.resolve("dev-progress.properties"));}catch(java.io.IOException ex){throw new AssertionError(ex);}
+                click("Preview cleanup (no records)");assertEquals(GameState.CLEANUP_PREVIEW,game.getState());
                 capture("developer-preview-normal");screen.resize(884,661);screen.advancePresentation(2);capture("developer-preview-minimum");
                 screen.resize(1870,1000);capture("developer-preview-maximized");
                 click("Skip");assertEquals(GameState.LEVEL_SELECTION,game.getState());assertTrue(game.getHighScores().isEmpty());assertTrue(game.getProfile().completed().isEmpty());
                 click("Preview cleanup (no records)");screen.advancePresentation(5);screen.render();assertEquals(GameState.LEVEL_SELECTION,game.getState());
-                try(var files=Files.list(previewRoot)){assertEquals(0,files.count());}catch(java.io.IOException ex){throw new AssertionError(ex);}
+                try(var files=Files.list(previewRoot)){assertEquals(1,files.count());assertArrayEquals(discoveryBeforePreview,Files.readAllBytes(previewRoot.resolve("dev-progress.properties")),"Cleanup previews cannot change story discovery or progress");}catch(java.io.IOException ex){throw new AssertionError(ex);}
                 // Infinite reuses this same board while scenery changes around the active item.
                 screen.resize(1040,780);capture("infinite-selection-developer");
                 Button infiniteButton=findButton("Infinite Mode\nAvailable\nBest: —");infiniteButton.requestFocus();
@@ -403,7 +407,7 @@ class GuiSmokeTest {
             assertTrue(toggle.isSelected());assertEquals(1,screen.lookupAll(".toggle-button").stream().filter(n->((javafx.scene.control.ToggleButton)n).isSelected()).count());
             findButton("Back").requestFocus();assertTrue(toggle.isSelected(),"Focus must not change selected view");
         } else {
-            Button button=findButton(text);button.fire();screen.render();
+            Button button=findButton(text);button.fire();screen.render();finishStory();
             var safety=screen.lookup("#hospital-understood");
             if(safety!=null) {
                 assertTrue(game.getActiveItem().isEmpty(),"Mandatory safety guide precedes sorting");
@@ -413,6 +417,7 @@ class GuiSmokeTest {
             tutorial.ifPresent(b->{assertTrue(game.getActiveItem().isEmpty());b.fire();screen.render();});
         }
     }
+    private void finishStory(){if(screen.isStoryActive()){assertTrue(game.getActiveItem().isEmpty());screen.storySkip();screen.advancePresentation(1.3);screen.render();}}
     private Button findButton(String text) {
         screen.applyCss();screen.layout();
         return screen.lookupAll(".button").stream().filter(node -> node instanceof Button b && b.getText().equals(text))
