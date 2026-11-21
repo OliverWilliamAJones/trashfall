@@ -1,5 +1,7 @@
 # Challenges, item guide and learning review
 
+Historical revision record. For current scoring, Infinite speed/mutation and bin cues see [1.2.4 rules](final-balance.md).
+
 The requested source implementation is complete. Final clean regression, packaged identity and ZIP verification are recorded in the delivery/build verification note. This page supersedes the earlier unfinished-checkpoint status.
 
 ## Content and learning

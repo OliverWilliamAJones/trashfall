@@ -1,0 +1,206 @@
+{
+  "passed": true,
+  "sprites": [
+    {
+      "id": "rim-top-short",
+      "width": 46,
+      "height": 18,
+      "opaquePixels": 407,
+      "sha256": "d5dac5e7a691e5d2267eaa683f1f0fd8eefaa6241be7ea65b6dd71f199eadc98"
+    },
+    {
+      "id": "rim-top-long",
+      "width": 47,
+      "height": 34,
+      "opaquePixels": 584,
+      "sha256": "46cd238bfa04995826c4f447ca87622d62fb236955d28aa47b7f8adba1927bcc"
+    },
+    {
+      "id": "rim-top-lumpy",
+      "width": 46,
+      "height": 21,
+      "opaquePixels": 500,
+      "sha256": "e1452a9d1ccc3c96e664c4326c4bd5d7b771f9605230f87f90ca85c5484978f3"
+    },
+    {
+      "id": "rim-left-thin",
+      "width": 16,
+      "height": 43,
+      "opaquePixels": 264,
+      "sha256": "a334008239517260cab520b2a5d4a30d1bea7982d24a7b9ccbeb50b34cea5652"
+    },
+    {
+      "id": "rim-left-lobes",
+      "width": 36,
+      "height": 45,
+      "opaquePixels": 575,
+      "sha256": "59230bb6c0c4c72962c84a9c4bc460aafa6fdbc5e61d588a2d7153c9eb488f88"
+    },
+    {
+      "id": "rim-bottom-shallow",
+      "width": 47,
+      "height": 10,
+      "opaquePixels": 256,
+      "sha256": "6de21c14387795324f3333269b00ad0399bb20d946901e76e1fd123e66845a5b"
+    },
+    {
+      "id": "corner-top-left",
+      "width": 46,
+      "height": 38,
+      "opaquePixels": 496,
+      "sha256": "fa2569779a3fcae58423bced9c7db0a7260181e52f9d175b77bdea02097f6aab"
+    },
+    {
+      "id": "corner-bottom-left",
+      "width": 46,
+      "height": 28,
+      "opaquePixels": 405,
+      "sha256": "c0bb8a9322d4580d07970c81c968cabe04b30399a1e7443ed36f95c688443c1e"
+    },
+    {
+      "id": "ledge-thin",
+      "width": 49,
+      "height": 18,
+      "opaquePixels": 302,
+      "sha256": "dcb4db539579acdd376e06c5bee0884a33e0da7decfba9cb91c63508e5f19c58"
+    },
+    {
+      "id": "ledge-long-drip",
+      "width": 51,
+      "height": 34,
+      "opaquePixels": 663,
+      "sha256": "cc3205b5ce8ccbb87f6b4573935dfae19619268981a4c3a8a0d687a2c0ef6e17"
+    },
+    {
+      "id": "ledge-four-drips",
+      "width": 55,
+      "height": 16,
+      "opaquePixels": 438,
+      "sha256": "c065cc6d9aa410d6c696ac7f47e24f33bb421c62e786a660614d02dfe8f27307"
+    },
+    {
+      "id": "ledge-curl",
+      "width": 40,
+      "height": 20,
+      "opaquePixels": 364,
+      "sha256": "c386a61eb2592b7812ecbc5a9aa870340385658a18e8a42d150a42b7ca59dc23"
+    },
+    {
+      "id": "wall-streak",
+      "width": 13,
+      "height": 43,
+      "opaquePixels": 283,
+      "sha256": "020b435f897fd6c187ec6df2d229bf60ddf4992ede26fdabbd4493b1e6b32329"
+    },
+    {
+      "id": "wall-fork",
+      "width": 24,
+      "height": 40,
+      "opaquePixels": 410,
+      "sha256": "0ffce8b4acbfbc05f8300558d7ead42b74bbcff8107eefab962d893eb36353cd"
+    },
+    {
+      "id": "puddle-wide",
+      "width": 57,
+      "height": 21,
+      "opaquePixels": 669,
+      "sha256": "a57fd523f5e51d30940f0e841eef4cafe9c05b9b0848bd02964ba4ea058de717"
+    },
+    {
+      "id": "puddle-small",
+      "width": 49,
+      "height": 21,
+      "opaquePixels": 358,
+      "sha256": "4c10dec56d74c44f98d423c0683fb5db64dbdc66065043c9f684b4844c417fc5"
+    },
+    {
+      "id": "splat-small",
+      "width": 39,
+      "height": 36,
+      "opaquePixels": 612,
+      "sha256": "6aa487f60c78c2cbfd59a4e10b1bcc20a453a547fdeae0b7759ba1d0cf1ded4f"
+    },
+    {
+      "id": "splat-lopsided",
+      "width": 54,
+      "height": 48,
+      "opaquePixels": 1357,
+      "sha256": "19c23560cfb72c0249ab4b8c94619554edc1efe6b75555741ef1e568f768dcbe"
+    },
+    {
+      "id": "creep-tongue",
+      "width": 51,
+      "height": 22,
+      "opaquePixels": 518,
+      "sha256": "af829fe5a0474c17d656e9f11a004e2affcdbc9cef3d847409ab3db87fc0406c"
+    },
+    {
+      "id": "hanging-blob",
+      "width": 39,
+      "height": 33,
+      "opaquePixels": 586,
+      "sha256": "3b8cb128ce807eceaba267351d4fa13bef38dbb91c02727b1c8e5812ae7d92e0"
+    },
+    {
+      "id": "droplet-pair",
+      "width": 26,
+      "height": 41,
+      "opaquePixels": 372,
+      "sha256": "6019de76328708b42ea1a41e59ae9d3f8118ff65b0c22ab7421d42992beb25d3"
+    },
+    {
+      "id": "spot-cluster",
+      "width": 47,
+      "height": 34,
+      "opaquePixels": 389,
+      "sha256": "cceca987f5f5f40c8e5a8b3c3dd2931425113564f55eab0f094aa1ca64a7c14d"
+    },
+    {
+      "id": "smear-wide",
+      "width": 56,
+      "height": 30,
+      "opaquePixels": 793,
+      "sha256": "063322021b703fb2c882fc254daa8ad14a8a7d91b5c22f2aaf418448ddd50ea8"
+    },
+    {
+      "id": "corner-elbow",
+      "width": 44,
+      "height": 40,
+      "opaquePixels": 549,
+      "sha256": "d1119aeb6f5ee5e41501416029706b87762488a07f4ddbd9ff9bf2f0e096361c"
+    }
+  ],
+  "backgroundChecks": [
+    {
+      "theme": "school",
+      "cleanExactlyOriginal": true,
+      "dirtyMeanGreenMinusRed": 51.34822420634921
+    },
+    {
+      "theme": "hospital",
+      "cleanExactlyOriginal": true,
+      "dirtyMeanGreenMinusRed": 44.101875
+    },
+    {
+      "theme": "shopping-mall",
+      "cleanExactlyOriginal": true,
+      "dirtyMeanGreenMinusRed": 15.536883503401361
+    },
+    {
+      "theme": "beach",
+      "cleanExactlyOriginal": true,
+      "dirtyMeanGreenMinusRed": 12.679306972789115
+    },
+    {
+      "theme": "city-streets",
+      "cleanExactlyOriginal": true,
+      "dirtyMeanGreenMinusRed": 4.850294784580499
+    }
+  ],
+  "checks": [
+    "24 nonempty PNGs, five flat colors, binary alpha, manifest dimensions match",
+    "All five clean states pixel-identical to original preview draw",
+    "All five dirty images captured; fractional pixel cleanup and unchanged-color UI preview captured",
+    "7/0 encountered Recap states, 2 columns at 900px, no overflow at 390px, no page errors"
+  ]
+}

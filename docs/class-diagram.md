@@ -83,7 +83,7 @@ classDiagram
         -int combo
         +correctSort(int points)
         +wrongSort(boolean protectedByShield)
-        +resetForLevel(int startScore)
+        +resetForLevel()
     }
     class LearningFact {
         <<record>>
@@ -150,7 +150,6 @@ classDiagram
     class GameEngine {
         -int levelIndex
         -int progress
-        -int levelStartScore
         +startCampaign()
         +startLevel(int number) boolean
         +showLevelSelection()
@@ -375,8 +374,11 @@ classDiagram
     class InfiniteConfig {
         <<record>>
         +standard() InfiniteConfig
-        +tier(int backgroundsCleared) int
-        +fallSeconds(int backgroundsCleared) double
+        +tier(int totalCorrect, List levels) int
+        +fallSeconds(int totalCorrect, List levels) double
+        +firstSpeedMilestone(List levels) int
+        +capMilestone(List levels) int
+        +maximumFallSeconds() double
     }
     class ChallengeType {
         <<enumeration>>
@@ -480,4 +482,58 @@ classDiagram
     TeachingViews ..> ItemLessons
     GameScreen ..> TeachingViews
     MenuViews ..> TeachingViews
+    class StoryCatalog
+    class StoryProgress {
+        <<record>>
+        +introOffered() boolean
+        +pendingEnding() boolean
+        +encountered() Set
+    }
+    class StoryDirector
+    class StorySession
+    class StoryView
+    class StoryRecap
+    class ShowmanFrames
+    class ShowmanCameo
+    class AudioService {
+        <<interface>>
+        +play(String id)
+        +stopAll()
+        +configure(AudioPreferences value)
+        +close()
+    }
+    class DesktopAudioService
+    class SoundEvents
+    class AudioPreferences {
+        <<record>>
+    }
+    class AudioPreferencesRepository
+    class AudioSettings
+    ProgressProfile *-- StoryProgress
+    StoryDirector --> GameEngine
+    StoryDirector --> StoryCatalog
+    StoryDirector ..> StorySession
+    StoryView --> StorySession
+    StoryView --> ShowmanFrames
+    StoryRecap --> StoryCatalog
+    GameScreen *-- StoryDirector
+    GameScreen ..> StoryView
+    GameScreen ..> StoryRecap
+    GameScreen *-- SoundEvents
+    SoundEvents --> AudioService
+    DesktopAudioService ..|> AudioService
+    DesktopAudioService --> AudioPreferences
+    AudioSettings --> AudioService
+    AudioSettings --> AudioPreferencesRepository
+    AudioPreferencesRepository ..> AudioPreferences
+    ShowmanCameo --> ShowmanFrames
+    class StoryFinale {
+        +at(double seconds) Snapshot
+    }
+    StorySession ..> StoryFinale
+    StoryView ..> StoryFinale
+    class BackNavigation
+    GameScreen --> BackNavigation
+    MenuViews --> BackNavigation
+    StoryRecap --> BackNavigation
 ```

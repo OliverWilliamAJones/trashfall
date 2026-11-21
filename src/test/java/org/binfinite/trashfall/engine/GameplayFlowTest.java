@@ -68,6 +68,6 @@ class GameplayFlowTest {
         game.reviewMistakes();assertEquals(GameState.REVIEW_MISTAKES,game.getState());
         game.continueLevel();assertEquals(1,game.getLevel().number());game.closeReview();
         assertEquals(GameState.LEVEL_COMPLETE,game.getState());assertTrue(game.getProfile().isAvailable(2));
-        int checkpoint=game.getScore();game.continueLevel();assertEquals(checkpoint,game.getScore());assertTrue(game.getMistakes().isEmpty());
+        int checkpoint=game.getScore();game.continueLevel();assertEquals(0,game.getScore());assertTrue(game.getMistakes().isEmpty());
     }
 }

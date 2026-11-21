@@ -1,5 +1,7 @@
 # Readability and gameplay polish — 1.1.0
 
+Historical revision record. For current scoring, Infinite speed/mutation and bin cues see [1.2.4 rules](final-balance.md).
+
 Started from clean `0c8e4ec` on `feature/challenges-and-item-guide`. No push, merge, real-save test, reset or profile seeding was performed.
 
 ## What changed

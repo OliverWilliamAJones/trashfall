@@ -8,7 +8,9 @@ public record LaunchConfig(boolean developerMode, Path normalProgressFile) {
     public Path progressFile() {
         return developerMode ? normalProgressFile.resolveSibling("dev-" + normalProgressFile.getFileName()) : normalProgressFile;
     }
+    public Path preferencesFile(){String override=System.getProperty("trashfall.preferencesFile");Path normal=override==null?normalProgressFile.resolveSibling("audio-preferences.properties"):Path.of(override).toAbsolutePath();return developerMode?normal.resolveSibling("dev-"+normal.getFileName()):normal;}
     public Path highScoreFile() {
+        String override=System.getProperty("trashfall.scoresFile");if(override!=null){Path path=Path.of(override).toAbsolutePath();return developerMode?path.resolveSibling("dev-"+path.getFileName()):path;}
         return progressFile().resolveSibling(developerMode ? "dev-high-scores.properties" : "high-scores.properties");
     }
     public static LaunchConfig fromSystemProperties(Path normalFile) {

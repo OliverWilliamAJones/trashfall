@@ -1,5 +1,7 @@
 # Gameplay and help polish
 
+Historical revision record. For current scoring, Infinite speed/mutation and bin cues see [1.2.4 rules](final-balance.md).
+
 Started with a read-only audit of the clean checkout at `666e95e9284663a16ef5132c7c1f4277002c8ba2` on feature/menu-and-cleanup-polish. Parent fd76014 and previous cleanup/menu work were preserved. Origin remains the existing trashfall repository. Checkpoint: feature/checkpoint-gameplay-help-polish-666e95e. Work branch: feature/gameplay-help-polish. No push or merge.
 
 [Starting SHA256 audit](audits/gameplay-help-protected.json) records 146 protected files. All match at the final comparison, with zero exceptions: engine/model/storage/console, controller/input/overlay, dependencies/wrapper, scripts, educational sources and approved assets. Board backing is still 75% navy. Normal and developer saves were never used by tests. Tests use in-memory engines or isolated files.

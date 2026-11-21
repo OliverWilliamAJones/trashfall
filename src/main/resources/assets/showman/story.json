@@ -1,0 +1,35 @@
+[
+ {"id":"intro","title":"The opening act","location":"school","trigger":"First Start Game per profile","lines":[
+  {"id":"intro-1","pose":"story-welcome","text":"A round of applause. For me."},
+  {"id":"intro-2","pose":"story-boast","text":"I'm the Scrap Showman. This whole mess? My work."},
+  {"id":"intro-3","pose":"story-scheme","text":"Hospital. School. Mall. Beach. Streets. Soon the whole world's my dump!"},
+  {"id":"intro-4","pose":"story-boast","text":"Want your world back? Clear all five places."},
+  {"id":"intro-5","pose":"story-welcome","text":"Go on. I've never lost to a tidy-up."}]},
+ {"id":"hospital","title":"1 · Hospital","location":"hospital","trigger":"Each campaign attempt while Level 1 is uncleared","lines":[
+  {"id":"hospital-1","pose":"story-boast","text":"The hospital is my opening act."},
+  {"id":"hospital-2","pose":"story-welcome","text":"Sorting all this? You brought ambition. Adorable."},
+  {"id":"hospital-3","pose":"story-scheme","text":"I'll be over here, not worrying."}]},
+ {"id":"school","title":"2 · School","location":"school","trigger":"Each campaign attempt while Level 2 is uncleared","lines":[
+  {"id":"school-1","pose":"story-irritated","text":"I heard you cleaned the hospital."},
+  {"id":"school-2","pose":"story-welcome","text":"One good turn doesn't make you a hero."},
+  {"id":"school-3","pose":"story-boast","text":"Let's see what you do with the school."}]},
+ {"id":"mall","title":"3 · Shopping Mall","location":"shopping-mall","trigger":"Each campaign attempt while Level 3 is uncleared","lines":[
+  {"id":"mall-1","pose":"story-irritated","text":"Two places clean. Now you're spoiling my fun."},
+  {"id":"mall-2","pose":"story-scheme","text":"Time for a little change of plans."},
+  {"id":"mall-3","pose":"mutation-contact","text":"Cross my red line, and your trash changes."},
+  {"id":"mall-4","pose":"story-welcome","text":"Quick enough to drop first? We'll see."}]},
+ {"id":"beach","title":"4 · Beach","location":"beach","trigger":"Each campaign attempt while Level 4 is uncleared","lines":[
+  {"id":"beach-1","pose":"story-angry","text":"Stop making my mess look so... small!"},
+  {"id":"beach-2","pose":"story-scheme","text":"Memorized the bins, have you?"},
+  {"id":"beach-3","pose":"shuffle-cross","text":"Let's move them. Watch the labels!"},
+  {"id":"beach-4","pose":"story-welcome","text":"Much better. For me."}]},
+ {"id":"city","title":"5 · City Streets","location":"city-streets","trigger":"Each campaign attempt while Level 5 is uncleared","lines":[
+  {"id":"city-1","pose":"story-desperate","text":"Four places. Gone."},
+  {"id":"city-2","pose":"story-defeated","text":"This city is all I've got left."},
+  {"id":"city-3","pose":"story-angry","text":"Changing trash. Shifting bins. No more holding back!"},
+  {"id":"city-4","pose":"story-scheme","text":"Go on, then. Try to finish the show."}]},
+ {"id":"ending","title":"The final curtain","location":"city-streets","trigger":"First Level 5 clear; defeat follows the last line","lines":[
+  {"id":"ending-1","pose":"story-desperate","text":"No. That was my last mess!"},
+  {"id":"ending-2","pose":"story-defeated","text":"No trash. No tricks. No... me?"},
+  {"id":"ending-3","pose":"defeat-shock","text":"I demand a less tidy ending!"}]}
+]

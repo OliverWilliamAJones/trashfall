@@ -78,6 +78,8 @@ class GuiSmokeTest {
                 levelButton.requestFocus();
                 Event.fireEvent(levelButton, new KeyEvent(KeyEvent.KEY_PRESSED, " ", " ", KeyCode.SPACE, false, false, false, false));
                 Event.fireEvent(levelButton, new KeyEvent(KeyEvent.KEY_RELEASED, " ", " ", KeyCode.SPACE, false, false, false, false));
+                finishStory();
+                var entryGuide=screen.lookup("#hospital-understood");if(entryGuide!=null){((Button)entryGuide).fire();screen.render();}
                 assertEquals(GameState.RUNNING, game.getState());
                 assertEquals(0, game.getScore()); assertEquals(3, game.getHp()); assertEquals(0, game.getActiveItem().orElseThrow().y());
                 assertTrue(stage.isFocused(), "Keyboard smoke test needs the test window focused");
@@ -122,8 +124,9 @@ class GuiSmokeTest {
                 assertEquals(GameState.GAME_OVER, game.getState());
                 click("Retry"); assertEquals(0, game.getScore()); assertEquals(3, game.getHp());
                 sort(false); game.update(GameTiming.WRONG_TRANSITION_SECONDS); screen.render();
-                int expectedCampaignScore = 0;
+                int expectedLevelScore = 0;
                 for (int level = 1; level <= 5; level++) {
+                    expectedLevelScore = 0;
                     if(level==2)screen.resize(1040,780);
                     capture("level-" + level + "-play");
                     if (level == 2) {
@@ -136,7 +139,7 @@ class GuiSmokeTest {
                         screen.resize(1284, 861); capture("07-large-size");
                     }
                     while (game.getState() == GameState.RUNNING) {
-                        sort(true); screen.advancePresentation(.25); expectedCampaignScore += game.getLastResult().orElseThrow().awardedPoints();
+                        sort(true); screen.advancePresentation(.25); expectedLevelScore += game.getLastResult().orElseThrow().awardedPoints();
                         if (game.getRewardNotice().isPresent() && game.getCombo() % game.getLevel().powerUpComboInterval() == 0)
                             capture("effects-level-" + level);
                     }
@@ -144,7 +147,7 @@ class GuiSmokeTest {
                     assertTrue(findButton("Skip").isVisible());
                     capture("level-" + level + "-celebration");
                     screen.advancePresentation(2);capture("cleanup-wipe-"+level);
-                    if(level==1)click("Skip");else screen.advancePresentation(3);
+                    if(level==1)click("Skip");else screen.advancePresentation(3);finishStory();
                     capture("level-" + level + "-cards");
                     int savedScore=game.getScore(); var savedEntries=game.getHighScores();
                     click("View Cleanup");click("After");screen.advancePresentation(.5);capture("cleanup-after-"+level);
@@ -152,7 +155,7 @@ class GuiSmokeTest {
                     if (level == 1) { click("Review Mistakes"); capture("review-completed"); click("Back"); assertEquals(GameState.LEVEL_COMPLETE, game.getState()); }
                     click(level == 5 ? "Continue to final results" : "Continue to next level");
                 }
-                assertEquals(GameState.CAMPAIGN_COMPLETE, game.getState()); assertEquals(expectedCampaignScore, game.getScore());
+                assertEquals(GameState.CAMPAIGN_COMPLETE, game.getState()); assertEquals(expectedLevelScore, game.getScore());
                 capture("08-campaign-complete"); click("Return to menu");
                 click("High Scores");checkScores();capture("scores-populated");click("Back");
                 assertEquals(GameState.READY, game.getState());
@@ -187,12 +190,14 @@ class GuiSmokeTest {
                 screen=new GameScreen(game,new AssetManager());scene=new Scene(screen,1040,780);
                 scene.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());stage.setScene(scene);
                 controller=new GameController(game,screen,scene,stage);screen.render();
-                click("Start Game");click("Preview cleanup (no records)");assertEquals(GameState.CLEANUP_PREVIEW,game.getState());
+                click("Start Game");
+                byte[] discoveryBeforePreview;try{discoveryBeforePreview=Files.readAllBytes(previewRoot.resolve("dev-progress.properties"));}catch(java.io.IOException ex){throw new AssertionError(ex);}
+                click("Preview cleanup (no records)");assertEquals(GameState.CLEANUP_PREVIEW,game.getState());
                 capture("developer-preview-normal");screen.resize(884,661);screen.advancePresentation(2);capture("developer-preview-minimum");
                 screen.resize(1870,1000);capture("developer-preview-maximized");
                 click("Skip");assertEquals(GameState.LEVEL_SELECTION,game.getState());assertTrue(game.getHighScores().isEmpty());assertTrue(game.getProfile().completed().isEmpty());
                 click("Preview cleanup (no records)");screen.advancePresentation(5);screen.render();assertEquals(GameState.LEVEL_SELECTION,game.getState());
-                try(var files=Files.list(previewRoot)){assertEquals(0,files.count());}catch(java.io.IOException ex){throw new AssertionError(ex);}
+                try(var files=Files.list(previewRoot)){assertEquals(1,files.count());assertArrayEquals(discoveryBeforePreview,Files.readAllBytes(previewRoot.resolve("dev-progress.properties")),"Cleanup previews cannot change story discovery or progress");}catch(java.io.IOException ex){throw new AssertionError(ex);}
                 // Infinite reuses this same board while scenery changes around the active item.
                 screen.resize(1040,780);capture("infinite-selection-developer");
                 Button infiniteButton=findButton("Infinite Mode\nAvailable\nBest: —");infiniteButton.requestFocus();
@@ -345,7 +350,7 @@ class GuiSmokeTest {
         screen.applyCss();screen.layout();
         var mode=(javafx.scene.control.ComboBox<String>)screen.lookup("#score-mode");
         var level=(javafx.scene.control.ComboBox<String>)screen.lookup("#score-level");
-        for(String filter:java.util.List.of("Levels","Campaign","Infinite")) {
+        for(String filter:java.util.List.of("Levels","Infinite")) {
             mode.setValue(filter);
             for(int i=0;i<(filter.equals("Levels")?5:1);i++) {
                 level.getSelectionModel().select(i);screen.applyCss();screen.layout();
@@ -403,7 +408,7 @@ class GuiSmokeTest {
             assertTrue(toggle.isSelected());assertEquals(1,screen.lookupAll(".toggle-button").stream().filter(n->((javafx.scene.control.ToggleButton)n).isSelected()).count());
             findButton("Back").requestFocus();assertTrue(toggle.isSelected(),"Focus must not change selected view");
         } else {
-            Button button=findButton(text);button.fire();screen.render();
+            Button button=findButton(text);button.fire();screen.render();finishStory();
             var safety=screen.lookup("#hospital-understood");
             if(safety!=null) {
                 assertTrue(game.getActiveItem().isEmpty(),"Mandatory safety guide precedes sorting");
@@ -413,6 +418,7 @@ class GuiSmokeTest {
             tutorial.ifPresent(b->{assertTrue(game.getActiveItem().isEmpty());b.fire();screen.render();});
         }
     }
+    private void finishStory(){if(screen.isStoryActive()){assertTrue(game.getActiveItem().isEmpty());screen.storySkip();screen.advancePresentation(4.6);screen.render();}}
     private Button findButton(String text) {
         screen.applyCss();screen.layout();
         return screen.lookupAll(".button").stream().filter(node -> node instanceof Button b && b.getText().equals(text))
@@ -427,7 +433,7 @@ class GuiSmokeTest {
             var boardBounds = board.localToScene(board.getBoundsInLocal());
             var hudBounds = hud.localToScene(hud.getBoundsInLocal());
             assertTrue(hudBounds.getMinX() > boardBounds.getMaxX(), "HUD stays to the right");
-            assertEquals(screen.getWidth()<1000 || screen.getHeight()<720 ? 244 : 280, hudBounds.getWidth(), .1, "HUD stays readable at every size");
+            assertEquals(screen.getWidth()<1124 ? 180 : screen.getHeight()<784 ? 244 : 280, hudBounds.getWidth(), .1, "Permanent actor gutter uses the responsive sidebar width");
             assertTrue(hudBounds.getMaxY() <= screen.getHeight(), "HUD stays inside the window");
             assertTrue(boardBounds.getWidth() <= 890, "Wide windows add scenery, not oversized lanes");
             var floating=screen.lookup(".floating-item-name");
@@ -452,7 +458,7 @@ class GuiSmokeTest {
             for (Node node : screen.lookupAll(".gameplay-hud .label")) {
                 var label = (javafx.scene.control.Label) node;
                 var rendered = label.lookupAll(".text").stream().filter(n -> n.getParent()==label).map(n -> (javafx.scene.text.Text)n).findFirst().orElseThrow();
-                if (rendered != null) assertEquals(label.getText(), rendered.getText(), "HUD label must not truncate: " + label.getText());
+                if (rendered != null) assertEquals(label.getText(), rendered.getText(), "HUD label must not truncate: " + label.getText()+" width="+label.getWidth()+" font="+label.getFont().getSize()+" parent="+label.getParent().getLayoutBounds());
             }
         }
         for(Node node:screen.lookupAll(".environment-card .card-heading")) {

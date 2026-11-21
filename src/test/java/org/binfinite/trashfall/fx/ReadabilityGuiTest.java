@@ -55,7 +55,7 @@ class ReadabilityGuiTest {
                 before=pane.getVvalue();bar.increment();assertTrue(pane.getVvalue()>before,"Native scrollbar is connected to viewport");capture("scrollbar");
                 for(int width:new int[]{884,1040,1870})for(int level:new int[]{1,3,4}) {
                     game.returnToMenu();game.showLevelSelection();screen.render();screen.resize(width,width==1870?1000:width==1040?780:661);layout();
-                    var card=screen.lookupAll(".environment-card").stream().filter(n->n.getAccessibleText().startsWith("Level "+level+" ·")).map(n->(Button)n).findFirst().orElseThrow();card.fire();layout();
+                    var card=screen.lookupAll(".environment-card").stream().filter(n->n.getAccessibleText().startsWith("Level "+level+" ·")).map(n->(Button)n).findFirst().orElseThrow();card.fire();if(screen.isStoryActive()){screen.storySkip();screen.advancePresentation(4.6);screen.render();}layout();
                     var panel=screen.lookup(".overlay-panel");assertNotNull(panel);var bounds=panel.localToScene(panel.getBoundsInLocal());
                     assertTrue(bounds.getMinY()>=0 && bounds.getMaxY()<=screen.getHeight()+1,"Modal actions fit "+level+" at "+width);
                     capture("modal-"+width+"-"+level);assertTrue(screen.closeMenuModal());

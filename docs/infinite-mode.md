@@ -6,7 +6,7 @@ Normal access requires all five actual standard clears in the existing profile. 
 
 Start or Play Again resets score, HP to 3, combo, total correct, feedback, effects, mistake history, scene ordinal and cleanup. The first setting is random. No finite completion target, learning cards or first-clear celebrations interrupt play. Pause and Game Over retain their overlays; Review Mistakes is available after failure. Return to Menu and Level Select deliberately end a run.
 
-A positive final score is recorded once on Game Over or explicit in-game exit. Score includes Double Points and belongs only to the Infinite top-five board. Zero-score runs are excluded. Closing the operating-system window does not finalize a score or save a suspended run. Standard-level and continuous-campaign ranking policies are unchanged. Best labels show the current mode's loaded saved best; SCORE remains the current run total.
+A positive final score is recorded once on Game Over or explicit in-game exit. Score includes Double Points and belongs only to the Infinite top-five board. Zero-score runs are excluded. Closing the operating-system window does not finalize a score or save a suspended run. Only individual-level and Infinite boards exist. Best labels show the current mode's loaded saved best; SCORE remains the current run total.
 
 ## Initial balance
 
@@ -14,15 +14,17 @@ InfiniteConfig centralizes these playtesting values:
 
 | Setting | Initial value |
 |---|---|
-| Starting full-height fall time | 3.5 seconds |
-| Completed backgrounds per speed step | 1 |
-| Reduction per step | 0.20 seconds |
-| Minimum full-height fall time | 1.8 seconds |
+| Starting full-height fall time | 3.0 seconds |
+| First speed milestone | 15 + 25 = 40 total correct sorts; 2.2 seconds |
+| Maximum speed milestone | 40 + half of 30 = 55 total correct sorts; 1.8 seconds |
+| Maximum normal fall speed | 1.8-second full-height fall |
 | Reward combo interval | 12 |
 | Fully clean hold | 1 running second |
 | Pixel scenery transition | 0.6 running seconds |
 
-Speed depends on completed cleanup backgrounds, counted once at target before the hold, independently of score, combo, total correct sorts and theme. Transition completion never adds a clear. Each step affects only newly spawned items; the active item's base speed stays fixed. Slow Motion uses its existing temporary multiplier, without overwriting base speed. Mistakes reset combo, including Shield-protected mistakes; they do not reverse speed or cleanup. Scene changes preserve HP, score, combo, effects and active item position.
+Velocity increases linearly from 1/3.0 to 1/2.2 over the first 40 correct sorts, then to 1/1.8 by 55; it stays capped afterward. These milestones derive from the first two ordered cleanup targets and half of the third (rounded up for an odd target). Location, score, combo, elapsed time and mistakes cannot advance the curve. New items capture the new base; falling items keep theirs. Slow Motion uses its existing multiplier without overwriting base speed.
+
+Generic items during the unchanged 1-second clean hold and 0.6-second transition count toward total correct and speed, but not cleanup. Thus extra generic successes can reach the milestones before the corresponding scenery boundary; no time-based or background-based speed gate is added. Without those extras, 40 eligible successes finish scene 2 and the next 15 reach halfway through scene 3. Scene changes preserve speed, HP, score, combo, effects and active item position. Version 1.2.5 explicitly replaces the prior percentage-based curve: normal durations are 3.0 / 2.2 / 1.8 seconds at 0 / 40 / 55 correct. Campaign Level 5 stays at 2.7 seconds.
 
 ## Settings and scene-order cleanup
 
@@ -68,3 +70,7 @@ JavaFX renders the immutable InfiniteSnapshot: mode data, current/incoming setti
 `levels` lists Infinite access and saved bests. `start infinite` begins an eligible run. `tick <seconds>` advances the same scheduler; output shows setting, scene ordinal, cleanup phase/counts, total correct and speed. `scores` lists the same saved boards; `retry` after Infinite Game Over means a fresh run.
 
 Use the existing developer launchers to test locked access without modifying normal data. Automated tests use isolated storage and seeded streams, including more than three shuffled setting bags and seven real-window scene cycles. Check real keyboard holds, display scaling, focus changes and multiple full background bags on the school computer as well.
+
+## Infinite Mutation
+
+One uniformly selected index samples a sorted unique complete catalog pool (currently 38 stable IDs), including the original item. No location weighting or reroll. Standard-level mutation retains its own pool and identity exclusion. Each falling item mutates at most once; early hard drop still bypasses the line.

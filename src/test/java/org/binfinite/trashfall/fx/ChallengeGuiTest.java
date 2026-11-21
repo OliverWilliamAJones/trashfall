@@ -50,12 +50,14 @@ class ChallengeGuiTest {
         });Platform.runLater(task);try{task.get(60,TimeUnit.SECONDS);}finally{Platform.exit();}
     }
     private void layout(){screen.applyCss();screen.layout();}
-    private void click(String text){layout();screen.lookupAll(".button").stream().filter(n->n instanceof Button b && b.getText().equals(text)).map(n->(Button)n).findFirst().orElseThrow(()->new AssertionError(text)).fire();screen.render();layout();}
-    private void choose(int level){layout();screen.lookupAll(".button").stream().filter(n->n instanceof Button b && b.getText().startsWith("Level "+level+" ·")).map(n->(Button)n).findFirst().orElseThrow().fire();screen.render();layout();}
+    private void click(String text){layout();screen.lookupAll(".button").stream().filter(n->n instanceof Button b && b.getText().equals(text)).map(n->(Button)n).findFirst().orElseThrow(()->new AssertionError(text)).fire();screen.render();finishStory();layout();}
+    private void choose(int level){layout();screen.lookupAll(".button").stream().filter(n->n instanceof Button b && b.getText().startsWith("Level "+level+" ·")).map(n->(Button)n).findFirst().orElseThrow().fire();screen.render();finishStory();layout();}
     private void drain(){while(game.getState()==GameState.CHALLENGE){
         var animation=game.getChallengeSnapshot().orElseThrow().animation().orElseThrow();String name="shuffle-"+(animation.restoring()?"restore":"intro");
         if(animation.type()==ChallengeType.SHUFFLE && captured.add(name)){game.update(animation.seconds()/2);screen.render();layout();assertTrue(game.getActiveItem().isEmpty());save(name);}
         game.update(100);screen.render();}layout();}
     private void sort(boolean correct){var item=game.getActiveItem().orElseThrow();var type=new TrashCatalog().create(item.id(),0,6).getCorrectBinType();int lane=game.getBins().stream().filter(b->b.type()==type).findFirst().orElseThrow().column();if(!correct)lane=(lane+1)%4;while(game.getActiveItem().orElseThrow().column()<lane)game.moveRight();while(game.getActiveItem().orElseThrow().column()>lane)game.moveLeft();game.hardDrop();screen.render();}
     private void save(String name){var image=screen.snapshot(null,null);var png=new java.awt.image.BufferedImage((int)image.getWidth(),(int)image.getHeight(),java.awt.image.BufferedImage.TYPE_INT_ARGB);for(int y=0;y<png.getHeight();y++)for(int x=0;x<png.getWidth();x++)png.setRGB(x,y,image.getPixelReader().getArgb(x,y));try{var folder=Path.of("target/challenge-gui");Files.createDirectories(folder);javax.imageio.ImageIO.write(png,"png",folder.resolve(name+".png").toFile());}catch(Exception ex){throw new AssertionError(ex);}}
+    private void finishStory(){if(screen.isStoryActive()){assertTrue(game.getActiveItem().isEmpty());screen.storySkip();screen.advancePresentation(4.6);screen.render();}}
+
 }

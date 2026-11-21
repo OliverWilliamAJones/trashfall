@@ -1,5 +1,7 @@
 # Menu and cleanup polish
 
+Historical revision record. For current scoring, Infinite speed/mutation and bin cues see [1.2.4 rules](final-balance.md).
+
 ## Preservation audit
 
 Started clean at `fd76014cc09d6c9a9e09c8804a3ddf9cb2902ed1` on feature/approved-art-integration, parent de7c649. No subsequent work was reset. The prior art integration changed no protected gameplay/input/persistence/dependency/script/educational files relative to de7c649. The task checkpoint is feature/checkpoint-before-menu-polish and the implementation branch is feature/menu-and-cleanup-polish.

@@ -47,3 +47,21 @@ powershell -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1 -BuildFol
 That creates `dist/testing/TrashFall`; standard output remains `dist/TrashFall`. To open a freshly built standard package automatically, use `-Launch` instead. Rebuild after code, styles, or assets change. A failed build does not make an older executable current.
 
 Distribute the whole folder and retain `runtime/legal` notices. `build-info.txt` records source revision, uncommitted-source status, UTC build time, and application hash. See [asset credits](asset-credits.md) for visual assets and runtime attribution, and test the complete folder on the actual school PC.
+
+## Story and sound — 1.2.0
+
+Progress format 3 reads v1/v2 and adds discovery/pending-ending fields. Separate audio preferences survive progress and score resets. Developer files remain isolated. See [schema, lifecycle and limits](story-and-audio.md). For isolated GUI/package QA set all three system properties: `trashfall.progressFile`, `trashfall.scoresFile`, `trashfall.preferencesFile`. Developer mode prefixes each injected filename with `dev-`.
+
+Focused GUI suites are enabled individually: `trashfall.storyGuiTests`, `trashfall.soundSettingsGuiTests`, `trashfall.cleanupRenderingTests`, `trashfall.readabilityGuiTests`, `trashfall.effectVisualTests`. Use separate forks when running multiple JavaFX suites (`-DreuseForks=false`). A normal package build runs the full non-GUI regression; it does not enable these windows. The runtime includes `java.desktop` explicitly for standard Java sampled sound; no JavaFX media module is needed.
+
+## 1.2.1 presentation checks
+
+The new focused suite is `StoryPolishGuiTest`, enabled with `-Dtrashfall.storyPolishGuiTests=true`. Existing `StoryGuiTest` uses Previous and the4.6s finale. Separate JavaFX forks remain required when combining suites. All packaged smoke paths must override progress, scores and preferences; never run reset tests against real profiles. See [current implementation evidence](story-ui-polish.md).
+
+## 1.2.3 scenery checks
+
+`SceneryGuiTest` uses `-Dtrashfall.sceneryGuiTests=true`; combine JavaFX suites with `-DreuseForks=false`. It retains the responsive Recap/Escape checks and verifies original colors outside remaining litter at every cleanup stage and crop. Obsolete corruption-only tests are removed; StoryResponsiveTest remains. The package derives version 1.2.3 from pom.xml. Native smoke runs must override progress, scores AND preferences. See [scope/evidence](remove-corruption.md).
+
+## 1.2.4 focused checks
+
+FinalBalanceTest uses simulated time, indexed replacement randomness and temporary score files. FinalBalanceGuiTest is enabled by `-Dtrashfall.finalBalanceGuiTests=true`; use `-DreuseForks=false` alongside GuiSmokeTest, ChallengeGuiTest and EffectVisualGuiTest. It checks six boards and ordinary bin borders across challenge/effect lifecycles. Normal clean verify is supplied once by final packaging. All packaged QA must inject progress, scores AND preferences. See [rules and captures](final-balance.md).

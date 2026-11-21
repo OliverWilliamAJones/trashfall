@@ -53,6 +53,6 @@ public final class InfiniteScenes {
     }
     public InfiniteSnapshot snapshot(int totalCorrect, double itemFallSeconds) {
         double fraction=phase==CleanupPhase.CLEANING ? 0 : phaseElapsed/(phase==CleanupPhase.CLEAN_HOLD ? config.cleanHoldSeconds() : config.transitionSeconds());
-        return new InfiniteSnapshot(totalCorrect,ordinal,current,Optional.ofNullable(incoming),progress,target(),phase,fraction,config.tier(backgroundsCleared),itemFallSeconds,backgroundsCleared);
+        return new InfiniteSnapshot(totalCorrect,ordinal,current,Optional.ofNullable(incoming),progress,target(),phase,fraction,config.tier(totalCorrect,settings),itemFallSeconds,backgroundsCleared);
     }
 }

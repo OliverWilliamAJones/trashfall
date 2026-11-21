@@ -184,3 +184,27 @@ Final focused follow-up: ChallengeGuiTest, AreaSettingsGuiTest, ItemGuideGuiTest
 ## Final readability revision
 
 See [copy/font/layout decisions, focused checks and limitations](readability-polish.md). Its final clean regression and isolated packaged launch are recorded in the generated current package verification note; historical counts above describe earlier builds.
+
+## Story and sound — 1.2.0
+
+See [implementation, focused checks, captures and limitations](story-and-audio.md). Existing story-aware GUI fixtures retain input/scoring/save checks. All protected artwork, lessons, challenge scheduler, power-up rules and FreshKeys are hash-checked against the pre-edit baseline. Real saves are hashed read-only, never reset/seeded. Final clean regression and packaged resource/audio/ZIP identity are recorded in generated `dist/story-release-verification.txt`, separate from the source commit so final build identity remains clean.
+
+## 1.2.1 story/UI polish
+
+[Current evidence and captures](story-ui-polish.md) record targeted tests, real-window renders, input/focus checks, actual opaque actor bounds and all cleanup stages. Final normal regression/package identity and any native interaction limitations are recorded in generated dist/story-polish-release-verification.txt. Real saves are not used for QA.
+
+## 1.2.2 Creeping Slime, Recap and input
+
+[Current implementation/captions](creeping-slime.md) record sprite validation, tint/cleanup endpoints, root/crop checks, responsive cards, shared Escape and immediate input. All 287 protected baseline hashes match. Real profiles remain unopened; all test paths are disposable. Final clean package/ZIP identity and native smoke limitations are in generated dist/creeping-slime-release-verification.txt.
+
+## 1.2.3 original scenery
+
+See [removal record and preservation inventory](remove-corruption.md). Current screenshots and final test/build/ZIP evidence supersede environmental-corruption assertions in historical sections above. Recap, Escape and immediate story input remain covered.
+
+## 1.2.4 scoring, mutation, speed and bin frames
+
+[Current implementation and inspected captures](final-balance.md) supersede previous campaign-tally/background-speed statements. Focused rules and four JavaFX suites passed with isolated files/engines. Final clean regression and package/ZIP/native-smoke results are recorded in dist/final-balance-release-verification.txt. No real profile used.
+
+## 1.2.5 Infinite speed only
+
+[Current curve and preservation](infinite-speed-1.2.5.md) supersede only the 1.2.4 percentage-based speed rule. Explicit durations: 3.0 / 2.2 / 1.8 seconds at 0 / 40 / 55 correct. Focused tests use simulated time and isolated paths. Final package/ZIP and native-launch evidence are in dist/infinite-speed-release-verification.txt.

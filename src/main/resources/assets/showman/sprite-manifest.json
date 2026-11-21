@@ -1,0 +1,239 @@
+{
+  "character": "Scrap Showman",
+  "version": 1,
+  "frameWidth": 160,
+  "frameHeight": 160,
+  "anchor": [
+    80,
+    152
+  ],
+  "palette": [
+    "#11152a",
+    "#bcff32",
+    "#36d844",
+    "#007b58",
+    "#12a5ac",
+    "#fff1be",
+    "#ff596a",
+    "#ffe52b"
+  ],
+  "rendering": "Nearest-neighbor. Binary alpha. Shared full-cell scaling, no individual trim/recenter.",
+  "groups": {
+    "story": [
+      {
+        "id": "story-welcome",
+        "file": "sprites/story/story-welcome.png",
+        "index": 0
+      },
+      {
+        "id": "story-blink",
+        "file": "sprites/story/story-blink.png",
+        "index": 1
+      },
+      {
+        "id": "story-boast",
+        "file": "sprites/story/story-boast.png",
+        "index": 2
+      },
+      {
+        "id": "story-scheme",
+        "file": "sprites/story/story-scheme.png",
+        "index": 3
+      },
+      {
+        "id": "story-irritated",
+        "file": "sprites/story/story-irritated.png",
+        "index": 4
+      },
+      {
+        "id": "story-angry",
+        "file": "sprites/story/story-angry.png",
+        "index": 5
+      },
+      {
+        "id": "story-desperate",
+        "file": "sprites/story/story-desperate.png",
+        "index": 6
+      },
+      {
+        "id": "story-defeated",
+        "file": "sprites/story/story-defeated.png",
+        "index": 7
+      }
+    ],
+    "mutation": [
+      {
+        "id": "mutation-ready",
+        "file": "sprites/mutation/mutation-ready.png",
+        "index": 0
+      },
+      {
+        "id": "mutation-anticipate",
+        "file": "sprites/mutation/mutation-anticipate.png",
+        "index": 1
+      },
+      {
+        "id": "mutation-contact",
+        "file": "sprites/mutation/mutation-contact.png",
+        "index": 2
+      },
+      {
+        "id": "mutation-snap",
+        "file": "sprites/mutation/mutation-snap.png",
+        "index": 3
+      },
+      {
+        "id": "mutation-follow",
+        "file": "sprites/mutation/mutation-follow.png",
+        "index": 4
+      },
+      {
+        "id": "mutation-settle",
+        "file": "sprites/mutation/mutation-settle.png",
+        "index": 5
+      }
+    ],
+    "shuffle": [
+      {
+        "id": "shuffle-ready",
+        "file": "sprites/shuffle/shuffle-ready.png",
+        "index": 0
+      },
+      {
+        "id": "shuffle-left",
+        "file": "sprites/shuffle/shuffle-left.png",
+        "index": 1
+      },
+      {
+        "id": "shuffle-cross",
+        "file": "sprites/shuffle/shuffle-cross.png",
+        "index": 2
+      },
+      {
+        "id": "shuffle-right",
+        "file": "sprites/shuffle/shuffle-right.png",
+        "index": 3
+      },
+      {
+        "id": "shuffle-spread",
+        "file": "sprites/shuffle/shuffle-spread.png",
+        "index": 4
+      },
+      {
+        "id": "shuffle-settle",
+        "file": "sprites/shuffle/shuffle-settle.png",
+        "index": 5
+      }
+    ],
+    "defeat": [
+      {
+        "id": "defeat-shock",
+        "file": "sprites/defeat/defeat-shock.png",
+        "index": 0
+      },
+      {
+        "id": "defeat-sag",
+        "file": "sprites/defeat/defeat-sag.png",
+        "index": 1
+      },
+      {
+        "id": "defeat-compress",
+        "file": "sprites/defeat/defeat-compress.png",
+        "index": 2
+      },
+      {
+        "id": "defeat-silhouette",
+        "file": "sprites/defeat/defeat-silhouette.png",
+        "index": 3
+      },
+      {
+        "id": "defeat-burst",
+        "file": "sprites/defeat/defeat-burst.png",
+        "index": 4
+      },
+      {
+        "id": "defeat-fragments",
+        "file": "sprites/defeat/defeat-fragments.png",
+        "index": 5
+      },
+      {
+        "id": "defeat-sparse",
+        "file": "sprites/defeat/defeat-sparse.png",
+        "index": 6
+      },
+      {
+        "id": "defeat-last",
+        "file": "sprites/defeat/defeat-last.png",
+        "index": 7
+      },
+      {
+        "id": "defeat-empty",
+        "file": "sprites/defeat/defeat-empty.png",
+        "index": 8
+      }
+    ]
+  },
+  "timelines": {
+    "mutation": {
+      "frames": [
+        "mutation-ready",
+        "mutation-anticipate",
+        "mutation-contact",
+        "mutation-snap",
+        "mutation-follow",
+        "mutation-settle"
+      ],
+      "weights": [
+        0.17,
+        0.17,
+        0.13,
+        0.13,
+        0.2,
+        0.2
+      ],
+      "snapAt": 0.47
+    },
+    "shuffle": {
+      "frames": [
+        "shuffle-ready",
+        "shuffle-left",
+        "shuffle-cross",
+        "shuffle-right",
+        "shuffle-spread",
+        "shuffle-settle"
+      ],
+      "weights": [
+        0.12,
+        0.18,
+        0.16,
+        0.18,
+        0.2,
+        0.16
+      ]
+    },
+    "defeat": {
+      "frames": [
+        "defeat-shock",
+        "defeat-sag",
+        "defeat-compress",
+        "defeat-silhouette",
+        "defeat-burst",
+        "defeat-fragments",
+        "defeat-sparse",
+        "defeat-last",
+        "defeat-empty"
+      ],
+      "milliseconds": [
+        160,
+        180,
+        130,
+        90,
+        140,
+        170,
+        170,
+        160,
+        100
+      ]
+    }
+  }
+}

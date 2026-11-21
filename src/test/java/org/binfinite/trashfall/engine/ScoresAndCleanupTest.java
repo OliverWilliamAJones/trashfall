@@ -39,19 +39,19 @@ class ScoresAndCleanupTest {
         assertThrows(IllegalArgumentException.class,()->new HighScoreEntry("level-1",1,Instant.EPOCH.minusSeconds(1)));
         Files.writeString(file,"version=1\ncount=1\n0.board=level-1\n0.score=1\n0.time=broken");assertThrows(java.io.IOException.class,repo::load);
     }
-    @Test void attemptsExcludeCarriedPointsAndIncludeDoubleBonus() {
+    @Test void attemptsResetScoreAndIncludeDoubleBonus() {
         var g=small();g.startCampaign();clear(g);assertEquals(5,g.getScore());assertEquals(5,g.getHighScores().getFirst().score());
-        g.continueLevel();clear(g);assertEquals(10,g.getScore());assertEquals(5,g.getHighScores().get(1).score());
+        g.continueLevel();clear(g);assertEquals(5,g.getScore());assertEquals(5,g.getHighScores().get(1).score());
         assertTrue(g.getActiveEffects().isEmpty());
     }
-    @Test void continuousFiveLevelsRecordsCampaignOnceIncludingRetryRollback() {
+    @Test void continuousFiveLevelsRecordOnlyIndividualBestsWithRetryRollback() {
         var g=small();g.startCampaign();
         for(int level=1;level<=5;level++) {
-            if(level==2){sort(g,true);for(int i=0;i<3;i++){sort(g,false);g.update(.5);}assertEquals(GameState.GAME_OVER,g.getState());g.retry();assertEquals(5,g.getScore());}
+            if(level==2){sort(g,true);for(int i=0;i<3;i++){sort(g,false);g.update(.5);}assertEquals(GameState.GAME_OVER,g.getState());g.retry();assertEquals(0,g.getScore());}
             clear(g);g.update(100);g.hardDrop();g.viewCleanup();g.closeCleanup();g.continueLevel();
         }
-        assertEquals(25,g.getHighScores().stream().filter(e->e.board().equals("campaign")).findFirst().orElseThrow().score());
-        assertEquals(6,g.getHighScores().size());
+        assertEquals(List.of("level-1","level-2","level-3","level-4","level-5"),g.getHighScores().stream().map(HighScoreEntry::board).toList());
+        assertTrue(g.getHighScores().stream().allMatch(e->e.score()==5));
     }
     @Test void menuEndsCampaignAndSelectedLaterLevelsCannotRecordIt() throws Exception {
         var path=temp.resolve("progress");new ProgressRepository(path).save(new ProgressProfile(5));

@@ -57,3 +57,11 @@ Jersey 20 Regular, Copyright 2023 The Soft Type Project Authors (https://github.
 Official distribution: https://github.com/google/fonts/tree/main/ofl/jersey20
 
 Downloaded 15 November 2026 from raw.githubusercontent.com/google/fonts/main/ofl/jersey20/Jersey20-Regular.ttf and OFL.txt. Font SHA256: 76670D7E8826860E3D2F2846B88BC1652135B8D54B6ADFA5A87649B9FA4BD3B4. License SHA256: 436D5836064CEC796C7DDDE6FB4FAEABDB6F2F17443A24A30D0C38B75D13F922. No font-generation tool or conversion was used. [Comparison and inspection](readability-polish.md).
+
+## Scrap Showman — approved Story Implementation v1
+
+The supplied approved pack contains AI-assisted original project character pixel artwork and original procedurally synthesized PCM effects. All 29 character frames and 36 WAVs are retained unchanged. The four environmental ground tiles were removed in 1.2.3. Dialogue and authored pose/timing manifests are supplied original project content. The original audio license/provenance is retained at `assets/showman/LICENSE-original-audio.txt` and in packaged licenses. No Kenney sounds, reference-game characters, dialogue, voices or raw generation sheets are shipped. See [asset audit](audits/showman-assets.json) and [sources/design record](story-and-audio.md). Jersey 20 and previous notices remain unchanged.
+
+## Environmental artwork removal — 1.2.3
+
+The 24 AI-generated modular Creeping Slime sprites and four earlier ground patches are no longer runtime assets. Their prior provenance and validation remain in [historical 1.2.2 evidence](creeping-slime.md) and audits. All original backgrounds, litter, green Showman character art, other effects, fonts, audio and their credits remain unchanged.
