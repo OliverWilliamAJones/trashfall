@@ -42,7 +42,7 @@ final class StoryView extends StackPane {
             // repicks MOUSE_CLICKED, so protect its bounds as well as the target ancestry.
             boolean onControl=previous.localToScene(previous.getBoundsInLocal()).contains(e.getSceneX(),e.getSceneY())
                 || skip.localToScene(skip.getBoundsInLocal()).contains(e.getSceneX(),e.getSceneY());
-            if(e.getButton()!=MouseButton.PRIMARY || !e.isStillSincePress() || e.getClickCount()!=1 || interactive(e.getTarget()) || onControl)return;
+            if(e.getButton()!=MouseButton.PRIMARY || !e.isStillSincePress() || interactive(e.getTarget()) || onControl)return;
             e.consume();actions.accept(()->{session.next();refresh();});
         });
         audio.stopAll();audio.play("monster-enter");setFocusTraversable(true);refresh();

@@ -45,7 +45,7 @@ class StoryTest {
         assertEquals(26,StoryCatalog.lineIds().size());for(var scene:StoryCatalog.all())for(var line:scene.lines())assertNotNull(getClass().getResource(ShowmanFrames.path(line.pose())));
         assertEquals("mutation-snap",ShowmanFrames.frame("mutation",.47));assertEquals("defeat-empty",ShowmanFrames.frame("defeat",1));
         var session=new StorySession(StoryCatalog.scene("intro"),StoryCatalog.scene("intro").lines(),s->{},()->{});
-        session.update(.1);assertTrue(session.snapshot().text().length()>0);session.next();assertEquals(session.snapshot().fullText(),session.snapshot().text());session.next();assertEquals(1,session.snapshot().line());session.update(.2);session.next();assertEquals(2,session.snapshot().line());assertEquals("story-boast",session.snapshot().pose());
+        session.update(.1);assertTrue(session.snapshot().text().length()>0);session.next();assertEquals(session.snapshot().fullText(),session.snapshot().text());session.next();assertEquals(2,session.snapshot().line());session.update(.2);session.next();assertEquals(2,session.snapshot().line());assertEquals("story-boast",session.snapshot().pose());
     }
     @Test void interruptedFirstVictoryResumesPresentationWithoutReawarding()throws Exception{
         var config=new LaunchConfig(true,temp.resolve("pending.properties"));var repository=new ProgressRepository(config.progressFile());repository.save(new ProgressProfile(4));

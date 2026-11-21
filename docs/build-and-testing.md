@@ -57,3 +57,7 @@ Focused GUI suites are enabled individually: `trashfall.storyGuiTests`, `trashfa
 ## 1.2.1 presentation checks
 
 The new focused suite is `StoryPolishGuiTest`, enabled with `-Dtrashfall.storyPolishGuiTests=true`. Existing `StoryGuiTest` uses Previous and the4.6s finale. Separate JavaFX forks remain required when combining suites. All packaged smoke paths must override progress, scores and preferences; never run reset tests against real profiles. See [current implementation evidence](story-ui-polish.md).
+
+## 1.2.2 focused checks
+
+`SlimeGuiTest` uses `-Dtrashfall.slimeGuiTests=true`; use `-DreuseForks=false` alongside other JavaFX suites. Normal tests include SlimeAssetsTest, CorruptionTest and StoryResponsiveTest. No dependencies or save schema changed. The package derives version1.2.2 from pom.xml. Native smoke runs must override progress, scores AND preferences. See [scope/evidence](creeping-slime.md).

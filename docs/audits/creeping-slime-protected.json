@@ -1,0 +1,1150 @@
+[
+  {
+    "path": "src/main/resources/content/item-lessons.properties",
+    "sha256": "9262c03eac9f7f61ec7072f95f0241de00b9ca111d812c9bd556126dc20cd26a"
+  },
+  {
+    "path": "src/main/resources/assets/backgrounds/beach.png",
+    "sha256": "ec47b7582000fe8f4f56c1a06836ee546b7fbe45430498e8a6215f6e1839b1a6"
+  },
+  {
+    "path": "src/main/resources/assets/backgrounds/city.png",
+    "sha256": "1d2b683c7ea142b8abbaf5726f645f7f6e97696066ecffd6a2c16b96aaa738c9"
+  },
+  {
+    "path": "src/main/resources/assets/backgrounds/hospital.png",
+    "sha256": "e28867bc0681fdd66c3f640e26e5ea3ac238a3eea2d9837f476c4e7bd27360d4"
+  },
+  {
+    "path": "src/main/resources/assets/backgrounds/litter.properties",
+    "sha256": "6c598a7af162e6c9fea99dd05ecf0c419d0636aaa538b2cbbbe07f73f4773606"
+  },
+  {
+    "path": "src/main/resources/assets/backgrounds/mall.png",
+    "sha256": "9eebe0962e28d21eb77fecbcfe096ea2fdcc0f92f771b0ee5f593031437dd61d"
+  },
+  {
+    "path": "src/main/resources/assets/backgrounds/school.png",
+    "sha256": "26103a59e8c32d8c7464bac2c92473115fb13f477ecb7c99ff879790dd277b8b"
+  },
+  {
+    "path": "src/main/resources/assets/bins/amber.png",
+    "sha256": "ba4d6e5eb9df92923acc0f954e393d78af7d560ef1ff8fde2fd9e9b791f8ddcd"
+  },
+  {
+    "path": "src/main/resources/assets/bins/blue.png",
+    "sha256": "21232ae05d50c764617af98c2ceb924c6e3a258d61429bef6195df6e81b85895"
+  },
+  {
+    "path": "src/main/resources/assets/bins/gray.png",
+    "sha256": "e0cfc8c80747a10bf88049d132c701acf90cbd63a578614b8404551ae9375493"
+  },
+  {
+    "path": "src/main/resources/assets/bins/green.png",
+    "sha256": "f994d025429df54727407881ac9a070360131f9ae102d0816c47c8fa244f2ebd"
+  },
+  {
+    "path": "src/main/resources/assets/effects/gold-corner.png",
+    "sha256": "b8873b55480f18224df5cf9b04b46bb3909fa5e4827971de6ab7f81c47551763"
+  },
+  {
+    "path": "src/main/resources/assets/effects/gold-edge.png",
+    "sha256": "f769ae9fc5b7e6cc1d842876e3b945c3f29fd18c474fc2f7c1fc9d21f5ce5558"
+  },
+  {
+    "path": "src/main/resources/assets/effects/plaque-combined.png",
+    "sha256": "90fffb9f5e1d3e90132b4c629c22f81ce1ddf807c7fad89f54cdabbd211cfdc3"
+  },
+  {
+    "path": "src/main/resources/assets/effects/plaque-gold.png",
+    "sha256": "5f3a6148370eb87a98ba85b1a6c67b58d4107b768ccbc70dc7405fd0da18a72b"
+  },
+  {
+    "path": "src/main/resources/assets/effects/plaque-mint.png",
+    "sha256": "2b98cf188fa8df4a9e2e35c7f236edb85d45acd712134927be58c5200fd2de0b"
+  },
+  {
+    "path": "src/main/resources/assets/effects/shield-0.png",
+    "sha256": "840b36b5b2a4212d1ee9e26a77749191dede0509c4cd32fa72752e3ff23b1bb7"
+  },
+  {
+    "path": "src/main/resources/assets/effects/shield-1.png",
+    "sha256": "b56865b2eb18ca6836483a9319da68360f147f078c649d747188b263718ffd67"
+  },
+  {
+    "path": "src/main/resources/assets/effects/shield-2.png",
+    "sha256": "6e4de266d59287d1dffd7d015c656afa5232c43cfbee7dcb8fb5db40c25c6f1e"
+  },
+  {
+    "path": "src/main/resources/assets/effects/snow-0.png",
+    "sha256": "f44e5bad3981378f52fa0ce9d6072244414dd583f63d538689226b2e9ea2c0c1"
+  },
+  {
+    "path": "src/main/resources/assets/effects/snow-1.png",
+    "sha256": "bab7658f60701f619c7d4aeba1051cfdccc2b32f155402fb802101197834a914"
+  },
+  {
+    "path": "src/main/resources/assets/effects/snow-2.png",
+    "sha256": "8b6069babfeee05a8069e96f6d72340380d20aa0d3e19889c76ef325af195109"
+  },
+  {
+    "path": "src/main/resources/assets/fonts/Jersey20-OFL.txt",
+    "sha256": "436d5836064cec796c7ddde6fb4faeabdb6f2f17443a24a30d0c38b75d13f922"
+  },
+  {
+    "path": "src/main/resources/assets/fonts/Jersey20-Regular.ttf",
+    "sha256": "76670d7e8826860e3d2f2846b88bc1652135b8d54b6adfa5a87649b9fa4bd3b4"
+  },
+  {
+    "path": "src/main/resources/assets/fonts/OFL.txt",
+    "sha256": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7"
+  },
+  {
+    "path": "src/main/resources/assets/fonts/PixelifySans-Bold.ttf",
+    "sha256": "3c3c203a3f3b862b944e836e4ec0fce201eddc1952cbca0d682e382d668b293c"
+  },
+  {
+    "path": "src/main/resources/assets/fonts/PixelifySans-Regular.ttf",
+    "sha256": "5436d485d1713afa376e1744911cbbcc0849eae1eb55ec9bc34c0753993ffef9"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio-manifest.json",
+    "sha256": "fd18be6cc568c8cce52b0888f7a85a3cfb3d348fbb9c4c15e1c93b285e0da488"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio.properties",
+    "sha256": "c7f35848398261d451f7ec5213e814d2f6b42b86ad34d45075147045bfa6a719"
+  },
+  {
+    "path": "src/main/resources/assets/showman/corruption.properties",
+    "sha256": "21a6579972ad1a0c764c048a9ebd3f6c5c9f3e281fa94bafe28e4f2cdf8b6d93"
+  },
+  {
+    "path": "src/main/resources/assets/showman/frames.properties",
+    "sha256": "4c4459b6e084ec6f43fb69746e66bc696d5c11e87564f0853d55b54b0499b4f8"
+  },
+  {
+    "path": "src/main/resources/assets/showman/LICENSE-original-audio.txt",
+    "sha256": "a3834c0a6900146a5eeccaeb587264dad3bc14b83d479d4915c9c7378165ad08"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprite-manifest.json",
+    "sha256": "46a8a6dfe7f82fac31cdfff55676d7fa2dd6209f1cf4f81e63f4aaf4d089ac7a"
+  },
+  {
+    "path": "src/main/resources/assets/showman/story.json",
+    "sha256": "9f0791b23453ca57ab105d2a378fe078ad04ac686f1ff0c76a0296b5d7b08ccd"
+  },
+  {
+    "path": "src/main/resources/assets/showman/story.properties",
+    "sha256": "df08e131998f4160a245ce2414db598f184fd01760d5f2cb18d88ab80f261b10"
+  },
+  {
+    "path": "src/main/resources/assets/trash/aluminum-can.png",
+    "sha256": "627bb53dfcc5cc4f02dae9778281d1af56440d65f6f62e7644b9d9a338148de7"
+  },
+  {
+    "path": "src/main/resources/assets/trash/banana-peel.png",
+    "sha256": "0d3c5e458179d5224984a55db1fb044dc1fb90cd3603bff2b625bb498d7e7aec"
+  },
+  {
+    "path": "src/main/resources/assets/trash/battery.png",
+    "sha256": "d2c9e4a0ce4fd9d707419f2c607c0d61d546ccc2c9b057ef4767a2b035aeaf98"
+  },
+  {
+    "path": "src/main/resources/assets/trash/broken-crayons.png",
+    "sha256": "7fb20b84f5ab350799f76bc9708ca83953819d863c3ad41058427dc0eddb8dc8"
+  },
+  {
+    "path": "src/main/resources/assets/trash/broken-flip-flop.png",
+    "sha256": "2c339c62d9259a6df13bcb7afc8bc106cae957549d373c0c7836544d055c622b"
+  },
+  {
+    "path": "src/main/resources/assets/trash/broken-plastic-hanger.png",
+    "sha256": "bc651194df771a6e4d5ad454e88941c8d4b1e1c90636815074807810c6be7640"
+  },
+  {
+    "path": "src/main/resources/assets/trash/broken-plastic-ruler.png",
+    "sha256": "8d9d48d53060ddbdf78b833d27bd450191e6d02899474e60eea137724a0e40ae"
+  },
+  {
+    "path": "src/main/resources/assets/trash/broken-sand-spade.png",
+    "sha256": "e63fff57b9d9369c36dc6ed2f3a448f85f360268b6632ac54000c761f1ed6890"
+  },
+  {
+    "path": "src/main/resources/assets/trash/broken-umbrella.png",
+    "sha256": "a4c4076fbab763841fe3f00b443ba2abb013ce037df1c8792177c9a452ccc8a2"
+  },
+  {
+    "path": "src/main/resources/assets/trash/cardboard-box.png",
+    "sha256": "c32dc114047bd7646191d408ad9060ade1e3b2671177fa89772aa6fecbd9e311"
+  },
+  {
+    "path": "src/main/resources/assets/trash/ceramic-cup.png",
+    "sha256": "34f4e2cc829da80b07dfb08d95327c2e2f6ceb8abbf72ab82ee20405a4d4ad61"
+  },
+  {
+    "path": "src/main/resources/assets/trash/coconut-husk.png",
+    "sha256": "b21970a024c159577077e2900392179cbf6165410380eb323f1b741c541ca563"
+  },
+  {
+    "path": "src/main/resources/assets/trash/coffee-grounds.png",
+    "sha256": "187eb135749eabcb11a4e1a80ae27ac86bf01358a3dd0566f234e97ecb98e61f"
+  },
+  {
+    "path": "src/main/resources/assets/trash/cold-cigarette-butt.png",
+    "sha256": "7b6be6f90ceecf6bfd3b911b740a6a498a495a00829ce659ef294b4140af92b8"
+  },
+  {
+    "path": "src/main/resources/assets/trash/contaminated-dressing.png",
+    "sha256": "2e0918ba4300e10731b3e9cfa308c86772defe24f7bf5de7c3c84b5a8165393b"
+  },
+  {
+    "path": "src/main/resources/assets/trash/contaminated-glove.png",
+    "sha256": "edffb8e08daccf4f31f3f1fb5fec59470a7ad27d5c150931555a055c0694853c"
+  },
+  {
+    "path": "src/main/resources/assets/trash/contaminated-iv-bag.png",
+    "sha256": "5ef49fc33191a516f9adf8edc0e198694ff5e2da1093f55093abadccfafb6442"
+  },
+  {
+    "path": "src/main/resources/assets/trash/discarded-electronics.png",
+    "sha256": "698f3064a2c4d9874bcd98089b7907b12031322aa914f30d12c61b6ca21a8835"
+  },
+  {
+    "path": "src/main/resources/assets/trash/discarded-vape.png",
+    "sha256": "b4388d41af92ef0789540e2ec046f9e418d39297f3c61bed3357970742ceb77c"
+  },
+  {
+    "path": "src/main/resources/assets/trash/dry-leaf.png",
+    "sha256": "0f44d982de6f8dea0aeb9c8745e40c29e01134811b3d447b07df56fd6333abb5"
+  },
+  {
+    "path": "src/main/resources/assets/trash/expired-medicine.png",
+    "sha256": "410bf268357abb73916add5b0316acfea73a05f528e45fe340fbbd07b8866b9a"
+  },
+  {
+    "path": "src/main/resources/assets/trash/fishing-line.png",
+    "sha256": "fb1c014be8feb58624ee994453d4f5bd098581a852b9c208e072e56deaa57330"
+  },
+  {
+    "path": "src/main/resources/assets/trash/foam-box.png",
+    "sha256": "cb573f166932463fd64c190ea5da2df710df46bd69cfe9e1d5ae852d1affe7c3"
+  },
+  {
+    "path": "src/main/resources/assets/trash/food-scrap.png",
+    "sha256": "32ddc369c0f3df8955217b2146ea44db0d5bb7947db107c7a7078e4b8458e1c9"
+  },
+  {
+    "path": "src/main/resources/assets/trash/medicine-carton.png",
+    "sha256": "3be4525ef2b1f744749a17e742fa08ea30b8cb80889ff6b0e9e9beef67f2d33a"
+  },
+  {
+    "path": "src/main/resources/assets/trash/newspaper.png",
+    "sha256": "d763ed16036587212a4785050d247243eeb601c53db4d5c877d512eae05f1392"
+  },
+  {
+    "path": "src/main/resources/assets/trash/paper-bag.png",
+    "sha256": "68c5275a1f5323f82e73c88fd04161ff154dd6a9275ceec060515d9f261b511a"
+  },
+  {
+    "path": "src/main/resources/assets/trash/paper-flyer.png",
+    "sha256": "cb40a975d13bda970c50485ea95e155faf9fd5a505e314ddbef6b72fb38e6b19"
+  },
+  {
+    "path": "src/main/resources/assets/trash/paper-notebook.png",
+    "sha256": "bac822e1a9b9ca4dc17b597a06d9232a08079b5689c670ab1cc1e47d350e6275"
+  },
+  {
+    "path": "src/main/resources/assets/trash/pencil-shavings.png",
+    "sha256": "e09fa49c8f56011d8cc39bc1b08fd1c30b08a231e273735797047b1c3096029f"
+  },
+  {
+    "path": "src/main/resources/assets/trash/plastic-bottle.png",
+    "sha256": "1ed505e913867365d4d5a7d2e542e3b13f15ad850ac252827f8bbfa6e52ecb4e"
+  },
+  {
+    "path": "src/main/resources/assets/trash/shoebox.png",
+    "sha256": "d411b145a68e0ee084a583dcb4cc3c24c0c64dfcb634ea56b4a0a1c9e7962163"
+  },
+  {
+    "path": "src/main/resources/assets/trash/snack-wrapper.png",
+    "sha256": "f47791661a91d8b709cfa31eb851cdd47587370b03b65d89a0953f7678485a92"
+  },
+  {
+    "path": "src/main/resources/assets/trash/street-mask.png",
+    "sha256": "248875ab0dcecda88f4a0acba881d75ef632a529c6f396d45153ec9e95c68d0b"
+  },
+  {
+    "path": "src/main/resources/assets/trash/sunscreen-bottle.png",
+    "sha256": "aefa6a35e6fdffe47f65bafa9faff65f58cdaa9d81714529380a07a5d40a6ac1"
+  },
+  {
+    "path": "src/main/resources/assets/trash/thermal-receipt.png",
+    "sha256": "fc0da69d65af1f394a5a3d20507c801ce7da85ca3560c66ab185ded334b3499a"
+  },
+  {
+    "path": "src/main/resources/assets/trash/used-syringe.png",
+    "sha256": "f1966c6eca481c3d89596ceba9427a6aa51ba92811e5961d2bef66e2778605c7"
+  },
+  {
+    "path": "src/main/resources/assets/trash/worksheet.png",
+    "sha256": "dcd37a00551e063eca28bb2da77140d482476033f428ae1831b0df3fae8cafdc"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/challenge-warning.wav",
+    "sha256": "c7e7fe9f1b1816bafa3bd8f97b8c8d481c7ebf332c5a01cd201dbfd34ecbc76f"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/cleanup-step.wav",
+    "sha256": "a1093071a6d098d01609809a816e106736643f43cd81b1a60dd9571aabba6b89"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/combo-milestone.wav",
+    "sha256": "2b5af9551846db7c6bde361163294fd5e99083a049dc1ec3c7aa5911307823ae"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/dialogue-next.wav",
+    "sha256": "c9aa1f895b1d9fef24df8a92b9a9b37772d6604a5ae78aed3bb75e160999067e"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/dialogue-tick.wav",
+    "sha256": "25ed35e691feb7bd932e02fc20785853a075eb1a43749e818cad276b5c91fd65"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/double-on.wav",
+    "sha256": "cd030a85532a9b89775ebda0571970e1910a92a089cd20830f40c2943760af03"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/game-over.wav",
+    "sha256": "83cde2a9f99106c4c1c5ef8e57450059b879e7c4cf003b94bbb14a189707267e"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/hard-drop.wav",
+    "sha256": "0e57c5cb63345aef5192f617f6a95453148ea199aed1efbcd6f4cf10b04e8e04"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/lane-move.wav",
+    "sha256": "83273262092f811f7beb7641df2babbf60c51caa9c8e82adb06c88ca98ca260c"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/level-clear.wav",
+    "sha256": "f5c7b62f1a09a6fa58e0a9c5e23de348cf7f16f213e4db9d962481032fbc0428"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/level-unlock.wav",
+    "sha256": "01e55931d0c34b1d167cc89e01f1190d04d87bde138cc9c9159c5d9810df7baf"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/monster-defeat.wav",
+    "sha256": "c68e0ed7d8e000379d19674033d9f318316e1f6427740e86c56a7840afdb555d"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/monster-enter.wav",
+    "sha256": "2858b4926027dd116063afbac694f823d6b33cca1931249cfff0f5e2088d2904"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/mutation-cast.wav",
+    "sha256": "9d32d974d15b846f2b4696893fbefa51c0608b43bc3caf376f6ae484db667c8f"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/mutation-end.wav",
+    "sha256": "c0b596db9cd5030e403df3420aa51e7117ed931033ea754495829db5b49a3ab5"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/mutation-transform.wav",
+    "sha256": "f20bdbe353f4a2379a5c631e80fb160d2dd88e71c7457b86b1b6491b1e6ec9cc"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/new-best.wav",
+    "sha256": "8be19be7c89165081ecd85d41c69da5acb5245c0dc3ebe2e4f8faf0f9d4c82d1"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/pause.wav",
+    "sha256": "44a05d55c450b76f7ecf58ee6214dc705158ca472e6c0eed98b1db24e4bccb5a"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/powerup-off.wav",
+    "sha256": "a09ec786e21fb6c029196fd6c1f4a8fc5d46d944b91f4a1ac27c45c939124c4c"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/resume.wav",
+    "sha256": "624837f74aebb14f421bd230c87a6953b682876efc535ae07ae81d0306b35df4"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/scene-clear.wav",
+    "sha256": "0006f3a4c7d982254bd5b74d54bf750bb3b5ccd433fe894f40143af1807d2a3f"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/settings-reset.wav",
+    "sha256": "07891d8c593ada7db900da9e36107054bd37668825d710f7dd941e781b9d0971"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/shield-block.wav",
+    "sha256": "5ab254e1109d872e7dd7a823fa7d341f9e4b5b37f41e0a57681c92727ca3f4e2"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/shield-on.wav",
+    "sha256": "7bd823bc2ceaba1fcf331a2b331ed90f083160039d3b0c8935221caf81e62c20"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/shuffle-cast.wav",
+    "sha256": "ced071531e75e5a45326dff7c4d777ec98b417e457d430fa3df03327e3898d12"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/shuffle-end.wav",
+    "sha256": "9f21d422852ff15795e980c3a2d1992f44951f95e9dd04e97bb598c186b27d79"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/shuffle-lock.wav",
+    "sha256": "cb379722d383fcd687841fa787087bff34c86ad945af5e3c376f7d12efa02cda"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/slow-off.wav",
+    "sha256": "092f8cd303a7a70e95db8033ae7c2f8dbaf5e6cd52041e2bfa1ce19bfc856e9e"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/slow-on.wav",
+    "sha256": "fd5c3a7e9250c9655b7a66ff46328e0db5d6f2ea82231ba6565a90206219b33d"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/sort-correct.wav",
+    "sha256": "7fd3267ea954c1c72ffbf1ecaa66851c9d5135f3b234952ed7e63a334caeeb90"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/sort-mistake.wav",
+    "sha256": "231a154d4fc461a3c6307a72dd7c1609d61582ad0facc5ad13d84c2897d2f6ee"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/ui-back.wav",
+    "sha256": "e4555e1dc4b7831ca0b8d6428965b3d22774a4e4dc1dd6214ff720fc614af3db"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/ui-confirm.wav",
+    "sha256": "9f401326305292d5626243a5bad4a21a06ff57348c08fade315dcb3269a32d17"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/ui-focus.wav",
+    "sha256": "d300bc5d627d29ee5ed3a42242cd35eb97ce02e5e1dfc52f0f5a0e6a880f5910"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/ui-locked.wav",
+    "sha256": "24b27bdc565e3edf95cd1a385465da4d6c2692e2b0e6222b81730b3f285187e2"
+  },
+  {
+    "path": "src/main/resources/assets/showman/audio/ui-tab.wav",
+    "sha256": "f16675387f795e34cbdeba9ba16584fcbc33acc92a13ebe4146d7d23a75d1b2c"
+  },
+  {
+    "path": "src/main/resources/assets/showman/effects/corruption-0.png",
+    "sha256": "ef2455c9b85c2d0fa5f44179104b8e8248aa5aefe0b88792aefb85a25992aec3"
+  },
+  {
+    "path": "src/main/resources/assets/showman/effects/corruption-1.png",
+    "sha256": "43dfb50098b75aa61c65e5e4368a6cc06dae53488575202dfe704b38bb559c7b"
+  },
+  {
+    "path": "src/main/resources/assets/showman/effects/corruption-2.png",
+    "sha256": "5ec8343f11e0917902b2171ef183286c316112a12978d5aeb54fcacf2ed46b5d"
+  },
+  {
+    "path": "src/main/resources/assets/showman/effects/corruption-3.png",
+    "sha256": "99184436623348328b2c2e0c50e6f428649e4a7bfee7bfb4c49ed548d8531c02"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/defeat/defeat-burst.png",
+    "sha256": "6f86a726f94e4ea2a2a85096095aa4de4d27e28a61e7eacee28caed8fdbf1c1e"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/defeat/defeat-compress.png",
+    "sha256": "4ee4233c7a447d89a43cd59b45e57f420c2209bbe7d75f13dc32b57838854e86"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/defeat/defeat-empty.png",
+    "sha256": "296e76bc984ad70d7253353a873aa75763175e6c17400a42fce7a58c76959bb1"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/defeat/defeat-fragments.png",
+    "sha256": "c7ede48cd545a1cd6b932e551213403cba259b4fdce448316a56f3ce13f3de8e"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/defeat/defeat-last.png",
+    "sha256": "7ae739e910a766735c477f9f71094483ab085d819b89173dc315f1ae3f26925f"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/defeat/defeat-sag.png",
+    "sha256": "3cdfcc6401c38b851e7c5be5c68913467dfa6568a8a8aee451e2e3843b39c491"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/defeat/defeat-shock.png",
+    "sha256": "67915dc399c0339a9c3bbd1fee20aecba31d701a13a8e2f602d5c0720767d60f"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/defeat/defeat-silhouette.png",
+    "sha256": "92e08515e700223721a9deef982b42b6daa8f7a980f84e527041c3d8a25a799d"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/defeat/defeat-sparse.png",
+    "sha256": "b49106795a5bc65c0c2bbb0d7a1c5e71e46844d6f13e0d2c97e05cef0273034a"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/mutation/mutation-anticipate.png",
+    "sha256": "ab3b7160a59cdc9073cee414ddcde61b0289850cba2fc123c9b8b803e466a734"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/mutation/mutation-contact.png",
+    "sha256": "dc2aabf2aa229cc4dad23bdeba1a1308ad9f7d62197886e25b7b4e9c7c66f887"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/mutation/mutation-follow.png",
+    "sha256": "8b6c137798bff5e6691aeb3de7029566dbf70664677cb97368c31c9717069d94"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/mutation/mutation-ready.png",
+    "sha256": "ae796909f4ceef1c9c05dc02b296b24747fe1dd3b340750a94510e2e479a2a01"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/mutation/mutation-settle.png",
+    "sha256": "0c14ca018dea651c7e110f0797ef2e23252f5367428a48dcd676e267c72ce915"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/mutation/mutation-snap.png",
+    "sha256": "e576f00bd017d81039bc6b23687bc7abc3c9f9f080e2729738919bd4dbe84ff4"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/shuffle/shuffle-cross.png",
+    "sha256": "24c0e79981d88dee5916220befaacb9bb77d51c35456d129e080c2f4ea46ffa4"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/shuffle/shuffle-left.png",
+    "sha256": "3a3a25afa54560aad950a132aaf890cec0d97eaa5a31de6a2ec76af867ad7b2e"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/shuffle/shuffle-ready.png",
+    "sha256": "8c002c6c6ebc45e882a8c352c45d668c8802f5d73007060733c4e1758a031e9c"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/shuffle/shuffle-right.png",
+    "sha256": "69d9c66d754e1eb5d9d7c45f23776e0dd06ab8c0de052a328cc54c8f0841f320"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/shuffle/shuffle-settle.png",
+    "sha256": "78599aa990866f714b7bcba7d0e0c9d5d811e5bbc95c98b3eee360a632272a41"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/shuffle/shuffle-spread.png",
+    "sha256": "ba43cb8b925d67f63bc22ecd3c4203da120f66ace19d37277e450641ddce8585"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/story/story-angry.png",
+    "sha256": "4a6755956bf176d6ec697d7624f9e9239f6164f57e83587a246e0673dd760299"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/story/story-blink.png",
+    "sha256": "ab11be98b64a1c30e65348dcfdd8e876199c73d66de1e41b944a480ee674bdd3"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/story/story-boast.png",
+    "sha256": "bc29fcf485cf46b0e821958de1fe11ec2fff7f449a4b737c80ca7c505271bdec"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/story/story-defeated.png",
+    "sha256": "7967f0fca6fac321e83cf46610557b30686f429790e1d4989b1f561b1a498dbe"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/story/story-desperate.png",
+    "sha256": "e117be187d272f6da056355457625402520664192449a7efd6cdd84cf28a4ca0"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/story/story-irritated.png",
+    "sha256": "222c873e09a2bf64c1c5207ce02a3da9642d0dc6f5f09e75630af23cffe16cdd"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/story/story-scheme.png",
+    "sha256": "74f83f744fcadddfde215bb4a1908180b07215eb9d5ea18a95a392d871fb63fd"
+  },
+  {
+    "path": "src/main/resources/assets/showman/sprites/story/story-welcome.png",
+    "sha256": "ac0c85670ca56a11e1750a567a97e2b3b24ec9e58f5b26bb1269280d4aca4943"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/arrow-down.png",
+    "sha256": "05fb8488fcb3faa3597f8fa7990fc0c5e6a5365ce7f7866c030e3261bd85d075"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/back.png",
+    "sha256": "5c51a18b1bc9aceb18c17f28a4ae445855c856adf9c5d111e268bcff1e5551dd"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/beach.png",
+    "sha256": "96eab31d8b3436c3d9db17448a18c59dfab346cf1a8871d5d152c6778a36760d"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/check.png",
+    "sha256": "37effd48797889aa7319da55c5415889ac0f9bd712f04c59212948cdc7e90181"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/chevron-left.png",
+    "sha256": "6a24700a027edec08a6214ed406bd7cf8e9231fbfeb6b60791fa528d7391a5bf"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/chevron-right.png",
+    "sha256": "1af546c57f1f2a6f0056817df531f43e8a566aa90e4bc81c3ccb4be1d3ad643f"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/city.png",
+    "sha256": "050182c44953f41e72afbda6c1f8351476f2ef36277ffdeff35baae9d5931d3d"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/clock.png",
+    "sha256": "af5c5a6c575b7ad790706218149f0535b8ffd79192d17dc56aaef1341278ec8b"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/close.png",
+    "sha256": "8874b9d9a7e5cfdc0deed0fe4a2f7c5489275df136cadb618a98ab1d9c88544f"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/cross.png",
+    "sha256": "3e10449cc7010f2ad81cd2317e9234538db83d85762bdc9aef7947d8795d99ca"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/double-points.png",
+    "sha256": "140add25cee333bb8691c803f11fa47ba8aac7c8537a74621c581ad7f5989c96"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/heart-empty.png",
+    "sha256": "787cfc20bdfe0753059060bd918db477686d52c2499ec300c6b29c1c33dd9f52"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/heart-full.png",
+    "sha256": "2c11fdcb850d650d1637c9cf20de6c760c388d7129a01ce24cc3b8e873aceda9"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/home.png",
+    "sha256": "a9114a8a48f1e4f40b1936d3c667d8c17b41cfb050b198c89077a1714365f974"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/hospital.png",
+    "sha256": "7b5d43ff7f1b2fcbec6d627534603954ca77d59b9dea3352300e4fd807059719"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/infinite.png",
+    "sha256": "b01ec85e9bcc4b058062284050048bea07d5ff7d87eab0163c099cc02984cdab"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/info.png",
+    "sha256": "e42075094178e7ddadc7941e274414e8e093ca745438357988279eb1f20980d6"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/lock.png",
+    "sha256": "e7efb031a6fd127165891abb91b269a3d0184fb032051809b109ac4cb168fac8"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/mall.png",
+    "sha256": "12878783365928da59e2f820a3a8e3dd5a6e33088d9b8a5040b019b7a99bb7f5"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/mechanic-alert.png",
+    "sha256": "4c459634a7be7a070155172eb781f66a364e5d5347f100c23505b529d131b1b5"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/menu.png",
+    "sha256": "03f52a3c15d5227800d862f46140c947c335cad3614d11dfc9cf4fe7d97cc251"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/mutation-core.png",
+    "sha256": "82d13dd5b560238c778fad25c7ea6c244a81d128b9627f9fb228de6ab05c4e14"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/pause.png",
+    "sha256": "4f0554cd85bc84d5624a2e5f035d13b3c6b5e4923a4f0c0e1196a43ff95399de"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/play.png",
+    "sha256": "986210918fac3e512806d0f29659ecc0490aebd8614f9d66a6036c00ab1f83da"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/retry.png",
+    "sha256": "5c2995fdbf7145f47ec3fcc72cb493ff06390a54c75c66786bd1dedb9f413ed9"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/school.png",
+    "sha256": "51139efe9ea6156f6b99ab7ea71062c6df3ee3c3e41fbe5fcd70aa67439e92a1"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/settings.png",
+    "sha256": "6b4beaddbf60c964955c0db194a6de2c0653a588866807d32a9e7529ea08b22b"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/shield-empty.png",
+    "sha256": "b7880daf76f0b00d8825a207fe3bd4d54b80c3b9697f2dc2d053ed9b2c8eac38"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/shield.png",
+    "sha256": "48070f3e61c06ad5c3c0a2de1b0a5dfec288732a3a348af1d4bb05c183e3b7b2"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/shuffle-arrows.png",
+    "sha256": "499c8ee466ba5dad2ed9af693d431d28701376820a1c24adfea6b9debd6c6ac5"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/skip.png",
+    "sha256": "5d8d4a128de15134d40ecf3a7a13127287aa76dae17e2d7e6e8354fd34e148bb"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/slow-motion.png",
+    "sha256": "99db653a0f0f0aaeecefe9c592d86900816c06d5356a9ea81e5c645910e96dfb"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/sound-off.png",
+    "sha256": "a9f870853fdb48fb6b2ae35e9b9210121cbdaf8a970127e68080360f73363691"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/sound-on.png",
+    "sha256": "909983571194b2c1eb6300f9ff186e6286d0d5e24caf042ac74eac78fb1e93fa"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/sparkle.png",
+    "sha256": "e7b970472fd2049cf09bbb22b5e1927e7abf82272c8d696b3d69e6dcb3b7bc87"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/trophy.png",
+    "sha256": "075bfc358648849eb23e222d5cb62557412ee425dab6ef71b699b8750f71dbac"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/unlock.png",
+    "sha256": "20c44e5059db9af1d69f24ffebc7de76b062ab18121613b7d78f0aa280edcf5e"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/warning.png",
+    "sha256": "1b7f2a82a27e72592bc9b7d6248ab1c490636692bda2d41dfde3a24a3cfe93dd"
+  },
+  {
+    "path": "src/main/resources/assets/ui/flatus/CC0-1.0.txt",
+    "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+  },
+  {
+    "path": "src/main/resources/assets/ui/flatus/gdp_icons.png",
+    "sha256": "19994e7071ddeb7638fcc550aa683c706b6885c3a3718a323ff31fc1211254df"
+  },
+  {
+    "path": "src/main/resources/assets/ui/flatus/NOTICE.txt",
+    "sha256": "0703efc7232d0a0d4fb7f465dfd5a2df95a1ee290ec1abdb7af3b004cf5a1e95"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-icon-disabled.png",
+    "sha256": "da548c39a99fa7291003525c3a15c5a46be2b508640123dcb3a3c427d0830bc3"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-icon-focused.png",
+    "sha256": "b5cc58b540b426457dfef25e12a9ee618deea5b0af25d05c02ef53a49ebc8003"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-icon-hover.png",
+    "sha256": "4bf12afda687bb9531f8424a968a8c8c31bee29308e5f5df8bd77f352630af29"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-icon-normal.png",
+    "sha256": "885a82dcf2ed71f129c32673a1c70e4e591b6cc67fb0f48f3f8b08280470bee0"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-icon-pressed.png",
+    "sha256": "bd10574e7150ceb79bbb23f590dab1adcecf8f7bb585567afa3792e9f3f185c4"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-primary-disabled.png",
+    "sha256": "da548c39a99fa7291003525c3a15c5a46be2b508640123dcb3a3c427d0830bc3"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-primary-focused.png",
+    "sha256": "f9ce2de53e23d800d0c46a495db89b933b8cf2eb671118af387296c260fcf22c"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-primary-hover.png",
+    "sha256": "c6963cba2fbde77a7eeda90a8438e762fdaa6be4f3b9f100ffc316d4ae1f6cbe"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-primary-normal.png",
+    "sha256": "0c4d426f87a3309b56a62bc4e0e9e36a127dac01cb6186c0dfa57dca2fb03cec"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-primary-pressed.png",
+    "sha256": "7097201ee781ed17c5928159b6af0dc6955f1fcac2de254550435eed5d4edc5b"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-secondary-disabled.png",
+    "sha256": "da548c39a99fa7291003525c3a15c5a46be2b508640123dcb3a3c427d0830bc3"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-secondary-focused.png",
+    "sha256": "b5cc58b540b426457dfef25e12a9ee618deea5b0af25d05c02ef53a49ebc8003"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-secondary-hover.png",
+    "sha256": "4bf12afda687bb9531f8424a968a8c8c31bee29308e5f5df8bd77f352630af29"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-secondary-normal.png",
+    "sha256": "885a82dcf2ed71f129c32673a1c70e4e591b6cc67fb0f48f3f8b08280470bee0"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/button-secondary-pressed.png",
+    "sha256": "bd10574e7150ceb79bbb23f590dab1adcecf8f7bb585567afa3792e9f3f185c4"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/card-completed.png",
+    "sha256": "ac7e22a1d1ca0d320fda6cc0a46416de81fa80a225dfb3b86a5b4a173184dca7"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/card-locked.png",
+    "sha256": "50469125759559cea95f093acdc04b88585d94ed26b03a86add0bcf6b9b947dd"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/danger-fill.png",
+    "sha256": "eb30fadff4bedc3376f36f8fd23cc8f0e73ae97e023d4ba01ab1afc9caf07b0e"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/panel-board.png",
+    "sha256": "c5731fc9f5a2b2e08019e935374f8c9970be4710ec41370e505cce93b4059395"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/panel-card.png",
+    "sha256": "885a82dcf2ed71f129c32673a1c70e4e591b6cc67fb0f48f3f8b08280470bee0"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/panel-hud.png",
+    "sha256": "885a82dcf2ed71f129c32673a1c70e4e591b6cc67fb0f48f3f8b08280470bee0"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/panel-modal.png",
+    "sha256": "bef3173c806a0d84f8b30400bb49bade3a27254109ba6e330ba97101a3953b4e"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/panel-tooltip.png",
+    "sha256": "03cba5b5d5fc4f124a7cbdc6700805d31645c60b2206c13b14fe54949ef9a4ef"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/progress-fill.png",
+    "sha256": "b43f1d5621f690412257aa94972b1dff900f67cabd1130494b0fc15141444a21"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/progress-track.png",
+    "sha256": "3fc29c54f3d621caa97aac23e0dab6ea2d199fc407fa41a67e1c7d9fbb7dd0ef"
+  },
+  {
+    "path": "src/main/resources/assets/ui/arcade/frames/timer-fill.png",
+    "sha256": "4e1b34e5cfeefd5449d23b25f328d2d8a25ef659a38ec289d3a17db5c56cab3d"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/engine/ChallengeScheduler.java",
+    "sha256": "a654a391253f759244e04059e619a3c067d4406a87f67b3aec4333f769390f71"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/engine/GameEngine.java",
+    "sha256": "1295d0f72900504b7a05c05f214ad825893ab0aa8f9ef4bcc5acd38c0de87544"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/engine/GameTiming.java",
+    "sha256": "c1f0e8f29ec86dba3828a7e1ae4fa4d04895dbea759aca387e15016efd9f35f4"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/engine/InfiniteScenes.java",
+    "sha256": "2913be32c00e5e9be149eb11ef15aac25fa6615ab2e39280b4b49dc1d742768b"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/engine/PowerUps.java",
+    "sha256": "7985f975bd3aee90b842a8867601a5068164eb7eab45151591c172f5ce28d71b"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/engine/StandardLevels.java",
+    "sha256": "9a9dcfcc644f7c492a66c08208cbd1efe2f4b42c4b4d6ab7526386d2a5a71180"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/engine/StoryDirector.java",
+    "sha256": "f44ee9ef2db0fc8cccf14b38e7e5f65c4270488c86f9e754ca8e4813985a9487"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/engine/StoryFinale.java",
+    "sha256": "7575f0a2d3087b976930d3c6d6e36664d0f0dccacd2fec9aa5a65998c165ef82"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/engine/TrashCatalog.java",
+    "sha256": "c645f39e2b8980005a6ff61a698e78828e668a5bd24569c36b8f025e0a24fb5f"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/fx/FreshKeys.java",
+    "sha256": "e0c9f182e4734376c33715f12544fd5266199c19a46f88febe35810156b0eb80"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/ActiveEffect.java",
+    "sha256": "d4b1c2b10c15c4ca97bfe70758a4fbe71774e829d31e188a70d7413e442bf90f"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/ChallengeSnapshot.java",
+    "sha256": "fe57e0e49525c3cdefecb5a51eba734a22847464233d6ed9e59cf0893168521c"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/ChallengeType.java",
+    "sha256": "84cc058dac4ff7775e09cc285e79a4e2a48a0b7f591a823a0be6df7ceb9dc550"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/CleanupPhase.java",
+    "sha256": "727f92f19f89e7869db4fb7384fe3c0e2d7ecf3b6b974e1e57d868b50400c32d"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/CleanupProgress.java",
+    "sha256": "2b9389f10d458f4e9e88d3fb6129ae01466eb2f9a0d6560387b6772c35f6665c"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/GameMode.java",
+    "sha256": "6abb9871213b4fe4d6bb6a0a9d40900b45aebd46af7a6c9a061f55e8aacb71c8"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/GameState.java",
+    "sha256": "a4cc395aadc889f9ec9a3bfcd3ff7e2f7da056a2727c470ce7c5c2b67f7b4c3a"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/HighScoreEntry.java",
+    "sha256": "d4a18453c431a30e7dba10a85fb31f28e77f345adb042cbd25b60fe3dd18618c"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/InfiniteConfig.java",
+    "sha256": "cc54fc554a2dea5172b08878a569678b926747be4e272fcca3a45168fb66b4a8"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/InfiniteSnapshot.java",
+    "sha256": "36798dece7344f13c7aee31ba2b6163dfb32dee94a21b657439655f65653f775"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/ItemLessons.java",
+    "sha256": "d683e5ea794ea00c2fbf409688355047be9d4d98edd8870abb50a236df3d01b1"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/ItemView.java",
+    "sha256": "201c1a45708e83b1aed83eec3b5e43277327516a3f55a15b9ff530d1c0b3ea79"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/LaunchConfig.java",
+    "sha256": "1755e4d817a1dde805b0f60cccee328a368fa3d2e5fdc3fc81cc8839cc4225b0"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/LearningFact.java",
+    "sha256": "3d4c1becb15c9424c95285eb97b34fd9db9b958c648bf6daf7f024e74391c6bb"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/LevelConfig.java",
+    "sha256": "58e4037683a369673f6defb0f7041356ef4f1145a0833380a73e9a142e81999e"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/Mistake.java",
+    "sha256": "1166d8e43c347215c16545b4a85b613ab1dec9379bfff3df3c3ce9cfc7845009"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/Movable.java",
+    "sha256": "167e5407c4cbef47f93936c15c8860a0cd874f48d5f0431ae0d49874df3836ec"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/Player.java",
+    "sha256": "9d30c9862bcfcf13b9d890cfdcada4a2d76a3b3ca6501394d564c5e210926b79"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/PowerUpType.java",
+    "sha256": "df5bf8c0f1208a75ad4b4de3a590db55abd4e00dc73008f93376ffdb40227f76"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/ProgressProfile.java",
+    "sha256": "28aa1e07d66f9a5457efda50aa6006f5ce3f78a426ce539ebbdce1bc39ec74c0"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/RewardNotice.java",
+    "sha256": "f8bcbc847d1cd26c7e361caac9f65f0203d3b2d5fb67f002102d47ff5b73f339"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/ShowmanFrames.java",
+    "sha256": "c214fd5ef0360c6a40f95f0433a5e2dc5b1331f0578d64e10c8e5ac16a5e3177"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/SortResult.java",
+    "sha256": "008b0f210db4be35fb792e2f84edc418bbd32c5236c32ad57121c3596e082199"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/StoryCatalog.java",
+    "sha256": "bfd0c7a9bae6c1469dcdbb77ab96f27bd2f41c32bcbd2edb268f999abf61a168"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/StoryProgress.java",
+    "sha256": "b7bea61d3b40ec28850257cfb8ecbe6236fb23fe8a06972075d6538c264224a5"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/Trash.java",
+    "sha256": "d2594d16802c713f7792b9d1945bd0c880c9734c498d9e6679d8435cfa5874ff"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/TrashBin.java",
+    "sha256": "338b2f55893571af7a3b4f1aa1eafabe26f5e16286cfb08133506bb46696b2da"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/WasteType.java",
+    "sha256": "b4a3240534ff6a8c2403877c9b7c95fa07be1d6d59004ec15da3bbb68ef2eb44"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/storage/HighScoreRepository.java",
+    "sha256": "d435fd360ed0a3bcb9c84e2de4ab2893d817030c2384ba0722471e1da799b14a"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/storage/ProgressRepository.java",
+    "sha256": "2081558526bb879090d16fe0ef233b9d25b17c77b88efb8c2847de8dac73ed22"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/AluminumCan.java",
+    "sha256": "e167d4857fdc333ebc4c17bb4fbf7a868e722737b8851278cc920d6394c82da6"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/BananaPeel.java",
+    "sha256": "02607c773950b3178281f39744b662a8a1df5fd0a0b75f789b46ffb16c4b7e1e"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/Battery.java",
+    "sha256": "3780d9731681e6b59842ae42fc96e9aa167b997d37ce21ece3aec4615afe12d4"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/BrokenCrayons.java",
+    "sha256": "ae912e121fdbcf393714f64982e526c36681ff6c16e52ae7fb92414925eb5dfc"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/BrokenFlipFlop.java",
+    "sha256": "2fe34d9a1c91dab9983366e5055b7d38da0101e9d2f5b027748012aa22582033"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/BrokenPlasticHanger.java",
+    "sha256": "33b160aea4a3f1780fa1d84dcb9d7b593768a68308fcc710852cdbb699daff0e"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/BrokenPlasticRuler.java",
+    "sha256": "ac1d866158cf49bd1db318ec6c8c2e3ab4123fd08527ad40386e39e10cf4bfdf"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/BrokenSandSpade.java",
+    "sha256": "2284aadd66a78e248ad9d06042eb3c160495f997dbf9398d3dd78f4e31fb409d"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/BrokenUmbrella.java",
+    "sha256": "fb24df8378e7ba42abe12c23c1b9bcd0d3c0525eaf95ca2e9857437fbb672e65"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/CardboardBox.java",
+    "sha256": "fc203a15f2c850177add0a86a203a2d858bda53de6232f48df9668827597a066"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/CeramicCup.java",
+    "sha256": "b0e2ac0b97459fb3b5fbc2bda08813736dcfd9f0f25b2a4de068229fbe7a8d17"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/CoconutHusk.java",
+    "sha256": "271d92fe607323202758bc6e4e3b45403b90ce765ae8c81355e2370ad79578c6"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/CoffeeGrounds.java",
+    "sha256": "d4d0e54abb14a6ffc47076274536db2730dbf25ca5b20d670ac5dfd5b53100a5"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/ColdCigaretteButt.java",
+    "sha256": "cacb125b0c997cdca6071aabbca9964a815afec8d27682eda932a5a2eb7521ac"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/ContaminatedDressing.java",
+    "sha256": "43d24134ac564f14a872ef964693db25b360d43d685f4c7914947351c8b7e4d1"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/ContaminatedGlove.java",
+    "sha256": "7b24c783c4d66eb538b6e47491f21c32ea6fcb36528dc6c7eef26b70fff8f139"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/ContaminatedIvBag.java",
+    "sha256": "2b818ee812ff769d04eb6c01680660358509853aa552c6aed6063409dc9520f4"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/DiscardedElectronics.java",
+    "sha256": "a005f70998fab34755ce222ea9b8db6c3e78f7271a6c293117a1a8947e3bda2a"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/DiscardedVape.java",
+    "sha256": "ecb6833812f08bd8cfb9219a9d613073fa6950af0c1aada2c173adf4388def4c"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/DryLeaf.java",
+    "sha256": "598090c2dac873dac74b3ffb33090433908bd7623df94804f5f8a4cf7f4e5be7"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/ExpiredMedicine.java",
+    "sha256": "bae184bddf713edf258680e48f1b583a84dd31b9ee194c7b43c3c6ef33863dfe"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/FishingLine.java",
+    "sha256": "721074410aff110f1321e3cb96b823e9e44b6ca012d7873c233cd8781e36cf7a"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/FoamBox.java",
+    "sha256": "2c7004928ab18c138ab0bec92a14cc6c9a7356281827c0edbcf40aca00f50a7a"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/FoodScrap.java",
+    "sha256": "338e9c787d44753eb2b1990f4608640d337a484e63fa72718f3343cfdaab4082"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/MedicineCarton.java",
+    "sha256": "942bd249ee3813acf8c8f44bea312ba3eef7b599851f3f03b8dbf190f5370ccf"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/Newspaper.java",
+    "sha256": "13f79649e5a36eaf57af1030d47851e71b628f13b5df6b70912bd46a5ac9b715"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/PaperBag.java",
+    "sha256": "caf0aef0e1dd43a21803da53849e83631711202f99c33379cbd69c15d7dfeb22"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/PaperFlyer.java",
+    "sha256": "e457bbc29cfe6871b457272b6a0b966161d4863edd214d9e77e1b2fe94023e1a"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/PaperNotebook.java",
+    "sha256": "95b942ab81e0995b33e70c318b0f9532425881bfc3083add58b0cf40b5dabed2"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/PencilShavings.java",
+    "sha256": "7a0ffc2a3b6fc64b7632a11597f77a0f029973d0a46c77c1c8a023605a048694"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/PlasticBottle.java",
+    "sha256": "d0cc6c0c6799bf2ff6bf40961c1a659dfa8f8005a9ecc0ae38283cf42e825651"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/Shoebox.java",
+    "sha256": "acf01fe335e271f68a4da2e0e17ec1001c552fe8c7ea60d419fe469c95e4545c"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/SnackWrapper.java",
+    "sha256": "b3b73e8e84c2049913d29d746b434f8cb896eb23c36c92c794f7d221e3db5d04"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/StreetMask.java",
+    "sha256": "47217387d7b3863b371c47cbe41cae32faaeaf361649106bc9e94ab5f3100db0"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/SunscreenBottle.java",
+    "sha256": "19658f971e9b518108420e9da418fc42b09ad4e0ed63d7b114126db48a7079ab"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/ThermalReceipt.java",
+    "sha256": "b043e0c83bdca5a032d4c4006213b024d1054b4897b3b31576da6f52df68e6cd"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/UsedSyringe.java",
+    "sha256": "2561e7bb4db28f1a823780cf75ef595531f0e6fbe4d2037d0d41e8557a02ceb6"
+  },
+  {
+    "path": "src/main/java/org/binfinite/trashfall/model/items/Worksheet.java",
+    "sha256": "5f42f79ba26c33229018d1915827154a422701d95ffc84e42f57447fc7504979"
+  }
+]

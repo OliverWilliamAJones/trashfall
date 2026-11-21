@@ -532,4 +532,13 @@ classDiagram
     }
     StorySession ..> StoryFinale
     StoryView ..> StoryFinale
+    class SlimeLayout
+    class PixelReveal
+    class BackNavigation
+    Corruption --> SlimeLayout
+    Corruption --> PixelReveal
+    SceneScenery --> Corruption
+    GameScreen --> BackNavigation
+    MenuViews --> BackNavigation
+    StoryRecap --> BackNavigation
 ```

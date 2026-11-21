@@ -17,7 +17,7 @@ public final class GameScreen extends BorderPane {
     private final org.binfinite.trashfall.engine.StoryDirector stories;
     private org.binfinite.trashfall.engine.StorySession story;
     private StoryView storyView;
-    private boolean recapOpen;
+    private StoryRecap recapPage;
     private long navigationVersion;
     private final org.binfinite.trashfall.audio.AudioService audio;
     private final org.binfinite.trashfall.audio.AudioPreferencesRepository preferences;
@@ -187,7 +187,11 @@ public final class GameScreen extends BorderPane {
     }
     private void beforeLevel(int number,Runnable next){var scene=stories.beforeLevel(number);if(scene.isPresent())showStory(scene.get(),false,next);else next.run();}
     private void requestCampaignMenu(){var scene=stories.startScene();if(scene.isPresent())showStory(scene.get(),false,game::showLevelSelection);else game.showLevelSelection();}
-    private void showRecap(){recapOpen=true;navigationVersion++;audio.stopAll();audio.play("ui-confirm");setCenter(StoryRecap.create(game.getProfile(),assets,id->actions.accept(()->showStory(id,true,this::showRecap)),()->actions.accept(()->{navigationVersion++;audio.stopAll();showMenu();})));}
+    private void showRecap(){
+        navigationVersion++;audio.stopAll();audio.play("ui-confirm");
+        if(recapPage==null)recapPage=new StoryRecap(game.getProfile(),assets,id->actions.accept(()->showStory(id,true,this::showRecap)),()->actions.accept(this::showMenu));
+        setCenter(recapPage);applyCss();layout();recapPage.restoreFocus();
+    }
     private void requestRetry(){if(game.getMode()==GameMode.INFINITE)game.retry();else beforeLevel(game.getLevel().number(),game::retry);}
     private void requestStartLevel(int number) {
         if(!game.canSelectLevel(number))return;beforeLevel(number,()->requestStartLevelAfterStory(number));
@@ -239,8 +243,16 @@ public final class GameScreen extends BorderPane {
     }
     /** Escape cancels home confirmations/guidance before any gameplay pause command. */
     public boolean closeMenuModal() {
-        if(modalUnderlay==null){if(recapOpen){navigationVersion++;showMenu();return true;}return false;}
+        if(modalUnderlay==null)return false;
         if(settings!=null)settings.cancelOrClose();else closeModal();return true;
+    }
+    /** Topmost modal first; ordinary pages share the visible Back button's callback. */
+    public void escape(){
+        if(story!=null){storySkip();return;}
+        if(closeMenuModal())return;
+        var back=BackNavigation.find(getCenter());if(back!=null){back.fire();return;}
+        if(game.getState()==GameState.READY){showSettings();return;}
+        if(game.getState()==GameState.RUNNING || game.getState()==GameState.FEEDBACK || game.getState()==GameState.CHALLENGE || game.getState()==GameState.PAUSED)game.togglePause();
     }
     private void showSettings() {
         if(game.getState()!=GameState.READY || modalUnderlay!=null)return;
@@ -248,7 +260,7 @@ public final class GameScreen extends BorderPane {
         showModal(settings);settings.focusDefault();
     }
     private void showMenu() {
-        recapOpen=false;
+        recapPage=null;navigationVersion++;
         Label title = label("TrashFall", "menu-title");
         Button start = button("Start Game", this::requestCampaignMenu, true);
         Button help = button("How to Play", game::showHelp, false);
@@ -356,7 +368,7 @@ public final class GameScreen extends BorderPane {
     private Button button(String text, Runnable action, boolean primary) {
         Button button = new Button(text);
         button.getStyleClass().add(primary ? "primary" : "secondary");
-        button.setOnAction(event -> actions.accept(action));
+        button.setOnAction(event -> actions.accept(action));if(text.startsWith("Back"))BackNavigation.mark(button);
         return button;
     }
     private Label label(String text, String style) {

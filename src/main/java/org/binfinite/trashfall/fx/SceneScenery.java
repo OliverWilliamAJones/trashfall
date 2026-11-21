@@ -36,7 +36,7 @@ final class SceneScenery {
         double ox = Math.floor((w - iw) / 2), oy = Math.floor((h - ih) / 2);
         g.setImageSmoothing(false);
         if (image != null) g.drawImage(image, ox, oy, iw, ih);
-        Corruption.paint(g,iw,ih,ox,oy,theme,assets,cleaned);
+        Corruption.paint(g,w,h,iw,ih,ox,oy,theme,assets,cleaned);
         var spots = litter(theme);
         // Approved 72px canvas at 1672px source width; share the background transform, without a screen-size cap.
         double size = 72 * iw / 1672;

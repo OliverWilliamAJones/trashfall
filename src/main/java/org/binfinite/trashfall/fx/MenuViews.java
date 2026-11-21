@@ -21,7 +21,7 @@ final class MenuViews {
     private final Runnable continueLevel;
     private final Consumer<ChallengeType> explainChallenge;
     MenuViews(GameEngine game,AssetManager assets,Consumer<Runnable> actions,java.util.function.IntConsumer startLevel,Runnable startInfinite,Consumer<ChallengeType> explainChallenge,Runnable continueLevel,org.binfinite.trashfall.audio.AudioService audio){this.audio=audio;this.continueLevel=continueLevel;this.explainChallenge=explainChallenge;this.game=game;this.assets=assets;this.actions=actions;this.startLevel=startLevel;this.startInfinite=startInfinite;}
-    private Button button(String text,Runnable action){Button b=new Button(text);b.getStyleClass().add("secondary");b.setOnAction(e->actions.accept(action));return b;}
+    private Button button(String text,Runnable action){Button b=new Button(text);b.getStyleClass().add("secondary");b.setOnAction(e->actions.accept(action));if(text.startsWith("Back"))BackNavigation.mark(b);return b;}
     static Label text(String value,String style){Label l=new Label(value);l.setWrapText(true);l.getStyleClass().add(style);return l;}
     /** The shared notice remains console-readable; bullet layout belongs only to the view. */
     static VBox hospitalSafetyGuide(){

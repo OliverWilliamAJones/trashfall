@@ -28,9 +28,10 @@ class StoryPolishGuiTest {
    try{
     button("Start Game").fire();layout();var words=(Label)screen.lookup(".story-words");assertTrue(words.getFont().getSize()>=28);var previous=(Button)screen.lookup("#story-previous");assertTrue(previous.isDisabled());
     mouse(words,MouseButton.PRIMARY,1,true);assertEquals(screen.storySnapshot().orElseThrow().fullText(),screen.storySnapshot().orElseThrow().text());
-    screen.advancePresentation(.3);mouse(words,MouseButton.PRIMARY,2,true);assertEquals(1,screen.storySnapshot().orElseThrow().line());
-    mouse(words,MouseButton.SECONDARY,1,true);mouse(words,MouseButton.PRIMARY,1,false);assertEquals(1,screen.storySnapshot().orElseThrow().line());
-    mouse(screen.lookup("#story-view"),MouseButton.PRIMARY,1,true);assertEquals(2,screen.storySnapshot().orElseThrow().line());screen.advancePresentation(.3);previous.fire();assertEquals(1,screen.storySnapshot().orElseThrow().line());assertEquals(screen.storySnapshot().orElseThrow().fullText(),screen.storySnapshot().orElseThrow().text());
+    mouse(words,MouseButton.PRIMARY,2,true);assertEquals(2,screen.storySnapshot().orElseThrow().line());
+    mouse(words,MouseButton.PRIMARY,3,true);assertEquals(screen.storySnapshot().orElseThrow().fullText(),screen.storySnapshot().orElseThrow().text());
+    mouse(words,MouseButton.SECONDARY,1,true);mouse(words,MouseButton.PRIMARY,1,false);assertEquals(2,screen.storySnapshot().orElseThrow().line());
+    mouse(screen.lookup("#story-view"),MouseButton.PRIMARY,1,true);assertEquals(3,screen.storySnapshot().orElseThrow().line());previous.fire();previous.fire();assertEquals(1,screen.storySnapshot().orElseThrow().line());assertEquals(screen.storySnapshot().orElseThrow().fullText(),screen.storySnapshot().orElseThrow().text());
     screen.advancePresentation(.3);
     // Real JavaFX repicks the click after Previous disables itself on the first line.
     var prevPoint=previous.localToScene(previous.getWidth()/2,previous.getHeight()/2);var storyNode=screen.lookup("#story-view");var localPoint=storyNode.sceneToLocal(prevPoint);

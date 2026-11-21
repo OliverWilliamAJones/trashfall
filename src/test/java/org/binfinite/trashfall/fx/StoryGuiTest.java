@@ -30,7 +30,7 @@ class StoryGuiTest {
             game.configureChallengeRandoms(new Trigger(),new Trigger(),new Random(2),new Random(3));
             screen=new GameScreen(game,assets);scene=new Scene(screen,1040,780);scene.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());stage=new Stage();stage.setScene(scene);controller=new GameController(game,screen,scene,stage);stage.show();stage.requestFocus();screen.render();
             try{
-                click("Story Recap");assertTrue(labels().contains("Not encountered yet"));assertFalse(labels().contains("The final curtain"));assertTrue(game.getProfile().story().encountered().isEmpty());click("Back");
+                click("Story Recap");assertTrue(labels().stream().anyMatch(s->s.startsWith("Start a game")));assertTrue(screen.lookupAll(".recap-card").isEmpty());assertFalse(labels().contains("The final curtain"));assertTrue(game.getProfile().story().encountered().isEmpty());click("Back");
                 click("Start Game");assertTrue(screen.isStoryActive());assertTrue(game.getActiveItem().isEmpty());assertEquals(Set.of("intro-1"),game.getProfile().story().encountered());
                 for(int width:new int[]{884,1040,1870}){screen.resize(width,width==1870?1000:width==884?661:780);layout();capture("intro-"+width);var next=screen.lookup("#story-previous");assertTrue(next.localToScene(next.getBoundsInLocal()).getMaxY()<=screen.getHeight());}
                 // First press reveals; held repeats must not advance even after debounce time.
@@ -40,7 +40,7 @@ class StoryGuiTest {
                 click("Skip Scene");assertEquals(GameState.LEVEL_SELECTION,game.getState());assertEquals(Set.of("intro-1","intro-2"),game.getProfile().story().encountered());
                 choose(3);assertEquals("mall",screen.storySnapshot().orElseThrow().scene());click("Skip Scene");assertFalse(game.getProfile().mutationTutorialSeen());assertTrue(game.getActiveItem().isEmpty());capture("tutorial-after-story");screen.closeMenuModal();
                 choose(3);click("Skip Scene");click("Start level");assertTrue(game.getProfile().mutationTutorialSeen());assertEquals(GameState.RUNNING,game.getState());assertEquals(0,game.getProgress());
-                game.returnToMenu();screen.render();click("Story Recap");assertTrue(labels().stream().anyMatch(s->s.contains("Partly viewed")));assertFalse(labels().contains("The final curtain"));capture("recap");click("Replay");assertEquals(2,screen.storySnapshot().orElseThrow().count());click("Skip Scene");assertEquals(0,game.getScore());assertTrue(game.getProfile().completed().isEmpty());click("Back");
+                game.returnToMenu();screen.render();click("Story Recap");assertTrue(labels().stream().anyMatch(s->s.endsWith(" lines")));assertFalse(labels().contains("The final curtain"));capture("recap");click("Replay");assertEquals(2,screen.storySnapshot().orElseThrow().count());click("Skip Scene");assertEquals(0,game.getScore());assertTrue(game.getProfile().completed().isEmpty());click("Back");
                 game.showLevelSelection();screen.render();choose(5);click("Skip Scene");assertEquals(GameState.RUNNING,game.getState());
                 for(int i=0;i<5;i++)sort();
                 while(game.getState()==GameState.CHALLENGE){var a=game.getChallengeSnapshot().orElseThrow().animation().orElseThrow();game.update(a.seconds()*.5);screen.render();layout();capture("cameo-"+a.type()+"-"+a.restoring());for(int width:new int[]{884,1040}){screen.resize(width,width==884?661:780);layout();verifyActor(a);capture("cameo-"+a.type()+"-"+width);}screen.resize(1870,1000);layout();var frozen=game.getChallengeSnapshot();game.pause();game.update(100);screen.render();assertEquals(frozen,game.getChallengeSnapshot());game.resume();game.update(100);screen.render();}
@@ -55,7 +55,7 @@ class StoryGuiTest {
                 screen.advancePresentation(1);screen.render();assertFalse(screen.isStoryActive());assertFalse(game.getProfile().story().pendingEnding());assertEquals(records,game.getHighScores().size());assertTrue(labels().stream().anyMatch(s->s.contains("City Streets cleared")));capture("learning-after-ending");
                 for(String theme:List.of("hospital","school","mall","beach","city"))for(int clean:new int[]{0,1,4}){
                     var canvas=new Canvas(1040,585);SceneScenery.paint(canvas.getGraphicsContext2D(),1040,585,theme,assets,clean);screen.setCenter(new javafx.scene.layout.StackPane(canvas));layout();capture("ground-"+theme+"-"+clean);
-                    assertEquals(8,Corruption.patches(theme).size());assertEquals(0,Corruption.visibility(4,3));
+                    assertEquals(10,SlimeLayout.world(theme).size());assertEquals(0,Corruption.visibility(4,3));
                 }
                 return null;
             }finally{controller.stop();stage.close();}

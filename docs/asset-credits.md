@@ -61,3 +61,7 @@ Downloaded 15 November 2026 from raw.githubusercontent.com/google/fonts/main/ofl
 ## Scrap Showman — approved Story Implementation v1
 
 The supplied approved pack contains AI-assisted original project character/corruption pixel artwork and original procedurally synthesized PCM effects. All 29 character frames, four ground tiles and 36 WAVs are imported unchanged. Dialogue and authored pose/timing manifests are supplied original project content. The original audio license/provenance is retained at `assets/showman/LICENSE-original-audio.txt` and in packaged licenses. No Kenney sounds, reference-game characters, dialogue, voices or raw generation sheets are shipped. See [asset audit](audits/showman-assets.json) and [sources/design record](story-and-audio.md). Jersey 20 and previous notices remain unchanged.
+
+## Creeping Slime V2 — 1.2.2
+
+The approved Creeping Slime Implementation V2 pack supplies 24 original AI-generated modular green sprites. Export tooling cropped cells, removed soft alpha/noise and limited them to five flat colors. Runtime PNGs are byte-identical to the supplied exports; no hand-drawn authorship is claimed. Generation prompts/provenance were inspected; raw sheets, preview code/fonts/props and duplicate backgrounds are not imported. Source backgrounds and previous credits/licenses remain unchanged. See [export hashes](audits/slime-assets.json) and [implementation record](creeping-slime.md).

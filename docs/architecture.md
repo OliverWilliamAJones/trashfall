@@ -155,3 +155,7 @@ AudioService separates sound from rules. SoundEvents compares typed snapshots; D
 ## Story presentation polish (1.2.1)
 
 StorySession now owns bounded Previous navigation and a StoryFinale snapshot for the4.6s phases. StoryView routes click/reveal and renders an isolated pixel wipe/stepped portrait, without a separate gameplay clock. GameScreen places a mouse-transparent CameoLayer beside the board and reserves the same actor space in every gameplay state. ShowmanCameo converts board bounds into full-cell overlay placement; only Mutation is mirrored. Corruption caches normalized block data alongside existing floor tiles. SettingsPanel fixes header/footer around a scrolling middle. See [timings, breakpoints and verification](story-ui-polish.md).
+
+## Creeping Slime and shared Back (1.2.2)
+
+Corruption derives/caches two graded images; SlimeLayout loads immutable source placements and bounded viewport layouts; PixelReveal supplies stateless ranked square masks. SceneScenery reuses these behind litter for every view. BackNavigation marks/fires the actual Back button, keeping the existing callback authoritative. StoryRecap owns only responsive cards/scroll/focus; StorySession now accepts each distinct activation without a time cooldown. Existing FreshKeys still owns physical repeat suppression. See [current rules and verification](creeping-slime.md).

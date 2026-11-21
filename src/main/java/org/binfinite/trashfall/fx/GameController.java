@@ -25,7 +25,7 @@ public final class GameController {
 
     public GameController(GameEngine game, GameScreen screen, Scene scene, Stage stage) {
         this.game = game;
-        this.screen = screen;
+        this.screen = screen;focused=stage.isFocused();
         previousState = game.getState();sounds=new org.binfinite.trashfall.audio.SoundEvents(screen.audioService());navigation=screen.navigationVersion();
         screen.setActionHandler(this::perform);
         scene.addEventFilter(KeyEvent.KEY_PRESSED, this::pressed);
@@ -68,7 +68,7 @@ public final class GameController {
             case LEFT, A -> game.moveLeft();
             case RIGHT, D -> game.moveRight();
             case SPACE, DOWN, S -> {if(game.getState()==GameState.RUNNING)screen.playSound("hard-drop");game.hardDrop();}
-            case ESCAPE -> { if(!screen.closeMenuModal())game.togglePause(); }
+            case ESCAPE -> screen.escape();
             default -> { }
         }
         refresh();

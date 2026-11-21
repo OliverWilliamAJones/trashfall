@@ -35,3 +35,7 @@ Focused StoryPolish/Story/Audio/Corruption checks:14 passed. Source GUI suites p
 
 Remaining human checks: actual OS125–150% scaling, physical keys/mouse dragging/wheel, subjective cameo/green-filter/audio balance, long sessions and school hardware. Packaged native interaction results and any tool blockers are reported separately in the generated release evidence. No push, merge, tag or publication.
 
+
+## Subsequent 1.2.2 revision
+
+[Current Creeping Slime/Recap/input rules](creeping-slime.md) replace the faint wash with V2 modular goo, replace full-width Recap rows, and remove the story cooldown/double-click rejection. The larger cameos, Settings and 4.6-second finale remain.

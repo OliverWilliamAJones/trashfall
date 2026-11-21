@@ -320,3 +320,6 @@
 .gameplay-hud:narrow .effect-value { -fx-min-width: 26px; -fx-font-size: 14px; }
 
 .story-view { -fx-background-color: #081b29; }
+.recap-card { -fx-padding: 14; }
+.recap-card .card-heading { -fx-font-size: 25px; }
+.recap-partial { -fx-font-size: 17px; -fx-text-fill: #aec2cf; }

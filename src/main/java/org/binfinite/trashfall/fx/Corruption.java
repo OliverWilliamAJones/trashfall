@@ -1,48 +1,71 @@
 package org.binfinite.trashfall.fx;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.*;
+import javafx.scene.paint.Color;
 import java.util.*;
-import org.binfinite.trashfall.model.StoryCatalog;
-/** Authored whole-tile footprints share the background cover transform and existing cleanup bands. */
+
+/** One shared stateless cleanup compositor. Only immutable image/layout caches retain data. */
 final class Corruption {
-    record Patch(double x,double y,int variant,int band) { }
-    private static final Map<String,List<Patch>> PATCHES=load();
-    record Block(int col,int row,int band,double alpha) { }
-    private static final javafx.scene.paint.Color GREEN=javafx.scene.paint.Color.web("#397b32");
-    private static final Map<String,List<Block>> BLOCKS=blocks();
-    private static Map<String,List<Block>> blocks(){
-        var result=new HashMap<String,List<Block>>();
-        for(String theme:PATCHES.keySet()){
-            var list=new ArrayList<Block>();int seed=theme.hashCode();
-            for(int row=0;row<14;row++)for(int col=0;col<24;col++){
-                int hash=(row*73+col*137+seed)&1023;if(hash%5==0)list.add(new Block(col,row,(hash/5)%4,.035+(hash%4)*.012));
-            }result.put(theme,List.copyOf(list));
-        }return Map.copyOf(result);
-    }
+    private static final Map<String,Image> GRADES=new LinkedHashMap<>(4,.75f,true);
+    private static final Color ROOT=Color.web("#268a3d");
+    static final double MAX_TINT=.44;
+    private static boolean warned;
     private Corruption() { }
-    private static Map<String,List<Patch>> load(){
-        var data=StoryCatalog.resource("corruption.properties");var result=new HashMap<String,List<Patch>>();
-        for(String theme:data.stringPropertyNames()){
-            var patches=new ArrayList<Patch>();String[] positions=data.getProperty(theme).split(";");
-            for(int i=0;i<positions.length;i++){var xy=positions[i].split(":");double x=Double.parseDouble(xy[0]),y=Double.parseDouble(xy[1]);if(x<.03||x>.97||y<.68||y>.98)throw new IllegalStateException("Unsafe corruption footprint");patches.add(new Patch(x,y,i%4,i/2));}
-            if(patches.size()!=8)throw new IllegalStateException("Eight patches required");result.put(theme,List.copyOf(patches));
-        }return Map.copyOf(result);
-    }
-    static List<Patch> patches(String theme){return PATCHES.getOrDefault(theme,List.of());}
-    static double visibility(double cleaned,int band){return 1-Math.clamp(cleaned-band,0,1);}
-    static void paint(GraphicsContext g,double iw,double ih,double ox,double oy,String theme,AssetManager assets,double cleaned){
-        if(cleaned>=4)return;
-        g.save();
-        double dirty=1-Math.clamp(cleaned/4,0,1);
-        g.setFill(GREEN);g.setGlobalAlpha(.105*dirty);g.fillRect(ox,oy,iw,ih);
-        // Cached theme layout stays in source-image coordinates through every crop/resize.
-        for(var block:BLOCKS.getOrDefault(theme,List.of())){
-            g.setGlobalAlpha(block.alpha()*visibility(cleaned,block.band()));
-            g.fillRect(Math.floor(ox+block.col()*iw/24),Math.floor(oy+block.row()*ih/14),Math.ceil(iw/24),Math.ceil(ih/14));
+    static double visibility(double cleaned,int band){return PixelReveal.remaining(cleaned,band);}
+    static double strength(int stage){if(stage<0||stage>4)throw new IllegalArgumentException("Invalid cleanup stage");return MAX_TINT*(1-stage/4.0);}
+    static int cacheSize(){return GRADES.size();}
+    static Image grade(String theme,Image source){
+        var existing=GRADES.get(theme);if(existing!=null)return existing;
+        int w=(int)source.getWidth(),h=(int)source.getHeight();int[] data=new int[w*h];source.getPixelReader().getPixels(0,0,w,h,PixelFormat.getIntArgbInstance(),data,0,w);
+        // CSS reference: sepia(1), hue-rotate(55deg), saturate(2.8), contrast(1.14), brightness(.82).
+        double cos=Math.cos(Math.toRadians(55)),sin=Math.sin(Math.toRadians(55));
+        for(int i=0;i<data.length;i++){
+            int pixel=data[i];double r=(pixel>>16&255)/255.0,g=(pixel>>8&255)/255.0,b=(pixel&255)/255.0;
+            double sr=clamp(.393*r+.769*g+.189*b),sg=clamp(.349*r+.686*g+.168*b),sb=clamp(.272*r+.534*g+.131*b);
+            double hr=clamp((.213+.787*cos-.213*sin)*sr+(.715-.715*cos-.715*sin)*sg+(.072-.072*cos+.928*sin)*sb);
+            double hg=clamp((.213-.213*cos+.143*sin)*sr+(.715+.285*cos+.140*sin)*sg+(.072-.072*cos-.283*sin)*sb);
+            double hb=clamp((.213-.213*cos-.787*sin)*sr+(.715-.715*cos+.715*sin)*sg+(.072+.928*cos+.072*sin)*sb);
+            double lum=.213*hr+.715*hg+.072*hb;
+            int rr=channel(lum+2.8*(hr-lum)),gg=channel(lum+2.8*(hg-lum)),bb=channel(lum+2.8*(hb-lum));
+            data[i]=(pixel&0xff000000)|(rr<<16)|(gg<<8)|bb;
         }
-        double width=96*iw/1672,height=width/2;
-        for(var patch:patches(theme)){
-            double alpha=.4*visibility(cleaned,patch.band());if(alpha<=0)continue;
-            g.setGlobalAlpha(alpha);assets.image("/assets/showman/effects/corruption-"+patch.variant()+".png").ifPresent(im->g.drawImage(im,Math.floor(ox+patch.x()*iw-width/2),Math.floor(oy+patch.y()*ih-height/2),width,height));
-        }g.restore();
+        var result=new WritableImage(w,h);result.getPixelWriter().setPixels(0,0,w,h,PixelFormat.getIntArgbInstance(),data,0,w);
+        if(GRADES.size()>=2)GRADES.remove(GRADES.keySet().iterator().next());GRADES.put(theme,result);return result;
+    }
+    private static double clamp(double value){return Math.clamp(value,0,1);}
+    private static int channel(double value){return (int)Math.round(clamp((clamp(value)-.5)*1.14+.5)*.82*255);}
+    static void paint(GraphicsContext g,double viewportW,double viewportH,double iw,double ih,double ox,double oy,String theme,AssetManager assets,double cleaned){
+        if(cleaned>=4)return;
+        var source=assets.image("/assets/backgrounds/"+theme+".png").orElse(null);if(source==null)return;
+        g.save();g.setImageSmoothing(false);
+        int stage=(int)Math.floor(Math.max(0,cleaned));double fraction=Math.max(0,cleaned)-stage;
+        var graded=grade(theme,source);g.setGlobalAlpha(strength(stage));g.drawImage(graded,ox,oy,iw,ih);g.setGlobalAlpha(1);
+        if(fraction>0){
+            g.save();g.translate(ox,oy);g.scale(iw/source.getWidth(),ih/source.getHeight());
+            PixelReveal.clip(g,source.getWidth(),source.getHeight(),36,fraction,theme.hashCode(),false);
+            g.drawImage(source,0,0);if(stage+1<4){g.setGlobalAlpha(strength(stage+1));g.drawImage(graded,0,0);}g.restore();
+        }
+        // The world list follows the same aspect-preserving source transform as the original art/litter.
+        g.save();g.translate(ox,oy);g.scale(iw/1672,ih/940);
+        for(var piece:SlimeLayout.world(theme))if(SlimeLayout.worldFits(piece,viewportW,viewportH,iw,ih,ox,oy))draw(g,piece,assets,cleaned);g.restore();
+        // Perimeter has independent viewport coordinates, with exactly one owner at every corner.
+        for(var piece:SlimeLayout.edges(viewportW,viewportH)){
+            g.save();if(piece.surface().equals("top")){g.beginPath();g.rect(0,0,viewportW,SlimeLayout.topDepth(viewportH));g.clip();}
+            draw(g,piece,assets,cleaned);g.restore();
+        }
+        g.restore();
+    }
+    private static void draw(GraphicsContext g,SlimeLayout.Piece piece,AssetManager assets,double cleaned){
+        double removed=1-PixelReveal.remaining(cleaned,piece.band());if(removed>=1)return;
+        var image=assets.image("/assets/slime/sprites/"+piece.id()+".png").orElse(null);
+        if(image==null){if(!warned){warned=true;System.err.println("TrashFall slime decoration missing; scenery remains playable.");}return;}
+        var sprite=SlimeLayout.sprite(piece.id());g.save();g.translate(Math.floor(piece.x()),Math.floor(piece.y()));g.scale(piece.scale(),piece.scale());
+        if(piece.mirror()){g.translate(sprite.width(),0);g.scale(-1,1);}
+        if(removed>0)PixelReveal.clip(g,sprite.width(),sprite.height(),3,removed,piece.band(),true);
+        g.setGlobalAlpha(1);g.setFill(ROOT);
+        if(piece.surface().equals("top") || piece.surface().equals("ledge"))g.fillRect(1,1,sprite.width()-2,2);
+        else if(piece.surface().equals("side"))g.fillRect(1,1,2,sprite.height()-2);
+        else if(piece.surface().equals("bottom"))g.fillRect(1,sprite.height()-3,sprite.width()-2,2);
+        g.drawImage(image,0,0);g.restore();
     }
 }

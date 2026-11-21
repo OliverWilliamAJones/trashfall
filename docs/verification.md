@@ -192,3 +192,7 @@ See [implementation, focused checks, captures and limitations](story-and-audio.m
 ## 1.2.1 story/UI polish
 
 [Current evidence and captures](story-ui-polish.md) record targeted tests, real-window renders, input/focus checks, actual opaque actor bounds and all cleanup stages. Final normal regression/package identity and any native interaction limitations are recorded in generated dist/story-polish-release-verification.txt. Real saves are not used for QA.
+
+## 1.2.2 Creeping Slime, Recap and input
+
+[Current implementation/captions](creeping-slime.md) record sprite validation, tint/cleanup endpoints, root/crop checks, responsive cards, shared Escape and immediate input. All 287 protected baseline hashes match. Real profiles remain unopened; all test paths are disposable. Final clean package/ZIP identity and native smoke limitations are in generated dist/creeping-slime-release-verification.txt.
