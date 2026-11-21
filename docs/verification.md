@@ -204,3 +204,7 @@ See [removal record and preservation inventory](remove-corruption.md). Current s
 ## 1.2.4 scoring, mutation, speed and bin frames
 
 [Current implementation and inspected captures](final-balance.md) supersede previous campaign-tally/background-speed statements. Focused rules and four JavaFX suites passed with isolated files/engines. Final clean regression and package/ZIP/native-smoke results are recorded in dist/final-balance-release-verification.txt. No real profile used.
+
+## 1.2.5 Infinite speed only
+
+[Current curve and preservation](infinite-speed-1.2.5.md) supersede only the 1.2.4 percentage-based speed rule. Explicit durations: 3.0 / 2.2 / 1.8 seconds at 0 / 40 / 55 correct. Focused tests use simulated time and isolated paths. Final package/ZIP and native-launch evidence are in dist/infinite-speed-release-verification.txt.

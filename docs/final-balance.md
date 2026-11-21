@@ -1,5 +1,7 @@
 # Final scoring and Infinite balance — 1.2.4
 
+Historical 1.2.4 record. The Infinite speed curve alone is superseded by [1.2.5](infinite-speed-1.2.5.md); other behavior remains.
+
 Started clean at 6af69ad / 1.2.3, checkpoint feature/checkpoint-1-2-3, work branch feature/final-balance. No dependency, save-location or artwork changes. Environmental corruption stays removed.
 
 ## Six boards, independent levels

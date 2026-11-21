@@ -376,9 +376,9 @@ classDiagram
         +standard() InfiniteConfig
         +tier(int totalCorrect, List levels) int
         +fallSeconds(int totalCorrect, List levels) double
-        +levelFiveMilestone(List levels) int
+        +firstSpeedMilestone(List levels) int
         +capMilestone(List levels) int
-        +maximumFallSeconds(List levels) double
+        +maximumFallSeconds() double
     }
     class ChallengeType {
         <<enumeration>>

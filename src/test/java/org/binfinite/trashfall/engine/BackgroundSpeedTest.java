@@ -28,6 +28,6 @@ class BackgroundSpeedTest {
         var snapshot=game.getInfiniteSnapshot().orElseThrow();assertEquals(1,snapshot.backgroundsCleared());assertEquals(InfiniteConfig.standard().fallSeconds(15,StandardLevels.all()),snapshot.fallSeconds(),1e-10);
         var item=game.getActiveItem();game.pause();game.update(100);assertEquals(snapshot,game.getInfiniteSnapshot().orElseThrow());game.resume();
         game.update(.1);assertEquals(snapshot.fallSeconds(),game.getInfiniteSnapshot().orElseThrow().fallSeconds());assertEquals(item.orElseThrow().id(),game.getActiveItem().orElseThrow().id());
-        game.returnToMenu();game.startInfinite();assertEquals(0,game.getInfiniteSnapshot().orElseThrow().backgroundsCleared());assertEquals(3.5,game.getInfiniteSnapshot().orElseThrow().fallSeconds());
+        game.returnToMenu();game.startInfinite();assertEquals(0,game.getInfiniteSnapshot().orElseThrow().backgroundsCleared());assertEquals(3.0,game.getInfiniteSnapshot().orElseThrow().fallSeconds());
     }
 }

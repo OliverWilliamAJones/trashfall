@@ -57,13 +57,18 @@ class FinalBalanceTest {
         assertEquals(original.id(),g.getActiveItem().orElseThrow().id());assertTrue(g.getActiveItem().orElseThrow().transformed());g.update(.1);assertEquals(1,pick.calls);
         g.returnToMenu();g.startLevel(3);var expected=g.getLevel().itemIds().stream().filter(id->!id.equals(g.getActiveItem().orElseThrow().id())).toList();assertEquals(expected,g.mutationCandidates());
     }
-    @Test void quotasDeriveMonotonicVelocityMilestonesAndCorrectTwentyPercentCap() {
-        var c=InfiniteConfig.standard();var levels=StandardLevels.all();assertEquals(40,c.levelFiveMilestone(levels));assertEquals(55,c.capMilestone(levels));
-        double previous=Double.POSITIVE_INFINITY;for(int correct=0;correct<10000;correct++){double duration=c.fallSeconds(correct,levels);assertTrue(duration<=previous);assertTrue(duration>=2.25-1e-10);previous=duration;}
-        assertEquals(3.5,c.fallSeconds(0,levels));assertEquals(2.7,c.fallSeconds(40,levels),1e-10);assertEquals(2.25,c.fallSeconds(55,levels),1e-10);
-        assertEquals(1.20,(1/c.maximumFallSeconds(levels))/(1/levels.get(4).fallSeconds()),1e-10);
+    @Test void quotasDeriveSmoothMonotonicVelocityAndExplicitDurations() {
+        var c=InfiniteConfig.standard();var levels=StandardLevels.all();assertEquals(40,c.firstSpeedMilestone(levels));assertEquals(55,c.capMilestone(levels));
+        double previous=Double.POSITIVE_INFINITY;for(int correct=0;correct<10000;correct++){
+            double duration=c.fallSeconds(correct,levels);assertTrue(duration<=previous);assertTrue(duration>=1.8);
+            if(correct>0 && correct<=55)assertTrue(duration<previous,"Strict increase in speed before cap");
+            double expectedVelocity=correct<=40 ? 1/3.0+(1/2.2-1/3.0)*correct/40 : 1/2.2+(1/1.8-1/2.2)*Math.min(1,(correct-40)/15.0);
+            assertEquals(expectedVelocity,1/duration,1e-12,"Smooth linear velocity interpolation");previous=duration;
+        }
+        assertEquals(3.0,c.fallSeconds(0,levels));assertEquals(2.2,c.fallSeconds(40,levels),1e-10);assertEquals(1.8,c.fallSeconds(55,levels),1e-10);
+        assertEquals(1.8,c.maximumFallSeconds());
         var changed=new ArrayList<>(levels);var old=levels.get(0);changed.set(0,new LevelConfig(1,old.setting(),old.themeId(),17,old.fallSeconds(),old.powerUpComboInterval(),old.itemIds(),old.facts()));
-        assertEquals(42,c.levelFiveMilestone(changed));assertEquals(57,c.capMilestone(changed));
+        assertEquals(42,c.firstSpeedMilestone(changed));assertEquals(57,c.capMilestone(changed));
         assertThrows(IllegalArgumentException.class,()->c.fallSeconds(-1,levels));assertThrows(IllegalArgumentException.class,()->c.fallSeconds(1,List.of(levels.getFirst())));
     }
     @Test void genericSuccessesAdvanceSpeedButMistakesPauseAndSceneryNeverResetIt() {

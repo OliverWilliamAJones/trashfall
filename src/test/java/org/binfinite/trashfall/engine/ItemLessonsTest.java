@@ -19,8 +19,8 @@ class ItemLessonsTest {
     }
     @Test void slowerInfiniteBalanceHasRequestedBoundariesAndUnchangedOtherRules() {
         var config=InfiniteConfig.standard();
-        for(int correct=0;correct<100;correct++)assertTrue(config.fallSeconds(correct,StandardLevels.all())>=2.25);
-        assertEquals(2.25,config.fallSeconds(Integer.MAX_VALUE,StandardLevels.all()));
+        for(int correct=0;correct<100;correct++)assertTrue(config.fallSeconds(correct,StandardLevels.all())>=1.8);
+        assertEquals(1.8,config.fallSeconds(Integer.MAX_VALUE,StandardLevels.all()));
         assertEquals(12,config.rewardInterval());assertEquals(1,config.cleanHoldSeconds());assertEquals(.6,config.transitionSeconds());
         assertEquals(java.util.List.of(6.0,5.0,4.0,3.3,2.7),StandardLevels.all().stream().map(LevelConfig::fallSeconds).toList());
     }

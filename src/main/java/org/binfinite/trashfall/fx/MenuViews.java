@@ -120,7 +120,7 @@ final class MenuViews {
             text("Keep playing","section-title"),rules("There is no finish target. Keep sorting until you lose your hearts or choose to end the run.",
                 "Clean each background while playing. Targets are 15, 25, 30, 40, then 50 for every later scene.",
                 "Items arriving during the clean hold or scenery change still score, but never clean the next scene."),
-            text("Speed","section-title"),text("Starts at "+balance.startingFallSeconds()+" seconds per fall. Each correct sort raises speed: Level 5 speed at "+balance.levelFiveMilestone(game.getLevels())+", maximum at "+balance.capMilestone(game.getLevels())+". The next item uses the new speed.","paragraph"),
+            text("Speed","section-title"),text("Starts at "+balance.startingFallSeconds()+" seconds per fall. Each correct sort raises speed: "+balance.milestoneFallSeconds()+" seconds at "+balance.firstSpeedMilestone(game.getLevels())+", maximum at "+balance.capMilestone(game.getLevels())+". The next item uses the new speed.","paragraph"),
             text("The background's theme does not change speed. Score bonuses don't speed up cleanup.","paragraph"),
             text("Challenges","section-title"),rules("Both challenges can appear and overlap. Watch their counters and the bins' labels.",
                 "Mutation can choose any catalog item, including the same one. Follow its current name and bin."),

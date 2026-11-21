@@ -14,17 +14,17 @@ InfiniteConfig centralizes these playtesting values:
 
 | Setting | Initial value |
 |---|---|
-| Starting full-height fall time | 3.5 seconds |
-| Level 5 speed milestone | 15 + 25 = 40 total correct sorts; 2.7 seconds |
-| Maximum speed milestone | 40 + half of 30 = 55 total correct sorts; 2.25 seconds |
-| Maximum velocity | Level 5 velocity × 1.20 |
+| Starting full-height fall time | 3.0 seconds |
+| First speed milestone | 15 + 25 = 40 total correct sorts; 2.2 seconds |
+| Maximum speed milestone | 40 + half of 30 = 55 total correct sorts; 1.8 seconds |
+| Maximum normal fall speed | 1.8-second full-height fall |
 | Reward combo interval | 12 |
 | Fully clean hold | 1 running second |
 | Pixel scenery transition | 0.6 running seconds |
 
-Velocity increases linearly from 1/3.5 to 1/2.7 over the first 40 correct sorts, then to 1.20/2.7 by 55; it stays capped afterward. These milestones derive from the first two ordered cleanup targets and half of the third (rounded up for an odd target). Location, score, combo, elapsed time and mistakes cannot advance the curve. New items capture the new base; falling items keep theirs. Slow Motion uses its existing multiplier without overwriting base speed.
+Velocity increases linearly from 1/3.0 to 1/2.2 over the first 40 correct sorts, then to 1/1.8 by 55; it stays capped afterward. These milestones derive from the first two ordered cleanup targets and half of the third (rounded up for an odd target). Location, score, combo, elapsed time and mistakes cannot advance the curve. New items capture the new base; falling items keep theirs. Slow Motion uses its existing multiplier without overwriting base speed.
 
-Generic items during the unchanged 1-second clean hold and 0.6-second transition count toward total correct and speed, but not cleanup. Thus extra generic successes can reach the milestones before the corresponding scenery boundary; no time-based or background-based speed gate is added. Without those extras, 40 eligible successes finish scene 2 and the next 15 reach halfway through scene 3. Scene changes preserve speed, HP, score, combo, effects and active item position. The previous 1.8-second cap is replaced by 2.25 seconds: 20% faster than Level 5, not 20% shorter duration.
+Generic items during the unchanged 1-second clean hold and 0.6-second transition count toward total correct and speed, but not cleanup. Thus extra generic successes can reach the milestones before the corresponding scenery boundary; no time-based or background-based speed gate is added. Without those extras, 40 eligible successes finish scene 2 and the next 15 reach halfway through scene 3. Scene changes preserve speed, HP, score, combo, effects and active item position. Version 1.2.5 explicitly replaces the prior percentage-based curve: normal durations are 3.0 / 2.2 / 1.8 seconds at 0 / 40 / 55 correct. Campaign Level 5 stays at 2.7 seconds.
 
 ## Settings and scene-order cleanup
 
