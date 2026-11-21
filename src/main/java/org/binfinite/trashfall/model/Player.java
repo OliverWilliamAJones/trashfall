@@ -20,9 +20,8 @@ public final class Player {
         if (!protectedByShield) hp = Math.max(0, hp - 1);
         combo = 0;
     }
-    public void resetForLevel(int startScore) {
-        if (startScore < 0) throw new IllegalArgumentException("Score cannot be negative");
-        score = startScore;
+    public void resetForLevel() {
+        score = 0;
         hp = MAX_HP;
         combo = 0;
     }

@@ -1,5 +1,7 @@
 # Original scenery restored — 1.2.3
 
+Historical revision record. For current scoring, Infinite speed/mutation and bin cues see [1.2.4 rules](final-balance.md).
+
 Started clean at 1dc7a4a on feature/creeping-slime; checkpoint feature/checkpoint-1-2-2, work branch feature/remove-corruption. This removes decoration only, without reverting the mixed 1.2.2 commit.
 
 ## What changed

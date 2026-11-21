@@ -95,15 +95,15 @@ class GameEngineTest {
     @Test void retryRollsBackOnlyFailedLevel() {
         var game = standard(); game.startCampaign();
         for (int i = 0; i < 15; i++) sort(game, true);
-        int checkpoint = game.getScore();
+        assertTrue(game.getScore()>0);
         game.continueLevel();
         sort(game, true); sort(game, true);
         for (int i = 0; i < 3; i++) { sort(game, false); game.update(GameTiming.WRONG_TRANSITION_SECONDS); }
-        assertEquals(GameState.GAME_OVER, game.getState()); assertEquals(0, game.getHp()); assertEquals(checkpoint + 2, game.getScore());
+        assertEquals(GameState.GAME_OVER, game.getState()); assertEquals(0, game.getHp()); assertEquals(2, game.getScore());
         game.update(100); game.hardDrop(); game.continueLevel(); game.update(GameTiming.WRONG_TRANSITION_SECONDS);
         assertEquals(0, game.getHp()); assertEquals(GameState.GAME_OVER, game.getState());
         game.retry();
-        assertEquals(checkpoint, game.getScore()); assertEquals(3, game.getHp()); assertEquals(0, game.getCombo());
+        assertEquals(0, game.getScore()); assertEquals(3, game.getHp()); assertEquals(0, game.getCombo());
         assertEquals(0, game.getProgress()); assertTrue(game.getLastResult().isEmpty());
         assertEquals(2, game.getLevel().number()); assertEquals(0, game.getActiveItem().orElseThrow().y());
     }
@@ -111,6 +111,7 @@ class GameEngineTest {
         var game = standard(); game.startCampaign();
         int expectedScore = 0;
         for (int level = 1; level <= 5; level++) {
+            expectedScore = 0;
             int target = game.getLevel().target();
             for (int i = 1; i < target; i++) { sort(game, true); expectedScore += game.getLastResult().orElseThrow().awardedPoints(); assertEquals(GameState.RUNNING, game.getState()); }
             sort(game, true); expectedScore += game.getLastResult().orElseThrow().awardedPoints();
@@ -169,8 +170,8 @@ class GameEngineTest {
         var player = new Player();
         for (int i = 0; i < 10; i++) player.wrongSort();
         assertEquals(0, player.getHp());
-        assertThrows(IllegalArgumentException.class, () -> player.resetForLevel(-1));
-        player.resetForLevel(5); assertEquals(3, player.getHp()); assertEquals(5, player.getScore());
+        assertThrows(IllegalArgumentException.class, () -> player.correctSort(-1));
+        player.resetForLevel(); assertEquals(3, player.getHp()); assertEquals(0, player.getScore());
     }
     @Test void engineAndModelRemainGraphicsFree() throws Exception {
         for (String directory : List.of("model", "engine")) {

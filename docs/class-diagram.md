@@ -83,7 +83,7 @@ classDiagram
         -int combo
         +correctSort(int points)
         +wrongSort(boolean protectedByShield)
-        +resetForLevel(int startScore)
+        +resetForLevel()
     }
     class LearningFact {
         <<record>>
@@ -150,7 +150,6 @@ classDiagram
     class GameEngine {
         -int levelIndex
         -int progress
-        -int levelStartScore
         +startCampaign()
         +startLevel(int number) boolean
         +showLevelSelection()
@@ -375,8 +374,11 @@ classDiagram
     class InfiniteConfig {
         <<record>>
         +standard() InfiniteConfig
-        +tier(int backgroundsCleared) int
-        +fallSeconds(int backgroundsCleared) double
+        +tier(int totalCorrect, List levels) int
+        +fallSeconds(int totalCorrect, List levels) double
+        +levelFiveMilestone(List levels) int
+        +capMilestone(List levels) int
+        +maximumFallSeconds(List levels) double
     }
     class ChallengeType {
         <<enumeration>>

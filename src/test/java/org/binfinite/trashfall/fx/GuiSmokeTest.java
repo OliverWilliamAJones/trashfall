@@ -124,8 +124,9 @@ class GuiSmokeTest {
                 assertEquals(GameState.GAME_OVER, game.getState());
                 click("Retry"); assertEquals(0, game.getScore()); assertEquals(3, game.getHp());
                 sort(false); game.update(GameTiming.WRONG_TRANSITION_SECONDS); screen.render();
-                int expectedCampaignScore = 0;
+                int expectedLevelScore = 0;
                 for (int level = 1; level <= 5; level++) {
+                    expectedLevelScore = 0;
                     if(level==2)screen.resize(1040,780);
                     capture("level-" + level + "-play");
                     if (level == 2) {
@@ -138,7 +139,7 @@ class GuiSmokeTest {
                         screen.resize(1284, 861); capture("07-large-size");
                     }
                     while (game.getState() == GameState.RUNNING) {
-                        sort(true); screen.advancePresentation(.25); expectedCampaignScore += game.getLastResult().orElseThrow().awardedPoints();
+                        sort(true); screen.advancePresentation(.25); expectedLevelScore += game.getLastResult().orElseThrow().awardedPoints();
                         if (game.getRewardNotice().isPresent() && game.getCombo() % game.getLevel().powerUpComboInterval() == 0)
                             capture("effects-level-" + level);
                     }
@@ -154,7 +155,7 @@ class GuiSmokeTest {
                     if (level == 1) { click("Review Mistakes"); capture("review-completed"); click("Back"); assertEquals(GameState.LEVEL_COMPLETE, game.getState()); }
                     click(level == 5 ? "Continue to final results" : "Continue to next level");
                 }
-                assertEquals(GameState.CAMPAIGN_COMPLETE, game.getState()); assertEquals(expectedCampaignScore, game.getScore());
+                assertEquals(GameState.CAMPAIGN_COMPLETE, game.getState()); assertEquals(expectedLevelScore, game.getScore());
                 capture("08-campaign-complete"); click("Return to menu");
                 click("High Scores");checkScores();capture("scores-populated");click("Back");
                 assertEquals(GameState.READY, game.getState());
@@ -349,7 +350,7 @@ class GuiSmokeTest {
         screen.applyCss();screen.layout();
         var mode=(javafx.scene.control.ComboBox<String>)screen.lookup("#score-mode");
         var level=(javafx.scene.control.ComboBox<String>)screen.lookup("#score-level");
-        for(String filter:java.util.List.of("Levels","Campaign","Infinite")) {
+        for(String filter:java.util.List.of("Levels","Infinite")) {
             mode.setValue(filter);
             for(int i=0;i<(filter.equals("Levels")?5:1);i++) {
                 level.getSelectionModel().select(i);screen.applyCss();screen.layout();

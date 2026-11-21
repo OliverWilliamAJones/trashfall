@@ -200,3 +200,7 @@ See [implementation, focused checks, captures and limitations](story-and-audio.m
 ## 1.2.3 original scenery
 
 See [removal record and preservation inventory](remove-corruption.md). Current screenshots and final test/build/ZIP evidence supersede environmental-corruption assertions in historical sections above. Recap, Escape and immediate story input remain covered.
+
+## 1.2.4 scoring, mutation, speed and bin frames
+
+[Current implementation and inspected captures](final-balance.md) supersede previous campaign-tally/background-speed statements. Focused rules and four JavaFX suites passed with isolated files/engines. Final clean regression and package/ZIP/native-smoke results are recorded in dist/final-balance-release-verification.txt. No real profile used.

@@ -1,5 +1,7 @@
 # Area items and home Settings
 
+Historical revision record. For current scoring, Infinite speed/mutation and bin cues see [1.2.4 rules](final-balance.md).
+
 This revision adds ten approved setting-specific items and two independent home reset actions. Movement, sorting resolution, HP, scoring, effects, campaign eligibility, Infinite scheduling, cleanup timing and retry behavior remain unchanged.
 
 ## Setting pools

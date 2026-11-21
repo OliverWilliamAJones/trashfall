@@ -120,10 +120,10 @@ final class MenuViews {
             text("Keep playing","section-title"),rules("There is no finish target. Keep sorting until you lose your hearts or choose to end the run.",
                 "Clean each background while playing. Targets are 15, 25, 30, 40, then 50 for every later scene.",
                 "Items arriving during the clean hold or scenery change still score, but never clean the next scene."),
-            text("Speed","section-title"),text("Starts at "+balance.startingFallSeconds()+" seconds per fall. Each cleaned background shortens falls by "+balance.secondsPerStep()+" seconds, down to "+balance.minimumFallSeconds()+". The next item uses the new speed.","paragraph"),
+            text("Speed","section-title"),text("Starts at "+balance.startingFallSeconds()+" seconds per fall. Each correct sort raises speed: Level 5 speed at "+balance.levelFiveMilestone(game.getLevels())+", maximum at "+balance.capMilestone(game.getLevels())+". The next item uses the new speed.","paragraph"),
             text("The background's theme does not change speed. Score bonuses don't speed up cleanup.","paragraph"),
             text("Challenges","section-title"),rules("Both challenges can appear and overlap. Watch their counters and the bins' labels.",
-                "Mutation can change your item into any of the 38 items, even one from another setting."),
+                "Mutation can choose any catalog item, including the same one. Follow its current name and bin."),
             text("Saving your score","section-title"),rules("Game Over or an in-game exit saves a positive run score. Closing the window does not finish a score.",
                 "Play Again starts a fresh run. Infinite scores have their own board."));
         VBox challenges=new VBox(14,text("Watch, then choose your bin","section-title"),text("The Scrap Showman casts fictional arcade challenges. Real waste does not change material by magic.","muted"));
@@ -188,14 +188,14 @@ final class MenuViews {
         demo.setMinWidth(0);demo.setMaxHeight(Region.USE_PREF_SIZE);return demo;
     }
     Node scores(){
-        ComboBox<String> mode=new ComboBox<>();mode.getItems().addAll("Levels","Campaign","Infinite");mode.setValue("Levels");mode.setAccessibleText("Scoreboard type");mode.setId("score-mode");
+        ComboBox<String> mode=new ComboBox<>();mode.getItems().addAll("Levels","Infinite");mode.setValue("Levels");mode.setAccessibleText("Scoreboard type");mode.setId("score-mode");
         ComboBox<String> level=new ComboBox<>();game.getLevels().forEach(l->level.getItems().add("Level "+l.number()+" · "+l.setting()));level.getSelectionModel().selectFirst();level.setAccessibleText("Scoreboard level");level.setId("score-level");
         VBox table=new VBox(10);table.setId("score-table");
         Runnable refresh=()->{
             boolean levels=mode.getValue().equals("Levels");level.setVisible(levels);level.setManaged(levels);
-            String id=levels?"level-"+(level.getSelectionModel().getSelectedIndex()+1):mode.getValue().equals("Campaign")?"campaign":"infinite";
+            String id=levels?"level-"+(level.getSelectionModel().getSelectedIndex()+1):"infinite";
             table.getChildren().setAll(text(levels?level.getValue():mode.getValue(),"section-title"),text("Best: "+best(id),"score-best"));
-            table.getChildren().add(text(id.equals("campaign")?"Continuous campaign totals from Level 1":id.equals("infinite")?"Runs ended by Game Over or in-game exit":"Successful level-attempt scores","muted"));
+            table.getChildren().add(text(id.equals("infinite")?"Runs ended by Game Over or in-game exit":"Successful level-attempt scores","muted"));
             var entries=game.getHighScores().stream().filter(e->e.board().equals(id)).toList();
             GridPane rows=new GridPane();rows.getStyleClass().add("score-rows");rows.setHgap(16);rows.setVgap(12);for(double percent:new double[]{20,30,50}){var column=new ColumnConstraints();column.setPercentWidth(percent);rows.getColumnConstraints().add(column);}rows.setMaxWidth(Double.MAX_VALUE);
             rows.addRow(0,text("RANK","eyebrow"),text("SCORE","eyebrow"),text("DATE","eyebrow"));

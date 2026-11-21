@@ -1,6 +1,6 @@
 # TrashFall
 
-Version 1.2.3 · [Release notes](docs/output/release-notes-1.2.3.md) · [Scenery cleanup and verification](docs/remove-corruption.md)
+Version 1.2.4 · [Release notes](docs/output/release-notes-1.2.4.md) · [Balance and score details](docs/final-balance.md)
 
 TrashFall is Team Binfinite’s Java OOP waste-sorting game. Move one falling item between four fixed columns and drop it into the correct bin. The JavaFX interface and console version share the same graphics-free engine.
 
@@ -47,7 +47,7 @@ Each level starts with 3 HP. A correct sort adds one correct-sort progress and i
 
 Consecutive correct sorts automatically activate randomized Slow Motion, Shield, or Double Points. Their intervals are 5, 6, 8, 10, and 12 for Levels 1–5. Slow Motion halves falling speed for 8 running seconds; Shield protects against one HP penalty; Double Points lasts 10 running seconds. Effects pause with gameplay and clear when an attempt ends.
 
-High Scores ranks the top five successful attempts per level and continuous full campaigns. Background litter clears in quarters; first clears show a skippable pixel reveal before the cards. [Score, storage, and cleanup details](docs/scores-and-cleanup.md).
+High Scores ranks five successful attempts per level and five Infinite runs. Each level starts its own score at zero. Background litter clears in quarters; first clears show a skippable pixel reveal before the cards. [Score, storage, and cleanup details](docs/scores-and-cleanup.md).
 
 Clearing levels saves unlocks locally. Previously unlocked levels remain replayable. Selecting a level starts with score 0; Continue carries score forward, and retry restores the failed level’s starting score. Read the learning cards before advancing. Clearing all five unlocks Infinite Mode: mixed settings, capped speed increases, continuous cleanup cycles, and a separate best score. Developer mode bypasses its lock. See [Infinite rules](docs/infinite-mode.md).
 

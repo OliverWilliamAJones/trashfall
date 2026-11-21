@@ -61,3 +61,7 @@ The new focused suite is `StoryPolishGuiTest`, enabled with `-Dtrashfall.storyPo
 ## 1.2.3 scenery checks
 
 `SceneryGuiTest` uses `-Dtrashfall.sceneryGuiTests=true`; combine JavaFX suites with `-DreuseForks=false`. It retains the responsive Recap/Escape checks and verifies original colors outside remaining litter at every cleanup stage and crop. Obsolete corruption-only tests are removed; StoryResponsiveTest remains. The package derives version 1.2.3 from pom.xml. Native smoke runs must override progress, scores AND preferences. See [scope/evidence](remove-corruption.md).
+
+## 1.2.4 focused checks
+
+FinalBalanceTest uses simulated time, indexed replacement randomness and temporary score files. FinalBalanceGuiTest is enabled by `-Dtrashfall.finalBalanceGuiTests=true`; use `-DreuseForks=false` alongside GuiSmokeTest, ChallengeGuiTest and EffectVisualGuiTest. It checks six boards and ordinary bin borders across challenge/effect lifecycles. Normal clean verify is supplied once by final packaging. All packaged QA must inject progress, scores AND preferences. See [rules and captures](final-balance.md).

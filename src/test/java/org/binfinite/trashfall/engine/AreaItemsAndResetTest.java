@@ -99,7 +99,7 @@ class AreaItemsAndResetTest {
     }
     private LaunchConfig seed(boolean developer,int clears,int score) throws Exception {
         var config=new LaunchConfig(developer,temp.resolve("progress.properties"));new ProgressRepository(config.progressFile()).save(new ProgressProfile(clears));
-        new HighScoreRepository(config.highScoreFile()).save(List.of(new HighScoreEntry("level-1",score,Instant.EPOCH),new HighScoreEntry("campaign",score,Instant.EPOCH),new HighScoreEntry("infinite",score,Instant.EPOCH)));return config;
+        new HighScoreRepository(config.highScoreFile()).save(List.of(new HighScoreEntry("level-1",score,Instant.EPOCH),new HighScoreEntry("infinite",score,Instant.EPOCH)));return config;
     }
     private GameEngine seeded() {return new GameEngine(StandardLevels.all(),catalog,new Random(42),new Random(2),new Random(3),InfiniteConfig.standard(),new ProgressProfile(5));}
     private void sort(GameEngine game) {

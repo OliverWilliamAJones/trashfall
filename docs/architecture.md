@@ -99,14 +99,14 @@ The four-argument GameEngine constructor accepts separate trash and reward Rando
 
 ## Scores and scenery
 
-GameEngine owns campaign eligibility, the attempt score checkpoint, immutable high-score lists, and first-clear status. It records both qualifying scores and completion at the legitimate target event. HighScoreRepository handles bounded versioned file storage and safe replacement. LaunchConfig chooses isolated normal/developer files. Plain seeded engines keep scores in memory unless storage is explicitly configured.
+GameEngine owns the independent attempt score, immutable six-board high-score lists and first-clear status. Continue and Retry reset the current score to zero without changing recorded bests. It records the successful level score and completion at the legitimate target event. HighScoreRepository handles bounded versioned file storage and safe replacement. LaunchConfig chooses isolated normal/developer files. Plain seeded engines keep scores in memory unless storage is explicitly configured.
 
 CleanupProgress converts correct progress into a quarter stage; it owns no independent progress counter. SceneScenery renders shared base scenery and removable litter. CleanupPresentation handles the framed wipe, dissolve, modest pixel motion and review using a view-only clock. GameController advances visual time only while focused. GameScreen keeps an attempt ID guard so navigation cannot replay automatic celebrations. Console completion has no visual delay. See [detailed policy](scores-and-cleanup.md).
 
 
 ## Infinite mode
 
-GameMode separates STANDARD from INFINITE; it is independent of the current visual setting. InfiniteConfig holds balance and generic item IDs. InfiniteScenes owns a five-setting bag, scene ordinal, scene cleanup and CLEANING / CLEAN_HOLD / TRANSITION timing. Its targets come from ordered standard-level data by ordinal. InfiniteSnapshot is an immutable view containing setting/timing/cleanup/speed data. GameEngine retains one sorting path, one Player, one PowerUps instance and one active Trash. It tracks spawn-time cleanup eligibility and finalizes an Infinite score once on death or explicit exit. Storage adds an Infinite board to the compatible version-1 format. See [Infinite rules](infinite-mode.md).
+GameMode separates STANDARD from INFINITE; it is independent of the current visual setting. InfiniteConfig holds generic IDs and a correct-sort velocity curve derived from ordered quotas and Level 5 speed. InfiniteScenes owns a five-setting bag, scene ordinal, scene cleanup and CLEANING / CLEAN_HOLD / TRANSITION timing. Its targets come from ordered standard-level data by ordinal. InfiniteSnapshot is an immutable view containing setting/timing/cleanup/speed data. GameEngine retains one sorting path, one Player, one PowerUps instance and one active Trash. It tracks spawn-time cleanup eligibility and finalizes an Infinite score once on death or explicit exit. Storage retains five level boards and Infinite in version 1; legacy campaign rows are validated and ignored on load. See [Infinite rules](infinite-mode.md).
 
 `SceneScenery` draws the approved clean PNG for each setting plus its own normalized litter placement map from `assets/backgrounds/litter.properties`. Gameplay, cleanup review, first-clear reveal and Infinite share this renderer. Aspect-preserving cover transforms apply to both the image and its litter; review uses the complete 16:9 frame. Art, short display names, fonts and dimensions remain entirely in the JavaFX layer; full model names and educational conditions are preserved.
 
@@ -159,3 +159,7 @@ StorySession now owns bounded Previous navigation and a StoryFinale snapshot for
 ## Original scenery and shared Back (1.2.3)
 
 SceneScenery draws the original background directly, followed by ordinary litter using existing cleanup progress. No environmental grading, goo, masks or derived-image caches remain. Every gameplay/story/preview view shares this renderer. BackNavigation fires the actual Back button callback. StoryRecap owns responsive cards, scroll and focus; StorySession accepts distinct activations without a time cooldown. FreshKeys owns physical repeat suppression. See [removal and verification](remove-corruption.md).
+
+## 1.2.4 mutation and bin cues
+
+GameEngine caches one sorted complete catalog-ID pool for Infinite mutation; one nextInt(pool.size()) chooses uniformly, including identity. Standard mutation still excludes identity within the level pool. The transformed snapshot remains authoritative for art, sorting and review. Shuffle no longer writes inline bin border styles: existing CSS selection/answer cues and the challenge HUD countdown remain; effect membership still comes from PowerUps snapshots. See [balance and verification](final-balance.md).

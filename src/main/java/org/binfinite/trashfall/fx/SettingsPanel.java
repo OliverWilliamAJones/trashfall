@@ -51,7 +51,7 @@ final class SettingsPanel extends StackPane {
             showMain(saved?(progress?"Progress reset. High scores kept.":"High scores cleared. Progress kept."):"Could not save the change. Records were retained or reloaded. Check file access.");
         }));
         var content=new VBox(12);content.getStyleClass().add("settings-section");
-        String[] points=progress?new String[]{"• Clear levels, unlocks, tutorials and story history.","• Cleanup reviews and first-clear celebrations reset.","• Keep high scores and sound settings.",game.isDeveloperMode()?"• Developer access still bypasses locks.":"• Level 1 stays available; other modes lock."}:new String[]{"• Clear level, campaign and Infinite Best scores.","• Keep levels, unlocks, tutorials and story history.","• Keep cleanup reviews and sound settings."};
+        String[] points=progress?new String[]{"• Clear levels, unlocks, tutorials and story history.","• Cleanup reviews and first-clear celebrations reset.","• Keep high scores and sound settings.",game.isDeveloperMode()?"• Developer access still bypasses locks.":"• Level 1 stays available; other modes lock."}:new String[]{"• Clear level and Infinite Best scores.","• Keep levels, unlocks, tutorials and story history.","• Keep cleanup reviews and sound settings."};
         for(String point:points)content.getChildren().add(MenuViews.text(point,"paragraph"));middle(content);footer("Only this profile is affected.",cancel,apply);focusDefault();
     }
     void focusDefault(){if(focusTarget!=null){applyCss();layout();focusTarget.requestFocus();}}

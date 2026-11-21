@@ -46,11 +46,11 @@ class ProgressTest {
         sort(reopened,true); for(int i=0;i<3;i++){sort(reopened,false);reopened.update(GameTiming.WRONG_TRANSITION_SECONDS);}
         reopened.retry(); assertEquals(0,reopened.getScore()); assertTrue(reopened.getProfile().isCompleted(1));
     }
-    @Test void continueCarriesScoreAndFailureRollsBackWithoutRelocking() {
+    @Test void continueStartsOwnScoreAndFailureRollsBackWithoutRelocking() {
         var game = saved(directory.resolve("progress.properties"));game.startLevel(1);clear(game);int checkpoint = game.getScore();game.continueLevel();
-        assertEquals(checkpoint,game.getScore()); sort(game,true);
+        assertEquals(0,game.getScore()); sort(game,true);
         for(int i=0;i<3;i++){sort(game,false);game.update(GameTiming.WRONG_TRANSITION_SECONDS);}
-        game.retry();assertEquals(checkpoint,game.getScore());assertTrue(game.getProfile().isAvailable(2));
+        game.retry();assertEquals(0,game.getScore());assertTrue(game.getProfile().isAvailable(2));
         game.returnToMenu();game.startLevel(2);assertEquals(0,game.getScore());
     }
     @Test void malformedMissingTruncatedAndFutureFilesAreSafe() throws Exception {

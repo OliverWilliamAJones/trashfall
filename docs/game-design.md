@@ -12,7 +12,7 @@ Four fixed physical columns normally contain bins ordered Biodegradable, Recycla
 
 Each correct item earns one point (two during Double Points), one correct-sort progress and one combo count. A wrong item costs one HP unless Shield absorbs it, and always resets combo. HP stays in 0..3. Wrong results enter a 0.5-second automatic transition, then spawn the next item. Corrections remain for 2.5 seconds; correct feedback lasts 1 second. GameTiming owns these simulated durations. A mistake that reduces HP to zero shows a Game Over overlay and offers optional mistake review. All items land in some bin.
 
-Each attempt starts with 3 HP, zero combo and zero level progress. Score carries between completed levels. Retry restores the score at the **start of the failed level**, so failed attempts cannot farm points. Returning to the menu abandons the campaign and resets its statistics.
+Each attempt starts with 3 HP, zero combo and zero level progress. Each level starts its own score at zero, including direct Continue. Retry resets the failed attempt score to zero, so failed attempts cannot farm points; previously recorded bests remain. Returning to the menu abandons the attempt.
 
 ## Level data
 
@@ -37,7 +37,7 @@ Only RUNNING updates falling positions. Pause, failure, mistake review, learning
 Bonus items, separate combo bonuses and soft drop remain deferred. Standard levels retain constant speeds; Infinite has its own capped progression.
 
 - Automatic Slow Motion, Shield and Double Points are implemented through engine-owned PowerUps state. Future effects should preserve the configured base speed.
-- Saved level/campaign scores use HighScoreEntry and HighScoreRepository. Infinite has its own run-score board.
+- Saved individual-level scores use HighScoreEntry and HighScoreRepository. Infinite has its own run-score board.
 - Background cleanliness derives from correct progress in four quarters. First clears and Before/After review are implemented; see [scores and cleanup](scores-and-cleanup.md).
 - Infinite Mode is implemented with an independent scene scheduler and capped speed curve. See [Infinite rules](infinite-mode.md).
 

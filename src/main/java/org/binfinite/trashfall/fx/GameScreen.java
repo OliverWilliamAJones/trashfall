@@ -361,7 +361,7 @@ public final class GameScreen extends BorderPane {
     private void showLearning() { navigationVersion++;presentation=null;setCenter(menus().learning()); }
     private void showCompletion() {
         setCenter(centered(new VBox(20, label("CAMPAIGN COMPLETE", "eyebrow"),
-            label("All five places cleared!", "title"), label("Final score  " + game.getScore(), "hero"),
+            label("All five places cleared!", "title"),
             paragraph("You finished the campaign. You can replay any level or try Infinite Mode."),
             button("Return to menu", game::returnToMenu, true))));
     }
@@ -509,8 +509,6 @@ public final class GameScreen extends BorderPane {
             for (int i = 0; i < 4; i++) {
                 var result = feedbackClock.highlighted();
                 boolean wrong = result != null && game.getState()!=GameState.CHALLENGE;
-                int left=challenge==null?0:challenge.remaining().getOrDefault(ChallengeType.SHUFFLE,0);
-                binLabels[i].setStyle(left>0 && left<=3 && left%2==1 && !wrong?"-fx-border-color: #a69869;":"");
                 binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("incorrect"), wrong && result.selectedCategory().ordinal() == i);
                 binLabels[i].pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("answer"), wrong && result.correctCategory().ordinal() == i);
             }
