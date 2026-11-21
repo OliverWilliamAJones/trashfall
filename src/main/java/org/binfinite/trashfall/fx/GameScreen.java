@@ -14,6 +14,22 @@ import java.util.function.Consumer;
 
 /** Screen composition only; visual helpers read snapshots and commands go to one engine. */
 public final class GameScreen extends BorderPane {
+    private final org.binfinite.trashfall.engine.StoryDirector stories;
+    private org.binfinite.trashfall.engine.StorySession story;
+    private StoryView storyView;
+    private boolean recapOpen;
+    private long navigationVersion;
+    private final org.binfinite.trashfall.audio.AudioService audio;
+    private final org.binfinite.trashfall.audio.AudioPreferencesRepository preferences;
+    private org.binfinite.trashfall.audio.AudioPreferences audioPreferences;
+    public long navigationVersion(){return navigationVersion;}
+    public java.util.Optional<org.binfinite.trashfall.engine.StorySession.Snapshot> storySnapshot(){return story==null?java.util.Optional.empty():java.util.Optional.of(story.snapshot());}
+    public boolean isStoryActive(){return story!=null;}
+    public void storyNext(){if(story!=null){story.next();if(storyView!=null)storyView.advance(0);}}
+    public void storySkip(){if(story!=null){story.skip();if(storyView!=null)storyView.advance(0);}}
+    org.binfinite.trashfall.audio.AudioService audioService(){return audio;}
+    public void stopAudio(){audio.stopAll();}
+    public void playSound(String cue){audio.play(cue);}
     static final double BOARD_BACKING_ALPHA=.75;
     private final GameEngine game;
     private final AssetManager assets;
@@ -43,6 +59,7 @@ public final class GameScreen extends BorderPane {
     private boolean hospitalExplained;
     /** Focus and engine pause freeze presentation clocks, including litter removal. */
     public void advancePresentation(double seconds) {
+        if(storyView!=null){storyView.advance(seconds);return;}
         synchronizeScene();
         observeFeedback();
         // A frame that began in the mistake transition must not spend its excess time here.
@@ -62,8 +79,9 @@ public final class GameScreen extends BorderPane {
     }
     private String best(String board){return game.getBest(board).isPresent() ? Integer.toString(game.getBest(board).getAsInt()) : "—";}
     private String correctStatus(){return game.getMode()==GameMode.INFINITE ? Integer.toString(game.getProgress()) : game.getProgress()+" / "+game.getLevel().target();}
-    public GameScreen(GameEngine game, AssetManager assets) {
-        this.game = game; this.assets = assets;
+    public GameScreen(GameEngine game, AssetManager assets) { this(game,assets,org.binfinite.trashfall.audio.AudioService.silent(),null,org.binfinite.trashfall.audio.AudioPreferences.defaults()); }
+    public GameScreen(GameEngine game,AssetManager assets,org.binfinite.trashfall.audio.AudioService audio,org.binfinite.trashfall.audio.AudioPreferencesRepository preferences,org.binfinite.trashfall.audio.AudioPreferences audioPreferences) {
+        this.game=game;this.assets=assets;this.audio=audio;this.preferences=preferences;this.audioPreferences=audioPreferences;this.stories=new org.binfinite.trashfall.engine.StoryDirector(game);audio.configure(audioPreferences);
         var catalog = new org.binfinite.trashfall.engine.TrashCatalog();
         for(String id:catalog.ids()) {
             var item=catalog.create(id,0,6);
@@ -81,6 +99,7 @@ public final class GameScreen extends BorderPane {
     private void resizeHud() { if(hud!=null) hud.setCompact(getWidth()<1000 || getHeight()<720); }
     public void setActionHandler(Consumer<Runnable> actions) { this.actions = actions; }
     public void render() {
+        if(story!=null)return;
         observeFeedback();
         if (displayedState != game.getState()) {
             displayedState = game.getState();
@@ -96,7 +115,7 @@ public final class GameScreen extends BorderPane {
                 if (displayedState == GameState.PAUSED) gameplayLayer.getChildren().add(new GameplayOverlay("Paused", "",
                     button("Resume", game::resume, true), button("Return to Menu", game::returnToMenu, false), button("Level Select", game::returnToLevelSelection, false)));
                 if (displayedState == GameState.GAME_OVER) {
-                    Button retry = button(game.getMode()==GameMode.INFINITE ? "Play Again" : "Retry", game::retry, true);
+                    Button retry = button(game.getMode()==GameMode.INFINITE ? "Play Again" : "Retry", this::requestRetry, true);
                     Button select = button("Level Select", game::returnToLevelSelection, false);
                     String details = "Score " + game.getScore() + " · Correct " + correctStatus() + " · Best: " + best(game.getScoreboardId());
                     gameplayLayer.getChildren().add(new GameplayOverlay("Game Over", details, retry, select,
@@ -157,13 +176,27 @@ public final class GameScreen extends BorderPane {
         feedbackClock.observe(game.getAttemptId(),game.getState(),game.getLastResult().orElse(null),game.getRewardNotice().orElse(null));
         effectClock.observe(game.getAttemptId(),game.getState(),game.getActiveEffects(),game.getLastResult().orElse(null),game.getDisplayItem().orElse(null));
     }
-    private MenuViews menus(){return new MenuViews(game,assets,actions,this::requestStartLevel,()->requestStart(true,1),type->showChallengeGuide(type,null),this::requestContinue);}
+    private MenuViews menus(){return new MenuViews(game,assets,actions,this::requestStartLevel,()->requestStart(true,1),type->showChallengeGuide(type,null),this::requestContinue,audio);}
+    private void showStory(String id,boolean replay,Runnable done) {
+        if(story!=null)return;navigationVersion++;audio.stopAll();
+        var underlay=getCenter();
+        story=stories.begin(id,replay,()->{story=null;storyView=null;navigationVersion++;audio.stopAll();setCenter(underlay);done.run();});
+        storyView=new StoryView(story,assets,audio,actions);setCenter(storyView);requestFocus();
+    }
+    private void beforeLevel(int number,Runnable next){var scene=stories.beforeLevel(number);if(scene.isPresent())showStory(scene.get(),false,next);else next.run();}
+    private void requestCampaignMenu(){var scene=stories.startScene();if(scene.isPresent())showStory(scene.get(),false,game::showLevelSelection);else game.showLevelSelection();}
+    private void showRecap(){recapOpen=true;navigationVersion++;audio.stopAll();audio.play("ui-confirm");setCenter(StoryRecap.create(game.getProfile(),assets,id->actions.accept(()->showStory(id,true,this::showRecap)),()->actions.accept(()->{navigationVersion++;audio.stopAll();showMenu();})));}
+    private void requestRetry(){if(game.getMode()==GameMode.INFINITE)game.retry();else beforeLevel(game.getLevel().number(),game::retry);}
     private void requestStartLevel(int number) {
+        if(!game.canSelectLevel(number))return;beforeLevel(number,()->requestStartLevelAfterStory(number));
+    }
+    private void requestStartLevelAfterStory(int number) {
         if(!game.canSelectLevel(number))return;
         var type=number==3?ChallengeType.MUTATION:number==4?ChallengeType.SHUFFLE:null;
         if(type!=null && !game.getProfile().tutorialSeen(type))showChallengeGuide(type,()->requestStart(false,number));else requestStart(false,number);
     }
-    private void requestContinue() {
+    private void requestContinue(){int next=game.getLevel().number()+1;if(next<=5)beforeLevel(next,this::continueAfterStory);else game.continueLevel();}
+    private void continueAfterStory() {
         int next=game.getLevel().number()+1;
         var type=next==3?ChallengeType.MUTATION:next==4?ChallengeType.SHUFFLE:null;
         if(type!=null && !game.getProfile().tutorialSeen(type))showChallengeGuide(type,game::continueLevel);else game.continueLevel();
@@ -191,31 +224,37 @@ public final class GameScreen extends BorderPane {
     }
     private void showModal(Node modal) {
         if(modalUnderlay!=null)return;
+        navigationVersion++;audio.stopAll();
         modalUnderlay=getCenter();modalUnderlay.setDisable(true);setCenter(new StackPane(modalUnderlay,modal));
         applyCss();layout();
     }
     private void closeModal() {
         if(modalUnderlay==null)return;
+        navigationVersion++;audio.stopAll();
         modalUnderlay.setDisable(false);setCenter(modalUnderlay);modalUnderlay=null;settings=null;
+        audio.play("ui-back");
         var gear=lookup("#settings-gear");if(gear!=null)gear.requestFocus();else requestFocus();
     }
     /** Escape cancels home confirmations/guidance before any gameplay pause command. */
     public boolean closeMenuModal() {
-        if(modalUnderlay==null)return false;
+        if(modalUnderlay==null){if(recapOpen){navigationVersion++;showMenu();requestFocus();return true;}return false;}
         if(settings!=null)settings.cancelOrClose();else closeModal();return true;
     }
     private void showSettings() {
+        audio.play("ui-confirm");
         if(game.getState()!=GameState.READY || modalUnderlay!=null)return;
-        settings=new SettingsPanel(game,actions,this::closeModal,()->{hospitalExplained=false;celebratedAttempt=-1;});
+        settings=new SettingsPanel(game,actions,this::closeModal,()->{hospitalExplained=false;celebratedAttempt=-1;},audio,preferences,audioPreferences,p->audioPreferences=p);
         showModal(settings);settings.focusDefault();
     }
     private void showMenu() {
+        recapOpen=false;
         Label title = label("TrashFall", "menu-title");
-        Button start = button("Start Game", game::showLevelSelection, true);
+        Button start = button("Start Game", this::requestCampaignMenu, true);
         Button help = button("How to Play", game::showHelp, false);
         start.getStyleClass().add("menu-button"); help.getStyleClass().add("menu-button");
         Button scores=button("High Scores",game::showHighScores,false);scores.getStyleClass().add("menu-button");
-        VBox content = new VBox(20, title, start, help, scores);
+        Button recap=button("Story Recap",this::showRecap,false);recap.getStyleClass().add("menu-button");
+        VBox content = new VBox(14, title, start, help, scores,recap);
         content.setAlignment(Pos.CENTER);
         Button gear=button("",this::showSettings,false);gear.setGraphic(assets.icon("settings","Settings"));
         gear.setId("settings-gear");gear.setAccessibleText("Settings");gear.setTooltip(new Tooltip("Settings"));
@@ -224,7 +263,7 @@ public final class GameScreen extends BorderPane {
         start.requestFocus();
     }
     private void showSelection() { setCenter(menus().selection()); }
-    private void showHelp() { setCenter(menus().help()); }
+    private void showHelp() { audio.play("ui-confirm");setCenter(menus().help()); }
     private void showPlayfield() {
         gameplay = new BorderPane(); gameplay.getStyleClass().add("playfield");
         gameplay.setPadding(new Insets(16)); gameplay.setMaxSize(1180, 940);
@@ -241,7 +280,7 @@ public final class GameScreen extends BorderPane {
         HBox controls = new HBox(8,
             button("←  Left / A", game::moveLeft, false),
             button("Right / D  →", game::moveRight, false),
-            button("Drop / Space / Down / S", game::hardDrop, true));
+            button("Drop / Space / Down / S", ()->{if(game.getState()==GameState.RUNNING)audio.play("hard-drop");game.hardDrop();}, true));
         controls.getStyleClass().add("gameplay-controls"); controls.setAlignment(Pos.CENTER);
         controls.setMinHeight(52); controls.setPrefHeight(52); controls.setMaxHeight(52);
         for (Node control : controls.getChildren()) if (control instanceof Button button) {
@@ -272,7 +311,7 @@ public final class GameScreen extends BorderPane {
     private void showHighScores() { setCenter(menus().scores()); }
     private void showCelebration(boolean preview) {
         var level=preview ? game.getLevels().get(game.getPreviewLevel()-1) : game.getLevel();
-        Runnable done=()->{presentation=null;if(preview)game.returnToLevelSelection();else showLearning();};
+        Runnable done=()->{presentation=null;if(preview)game.returnToLevelSelection();else if(game.getLevel().number()==5 && game.getProfile().story().pendingEnding())showStory("ending",false,this::showLearning);else showLearning();};
         presentation=new CleanupPresentation(level,assets,done,preview);
         if(!preview && gameplay!=null) {
             hud.update(game);
@@ -293,7 +332,7 @@ public final class GameScreen extends BorderPane {
         HBox controls=new HBox(12,button("Back",game::closeCleanup,false),before,after,selected);controls.setAlignment(Pos.CENTER);
         VBox content=new VBox(8,presentation,controls);content.getStyleClass().add("cleanup-page");VBox.setVgrow(presentation,Priority.ALWAYS);setCenter(content);
     }
-    private void showLearning() { presentation=null;setCenter(menus().learning()); }
+    private void showLearning() { navigationVersion++;presentation=null;setCenter(menus().learning()); }
     private void showCompletion() {
         setCenter(centered(new VBox(20, label("CAMPAIGN COMPLETE", "eyebrow"),
             label("All five places cleared!", "title"), label("Final score  " + game.getScore(), "hero"),
@@ -409,7 +448,7 @@ public final class GameScreen extends BorderPane {
                 }
                 boolean mutation=challenge.active(ChallengeType.MUTATION) || (animation!=null && animation.type()==ChallengeType.MUTATION);
                 if(mutation) {
-                    double fraction=animation!=null && animation.type()==ChallengeType.MUTATION?(animation.restoring()?1-animation.fraction():animation.fraction()):1;
+                    double fraction=animation!=null && animation.type()==ChallengeType.MUTATION?(animation.restoring()?1-animation.fraction():Math.clamp((animation.fraction()-.47)/.30,0,1)):1;
                     double lineY=Math.floor(10+.4*Math.max(0,height-214-122));g.setFill(Color.web(challenge.remaining().getOrDefault(ChallengeType.MUTATION,0)<=3 && challenge.remaining().getOrDefault(ChallengeType.MUTATION,0)%2==0?"#bb817d":"#ee887b"));
                     g.setStroke(Color.web("#102333"));g.setLineWidth(6);g.strokeLine(16,lineY+2,Math.max(16,width*fraction-16),lineY+2);
                     for(int x=16;x<width*fraction-16;x+=12)g.fillRect(x,lineY+((x/12)%2),12,4);
@@ -428,6 +467,13 @@ public final class GameScreen extends BorderPane {
             double binSize=challenge!=null && challenge.animation().filter(a->a.type()==ChallengeType.SHUFFLE).isPresent()
                 ?144-48*Math.sin(Math.PI*challenge.animation().orElseThrow().fraction()):144;
             for(int i=0;i<4;i++) if(binArt[i]!=null) AssetManager.fitSprite(binArt[i],laneWidth-18,binSize);
+            if(challenge!=null && challenge.animation().isPresent()) {
+                var animation=challenge.animation().orElseThrow();var occupied=new java.util.ArrayList<javafx.geometry.Rectangle2D>();
+                for(int i=0;i<4;i++)if(binArt[i]!=null){double bw=binArt[i].getFitWidth(),bh=binArt[i].getFitHeight();occupied.add(new javafx.geometry.Rectangle2D((i+.5)*laneWidth+binLabels[i].getTranslateX()-bw/2,height-214+144-bh+binLabels[i].getTranslateY(),bw,bh));}
+                var box=ShowmanCameo.placement(width,animation.type()==ChallengeType.MUTATION,occupied);
+                String frame=ShowmanFrames.challenge(animation.type(),animation.restoring(),animation.fraction());
+                assets.image(ShowmanFrames.path(frame)).ifPresent(im->{g.setImageSmoothing(false);g.drawImage(im,box.getMinX(),box.getMinY(),box.getWidth(),box.getHeight());});
+            }
             itemView.setVisible(item!=null);
             double fallingHeight=Math.max(0,bins.getLayoutY());
             if (item == null) { itemView.showMutationCue(false); for(var label:binLabels)label.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("selected"),false); effects.draw(width,fallingHeight,null,null);return; }

@@ -281,3 +281,13 @@
 .menu-page .tab-pane { -fx-tab-min-height: 40px; }
 .menu-page .tab-pane > .tab-content-area { -fx-padding: 8 0 0 0; }
 .menu-page .environment-card .card-heading { -fx-pref-height: -1; -fx-max-height: infinity; }
+.story-words { -fx-font-size: 26px; -fx-line-spacing: 4; -fx-text-fill: #f2f3df; }
+.story-view .card-heading { -fx-font-size: 28px; -fx-text-fill: #bcff32; }
+.story-view .learning-card { -fx-padding: 20; }
+.check-box { -fx-text-fill: #e8f2ec; -fx-font-family: "Jersey 20"; -fx-font-size: 20px; }
+.check-box .box { -fx-background-color: #17374b; -fx-border-color: #7ecdbb; -fx-border-width: 2; -fx-background-radius: 0; }
+.check-box:selected .mark { -fx-background-color: #a5efc6; }
+.slider .track { -fx-background-color: #17374b; -fx-border-color: #507f8d; }
+.slider .thumb { -fx-background-color: #7fdab9; -fx-background-radius: 0; }
+.slider:focused .thumb { -fx-border-color: white; -fx-border-width: 2; }
+.slider .axis { -fx-tick-label-fill: #c4e0e8; -fx-tick-label-font-family: "Jersey 20"; -fx-tick-label-font-size: 16px; }

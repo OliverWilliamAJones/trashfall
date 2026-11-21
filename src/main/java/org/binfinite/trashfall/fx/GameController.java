@@ -12,7 +12,7 @@ import java.util.Set;
 /** Translates input and time only. Sorting, scoring and transitions belong to GameEngine. */
 public final class GameController {
     private static final Set<KeyCode> CONTROLS = Set.of(KeyCode.LEFT, KeyCode.RIGHT, KeyCode.A,
-        KeyCode.D, KeyCode.SPACE, KeyCode.DOWN, KeyCode.S, KeyCode.ESCAPE);
+        KeyCode.D, KeyCode.ENTER, KeyCode.SPACE, KeyCode.DOWN, KeyCode.S, KeyCode.ESCAPE);
     private final GameEngine game;
     private final GameScreen screen;
     private final FreshKeys keys = new FreshKeys();
@@ -20,11 +20,13 @@ public final class GameController {
     private long previousFrame;
     private boolean focused;
     private GameState previousState;
+    private long navigation;
+    private final org.binfinite.trashfall.audio.SoundEvents sounds;
 
     public GameController(GameEngine game, GameScreen screen, Scene scene, Stage stage) {
         this.game = game;
         this.screen = screen;
-        previousState = game.getState();
+        previousState = game.getState();sounds=new org.binfinite.trashfall.audio.SoundEvents(screen.audioService());navigation=screen.navigationVersion();
         screen.setActionHandler(this::perform);
         scene.addEventFilter(KeyEvent.KEY_PRESSED, this::pressed);
         scene.addEventFilter(KeyEvent.KEY_RELEASED, event -> keys.release(event.getCode()));
@@ -32,7 +34,7 @@ public final class GameController {
             focused = newValue;
             previousFrame = 0;
             keys.screenChanged();
-            if (!focused) game.pause();
+            if (!focused) {game.pause();screen.stopAudio();}
             refresh();
         });
         timer = new AnimationTimer() {
@@ -40,13 +42,16 @@ public final class GameController {
                 double elapsed = previousFrame == 0 ? 0 : (now - previousFrame) / 1_000_000_000.0;
                 previousFrame = now;
                 // A stalled window must not suddenly punish the player on the next frame.
-                if (focused && elapsed <= 0.25) { game.update(elapsed); screen.advancePresentation(elapsed); }
+                if (focused && elapsed <= 0.25) { if(!screen.isStoryActive())game.update(elapsed); screen.advancePresentation(elapsed); }
                 refresh();
             }
         };
     }
     private void pressed(KeyEvent event) {
         KeyCode key = event.getCode();
+        if(screen.isStoryActive() && (CONTROLS.contains(key)||key==KeyCode.ENTER)) {
+            event.consume();if(keys.press(key) && focused){if(key==KeyCode.SPACE || key==KeyCode.ENTER)screen.storyNext();else if(key==KeyCode.ESCAPE)screen.storySkip();refresh();}return;
+        }
         if (!CONTROLS.contains(key)) return;
         boolean fresh = keys.press(key);
         // Let Space activate focused menu buttons, but never let repeats activate them.
@@ -56,8 +61,8 @@ public final class GameController {
         switch (key) {
             case LEFT, A -> game.moveLeft();
             case RIGHT, D -> game.moveRight();
-            case SPACE, DOWN, S -> game.hardDrop();
-            case ESCAPE -> { if(!screen.closeMenuModal())game.togglePause(); }
+            case SPACE, DOWN, S -> {if(game.getState()==GameState.RUNNING)screen.playSound("hard-drop");game.hardDrop();}
+            case ESCAPE -> { if(!screen.closeMenuModal()){var old=game.getState();game.togglePause();if(old!=game.getState())screen.playSound(game.getState()==GameState.PAUSED?"pause":"resume");} }
             default -> { }
         }
         refresh();
@@ -65,11 +70,14 @@ public final class GameController {
     private void perform(Runnable action) {
         keys.screenChanged();
         previousFrame = 0;
-        action.run();
+        var before=game.getState();action.run();
         refresh();
+        if(before!=game.getState() && (before==GameState.PAUSED || game.getState()==GameState.PAUSED))screen.playSound(game.getState()==GameState.PAUSED?"pause":"resume");
         if (game.getState() == GameState.RUNNING) screen.requestFocus();
     }
     private void refresh() {
+        sounds.observe(game);
+        if(navigation!=screen.navigationVersion()){keys.screenChanged();previousFrame=0;navigation=screen.navigationVersion();}
         if (previousState != game.getState()) {
             keys.screenChanged(); previousFrame = 0; previousState = game.getState();
         }

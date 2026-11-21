@@ -29,6 +29,7 @@ public final class GameEngine {
     private int levelStartScore;
     private ProgressProfile profile = new ProgressProfile(0);
     private ProgressRepository repository;
+    private boolean progressReadOnly;
     private String progressWarning;
     private boolean warned;
     private boolean developerMode;
@@ -155,7 +156,7 @@ public final class GameEngine {
         this();
         this.repository = Objects.requireNonNull(repository);
         try { profile = repository.load(); }
-        catch (IOException | SecurityException ex) { warn("Saved progress could not be loaded. Using a fresh session."); }
+        catch (IOException | SecurityException ex) { progressReadOnly=true;warn("Saved progress could not be loaded. Using a fresh session."); }
     }
     public GameEngine(LaunchConfig config) {
         this(new ProgressRepository(config.progressFile()));
@@ -196,7 +197,7 @@ public final class GameEngine {
         var fresh=new ProgressProfile(0);
         try {
             if(repository!=null)repository.save(fresh);
-            profile=fresh;firstClear=false;previewLevel=1;return true;
+            profile=fresh;progressReadOnly=false;firstClear=false;previewLevel=1;return true;
         } catch(IOException | SecurityException failure) {
             // Reconcile an ambiguous I/O failure, while never reporting it as success.
             if(repository!=null)try {profile=repository.load();}catch(IOException | SecurityException ignored) { }
@@ -219,13 +220,13 @@ public final class GameEngine {
         if((state!=GameState.READY && state!=GameState.LEVEL_SELECTION && state!=GameState.LEVEL_COMPLETE) || !canSelectLevel(type==ChallengeType.MUTATION?3:4))return false;
         var next=profile.seeTutorial(type);if(next.equals(profile))return true;
         profile=next;
-        if(repository!=null)try {repository.save(profile);}catch(IOException | SecurityException failure){warn("Tutorial reminder could not be saved. It may appear again next launch.");}
+        if(repository!=null && !progressReadOnly)try {repository.save(profile);}catch(IOException | SecurityException failure){warn("Tutorial reminder could not be saved. It may appear again next launch.");}
         return true;
     }
     /** Presentation-only discovery; these operations cannot award clears or points. */
     void updateStory(StoryProgress story) {
         var next=profile.withStory(story);if(next.equals(profile))return;profile=next;
-        if(repository!=null)try {repository.save(profile);}catch(IOException | SecurityException failure){warn("Story progress could not be saved. It remains available this session.");}
+        if(repository!=null && !progressReadOnly)try {repository.save(profile);}catch(IOException | SecurityException failure){warn("Story progress could not be saved. It remains available this session.");}
     }
     public List<LevelConfig> getLevels() { return levels; }
     public void showLevelSelection() { if (state == GameState.READY) state = GameState.LEVEL_SELECTION; }
@@ -243,7 +244,7 @@ public final class GameEngine {
         ProgressProfile next = profile.complete(getLevel().number(), developerMode);
         if (next.equals(profile)) return;
         profile = next; // A failed disk write never loses this session's unlock.
-        if (repository != null) {
+        if (repository != null && !progressReadOnly) {
             try { repository.save(profile); }
             catch (IOException | SecurityException ex) { warn("Progress could not be saved. Unlocks remain available this session."); }
         }

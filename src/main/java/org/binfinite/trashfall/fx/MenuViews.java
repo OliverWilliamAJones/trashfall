@@ -13,13 +13,14 @@ import java.util.function.Consumer;
 /** Local menu state only. Every gameplay action still goes through the controller and engine. */
 final class MenuViews {
     private final GameEngine game;
+    private final org.binfinite.trashfall.audio.AudioService audio;
     private final AssetManager assets;
     private final Consumer<Runnable> actions;
     private final java.util.function.IntConsumer startLevel;
     private final Runnable startInfinite;
     private final Runnable continueLevel;
     private final Consumer<ChallengeType> explainChallenge;
-    MenuViews(GameEngine game,AssetManager assets,Consumer<Runnable> actions,java.util.function.IntConsumer startLevel,Runnable startInfinite,Consumer<ChallengeType> explainChallenge,Runnable continueLevel){this.continueLevel=continueLevel;this.explainChallenge=explainChallenge;this.game=game;this.assets=assets;this.actions=actions;this.startLevel=startLevel;this.startInfinite=startInfinite;}
+    MenuViews(GameEngine game,AssetManager assets,Consumer<Runnable> actions,java.util.function.IntConsumer startLevel,Runnable startInfinite,Consumer<ChallengeType> explainChallenge,Runnable continueLevel,org.binfinite.trashfall.audio.AudioService audio){this.audio=audio;this.continueLevel=continueLevel;this.explainChallenge=explainChallenge;this.game=game;this.assets=assets;this.actions=actions;this.startLevel=startLevel;this.startInfinite=startInfinite;}
     private Button button(String text,Runnable action){Button b=new Button(text);b.getStyleClass().add("secondary");b.setOnAction(e->actions.accept(action));return b;}
     static Label text(String value,String style){Label l=new Label(value);l.setWrapText(true);l.getStyleClass().add(style);return l;}
     /** The shared notice remains console-readable; bullet layout belongs only to the view. */
@@ -125,7 +126,7 @@ final class MenuViews {
                 "Mutation can change your item into any of the 38 items, even one from another setting."),
             text("Saving your score","section-title"),rules("Game Over or an in-game exit saves a positive run score. Closing the window does not finish a score.",
                 "Play Again starts a fresh run. Infinite scores have their own board."));
-        VBox challenges=new VBox(14,text("Watch, then choose your bin","section-title"));
+        VBox challenges=new VBox(14,text("Watch, then choose your bin","section-title"),text("The Scrap Showman casts fictional arcade challenges. Real waste does not change material by magic.","muted"));
         for(var type:ChallengeType.values()) {
             var card=new VBox(10,text(TeachingViews.challengeTitle(type),"card-heading"),TeachingViews.challenge(type,assets));
             card.getStyleClass().add("help-card");challenges.getChildren().add(card);
@@ -138,7 +139,7 @@ final class MenuViews {
             "Pause and switching windows freeze setup and restoration."));
         String[] names={"Controls","Sorting","Power-ups","Item Guide","Challenges","Infinite"};VBox[] bodies={controls,sorting,powers,new ItemGuideView(assets),challenges,infinite};
         for(int i=0;i<names.length;i++){bodies[i].getStyleClass().add("reading-panel");var pane=reading(i==0?readingBody(controlsLayout):bodies[i]);
-            var tab=new Tab(names[i],pane);tab.selectedProperty().addListener((o,old,selected)->{if(selected)pane.setVvalue(0);});tabs.getTabs().add(tab);}
+            var tab=new Tab(names[i],pane);tab.selectedProperty().addListener((o,old,selected)->{if(selected){pane.setVvalue(0);if(tabs.getScene()!=null)audio.play("ui-tab");}});tabs.getTabs().add(tab);}
         return page("How to Play",tabs,bar(button("Back to menu",game::returnToMenu)));
     }
     private static Node pair(Node left,Node right){

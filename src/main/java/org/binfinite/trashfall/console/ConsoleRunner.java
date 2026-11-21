@@ -12,6 +12,7 @@ public final class ConsoleRunner {
     public static void main(String[] args) {
         GameEngine game = new GameEngine(org.binfinite.trashfall.model.LaunchConfig.fromSystemProperties(
             org.binfinite.trashfall.storage.ProgressRepository.defaultPath()));
+        var stories=new org.binfinite.trashfall.engine.StoryDirector(game);
         System.out.println("TrashFall | start [level|infinite], levels, scores, left/a, right/d, drop, tick <seconds>, pause, continue, ack mutation/shuffle, retry, menu, help, quit");
         System.out.println("Bins: 0 Biodegradable | 1 Recyclable | 2 Residual / Non-recyclable | 3 Hazardous");
         try (Scanner input = new Scanner(System.in)) {
@@ -23,6 +24,9 @@ public final class ConsoleRunner {
                         case "start" -> {
                             boolean infinite=command.length>1 && command[1].equals("infinite");
                             int level=infinite?0:command.length>1?Integer.parseInt(command[1]):1;
+                            if(!infinite && game.canSelectLevel(level) && (game.getState()==GameState.READY || game.getState()==GameState.LEVEL_SELECTION)){
+                                stories.startScene().ifPresent(id->printStory(stories,id));stories.beforeLevel(level).ifPresent(id->printStory(stories,id));
+                            }
                             if(infinite || level==1)System.out.println(org.binfinite.trashfall.engine.StandardLevels.hospitalSafetyNotice());
                             var tutorial=level==3?org.binfinite.trashfall.model.ChallengeType.MUTATION:level==4?org.binfinite.trashfall.model.ChallengeType.SHUFFLE:null;
                             if(tutorial!=null && game.canSelectLevel(level) && !game.getProfile().tutorialSeen(tutorial))System.out.println(tutorial.instructions()+"\nUse ack "+tutorial.name().toLowerCase(Locale.ROOT)+", then start "+level+".");
@@ -39,12 +43,14 @@ public final class ConsoleRunner {
                         case "tick" -> game.update(command.length > 1 ? Double.parseDouble(command[1]) : 1);
                         case "pause" -> game.togglePause();
                         case "continue" -> {
-                            int next=game.getLevel().number()+1;var tutorial=next==3?org.binfinite.trashfall.model.ChallengeType.MUTATION:next==4?org.binfinite.trashfall.model.ChallengeType.SHUFFLE:null;
+                            if(game.getState()==GameState.LEVEL_COMPLETE && game.getProfile().story().pendingEnding())printStory(stories,"ending");
+                            int next=game.getLevel().number()+1;
+                            if(game.getState()==GameState.LEVEL_COMPLETE && next<=5)stories.beforeLevel(next).ifPresent(id->printStory(stories,id));var tutorial=next==3?org.binfinite.trashfall.model.ChallengeType.MUTATION:next==4?org.binfinite.trashfall.model.ChallengeType.SHUFFLE:null;
                             if(game.getState()==GameState.LEVEL_COMPLETE && tutorial!=null && !game.getProfile().tutorialSeen(tutorial))System.out.println(tutorial.instructions()+"\nUse ack "+tutorial.name().toLowerCase(Locale.ROOT)+", then continue.");else game.continueLevel();
                         }
                         case "ack" -> {if(command.length<2)throw new IllegalArgumentException("Use ack mutation or ack shuffle");System.out.println(game.markTutorialSeen(org.binfinite.trashfall.model.ChallengeType.valueOf(command[1].toUpperCase(Locale.ROOT)))?"Instructions acknowledged.":"Instructions unavailable here.");}
                         case "review" -> {if(game.getMistakes().isEmpty())System.out.println("No mistakes this attempt. Keep checking item conditions!");else game.getMistakes().forEach(System.out::println);}
-                        case "retry" -> game.retry();
+                        case "retry" -> {if(game.getState()==GameState.GAME_OVER && game.getMode()==org.binfinite.trashfall.model.GameMode.STANDARD)stories.beforeLevel(game.getLevel().number()).ifPresent(id->printStory(stories,id));game.retry();}
                         case "menu" -> game.returnToMenu();
                         case "quit" -> { game.returnToMenu(); return; }
                         case "help" -> System.out.println("Use levels to see unlocks, start <1-5> for a fresh run; start infinite begins an unlocked Infinite run; menu or quit finalizes it. Closing the OS window does not finalize. Progress is saved locally. scores lists completed level attempts and continuous full campaigns. Correct streaks automatically earn random Slow Motion (8s), Shield (one mistake), or Double Points (10s). Timers advance with tick during running play only. Sort the named item. tick advances simulated seconds. Wrong sort costs 1 HP; tick 0.5 advances the automatic wrong-sort transition; continue advances cards. Simplified categories: follow local/facility rules in real life.");
@@ -53,6 +59,12 @@ public final class ConsoleRunner {
                 } catch (IllegalArgumentException ex) { System.out.println("Invalid input: " + ex.getMessage()); }
                 print(game);
             }
+        }
+    }
+    private static void printStory(org.binfinite.trashfall.engine.StoryDirector director,String id){
+        var story=director.begin(id,false,()->{});while(!story.snapshot().complete()){
+            var before=story.snapshot();if(!before.defeat())System.out.println("The Scrap Showman: "+before.fullText());
+            story.update(100);story.next();
         }
     }
     private static String best(GameEngine game,String board) {
