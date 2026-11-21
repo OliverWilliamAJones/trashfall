@@ -1,5 +1,7 @@
 # Scrap Showman, story and sound — 1.2.0
 
+Historical implementation record. Environmental corruption was removed in 1.2.3; see [current scenery](remove-corruption.md). Other approved behavior remains.
+
 Implemented on `feature/story-and-audio` from clean 1.1.0 (`c093c2c`). Local milestones `25ff89d` and `3b1a430` preserve the data/storage and integration stages. Final shipped identity is in `dist/TrashFall/build-info.txt`; post-build evidence is in `dist/story-release-verification.txt`.
 
 ## What changed

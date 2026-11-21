@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class StoryPolishGuiTest {
  @TempDir Path temp;
  private GameScreen screen;private GameEngine game;private Scene scene;private Stage stage;
- @Test void clickControlsFocusSettingsFilterAndTwoInfiniteResets()throws Exception{
+ @Test void clickControlsFocusSettingsSceneryAndTwoInfiniteResets()throws Exception{
   Platform.startup(()->{});var task=new FutureTask<Void>(()->{
    game=new GameEngine(new LaunchConfig(true,temp.resolve("progress.properties")));screen=new GameScreen(game,new AssetManager());scene=new Scene(screen,884,661);scene.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());stage=new Stage();stage.setScene(scene);var controller=new GameController(game,screen,scene,stage);stage.show();stage.requestFocus();screen.render();
    try{
@@ -47,11 +47,11 @@ class StoryPolishGuiTest {
     for(int[] size:new int[][]{{884,661},{1040,780},{1870,1000}}){screen.resize(size[0],size[1]);layout();Button close=button("Close");assertTrue(close.localToScene(close.getBoundsInLocal()).getMaxY()<=screen.getHeight());assertEquals("45%",((Label)screen.lookup("#audio-percentage")).getText());capture("settings-"+size[0]);button("Reset Progress").fire();layout();assertTrue(button("Cancel").localToScene(button("Cancel").getBoundsInLocal()).getMaxY()<=screen.getHeight());capture("confirmation-"+size[0]);button("Cancel").fire();layout();}
     var volume=(Slider)screen.lookup("#audio-volume");volume.requestFocus();key(volume,KeyCode.RIGHT,true);assertTrue(volume.getValue()>45);button("Close").fire();screen.render();
     var assets=new AssetManager();for(String theme:List.of("hospital","school","mall","beach","city")){
-     int last=0;for(int clean=0;clean<=4;clean++){
+     int last=Integer.MAX_VALUE;for(int clean=0;clean<=4;clean++){
       var canvas=new Canvas(832,468);SceneScenery.paint(canvas.getGraphicsContext2D(),832,468,theme,assets,clean);var picture=canvas.snapshot(null,null);
       var ground=new Canvas(832,468);var g=ground.getGraphicsContext2D();g.setFill(Color.web("#102839"));g.fillRect(0,0,832,468);assets.image("/assets/backgrounds/"+theme+".png").ifPresent(im->{double scale=Math.max(832/im.getWidth(),468/im.getHeight()),iw=im.getWidth()*scale,ih=im.getHeight()*scale;g.setImageSmoothing(false);g.drawImage(im,Math.floor((832-iw)/2),Math.floor((468-ih)/2),iw,ih);});var base=ground.snapshot(null,null);
-      int diff=differences(picture,base);if(clean==0)assertTrue(diff>832*468*.80,"Broad filter is visible beyond ground tiles");if(clean==4)assertEquals(0,diff,"Fully clean means original art exactly");else assertTrue(diff>0);last=diff;
-      save(picture,"filter-"+theme+"-"+clean);
+      int diff=differences(picture,base);assertTrue(diff<832*468*.10,"Only small litter footprints differ from original scenery");assertTrue(diff<last,"Ordinary litter decreases at each quarter");if(clean==4)assertEquals(0,diff,"Fully clean means original art exactly");else assertTrue(diff>0);last=diff;
+      save(picture,"scenery-"+theme+"-"+clean);
      }
     }
     var scenes=new InfiniteScenes(StandardLevels.all(),InfiniteConfig.standard(),new Random(4));

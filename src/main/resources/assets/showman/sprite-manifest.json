@@ -173,12 +173,6 @@
       }
     ]
   },
-  "corruption": [
-    "effects/corruption-0.png",
-    "effects/corruption-1.png",
-    "effects/corruption-2.png",
-    "effects/corruption-3.png"
-  ],
   "timelines": {
     "mutation": {
       "frames": [

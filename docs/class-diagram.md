@@ -493,7 +493,6 @@ classDiagram
     class StoryRecap
     class ShowmanFrames
     class ShowmanCameo
-    class Corruption
     class AudioService {
         <<interface>>
         +play(String id)
@@ -526,18 +525,12 @@ classDiagram
     AudioSettings --> AudioPreferencesRepository
     AudioPreferencesRepository ..> AudioPreferences
     ShowmanCameo --> ShowmanFrames
-    SceneScenery ..> Corruption
     class StoryFinale {
         +at(double seconds) Snapshot
     }
     StorySession ..> StoryFinale
     StoryView ..> StoryFinale
-    class SlimeLayout
-    class PixelReveal
     class BackNavigation
-    Corruption --> SlimeLayout
-    Corruption --> PixelReveal
-    SceneScenery --> Corruption
     GameScreen --> BackNavigation
     MenuViews --> BackNavigation
     StoryRecap --> BackNavigation

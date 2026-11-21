@@ -18,12 +18,12 @@ import java.util.*;
 import java.util.concurrent.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-@EnabledIfSystemProperty(named="trashfall.slimeGuiTests",matches="true")
-class SlimeGuiTest {
+@EnabledIfSystemProperty(named="trashfall.sceneryGuiTests",matches="true")
+class SceneryGuiTest {
  @TempDir Path temp;
  private Stage stage;private GameScreen screen;private GameEngine game;private Scene scene;
  private final AssetManager assets=new AssetManager();
- @Test void sharedSlimeRecapNavigationAndRapidStoryWork()throws Exception{
+ @Test void normalSceneryRecapNavigationAndRapidStoryWork()throws Exception{
   Platform.startup(()->{});var task=new FutureTask<Void>(()->{
    stage=new Stage();
    try{
@@ -51,16 +51,15 @@ class SlimeGuiTest {
     game.startLevel(1);for(int n=0;n<3;n++){var item=game.getActiveItem().orElseThrow();var type=new TrashCatalog().create(item.id(),0,6).getCorrectBinType();int wrong=(type.ordinal()+1)%4;while(game.getActiveItem().orElseThrow().column()<wrong)game.moveRight();while(game.getActiveItem().orElseThrow().column()>wrong)game.moveLeft();game.hardDrop();game.update(.5);}
     assertEquals(GameState.GAME_OVER,game.getState());game.reviewMistakes();screen.render();layout(screen);escape();assertEquals(GameState.GAME_OVER,game.getState());game.returnToMenu();screen.render();
     controller.stop();
-    // Shared renderer endpoints, all stages/crops, stateless resets and bounded image cache.
+    // Only litter may differ from original background, at every cleanup stage and crop.
     for(String theme:List.of("hospital","school","mall","beach","city")){
      for(int cleaned=0;cleaned<=4;cleaned++){
       var image=paint(theme,1120,630,cleaned);save(image,theme+"-"+cleaned);
+      assertOnlyLitter(theme,image,cleaned);
       if(cleaned==4)assertImages(image,original(theme,1120,630));
-      if(cleaned==0){var dirtyAgain=paint(theme,1120,630,0);assertImages(image,dirtyAgain);assertTrue(differences(image,original(theme,1120,630))>1120*630*.8);}
+      if(cleaned==0){var dirtyAgain=paint(theme,1120,630,0);assertImages(image,dirtyAgain);assertTrue(differences(image,original(theme,1120,630))>0);}
      }
-     for(int[] size:new int[][]{{832,609},{1818,948}})save(paint(theme,size[0],size[1],0),theme+"-crop-"+size[0]);
-     assertTrue(Corruption.cacheSize()<=2);
-     var source=assets.image("/assets/backgrounds/"+theme+".png").orElseThrow();assertSame(Corruption.grade(theme,source),Corruption.grade(theme,source));
+     for(int[] size:new int[][]{{832,609},{1818,948}}){var cropped=paint(theme,size[0],size[1],0);assertOnlyLitter(theme,cropped,0);save(cropped,theme+"-crop-"+size[0]);}
      var halfway=paint(theme,1120,630,.5);assertTrue(differences(halfway,paint(theme,1120,630,0))>0);assertTrue(differences(halfway,paint(theme,1120,630,1))>0);save(halfway,theme+"-pixel-half");
      // A clean render or outgoing/incoming paint cannot contaminate a same-theme dirty reset.
      var first=paint(theme,1120,630,0);paint(theme,1120,630,4);paint("school",1120,630,2);assertImages(first,paint(theme,1120,630,0));
@@ -70,6 +69,16 @@ class SlimeGuiTest {
     return null;
    }finally{stage.close();}
   });Platform.runLater(task);try{task.get(90,TimeUnit.SECONDS);}finally{Platform.exit();}
+ }
+ private void assertOnlyLitter(String theme,WritableImage actual,double cleaned){
+  int w=(int)actual.getWidth(),h=(int)actual.getHeight();var base=original(theme,w,h);var source=assets.image("/assets/backgrounds/"+theme+".png").orElseThrow();
+  double scale=Math.max(w/source.getWidth(),h/source.getHeight()),iw=source.getWidth()*scale,ih=source.getHeight()*scale,ox=Math.floor((w-iw)/2),oy=Math.floor((h-ih)/2),size=72*iw/1672;
+  var spots=SceneScenery.litter(theme);int changes=0;
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++)if(actual.getPixelReader().getArgb(x,y)!=base.getPixelReader().getArgb(x,y)){
+   boolean inside=false;for(int i=0;i<spots.size();i++)if(1-Math.clamp(cleaned-i/4,0,1)>0){var spot=spots.get(i);double left=Math.floor(ox+spot.x()*iw-size/2),top=Math.floor(oy+spot.y()*ih-size/2);if(x>=left-1&&x<=left+size+1&&y>=top-1&&y<=top+size+1){inside=true;break;}}
+   assertTrue(inside,"Changed background pixel outside remaining litter: "+theme+" / "+cleaned+" / "+x+","+y);changes++;
+  }
+  if(cleaned<4)assertTrue(changes>0,"Ordinary litter still visible");else assertEquals(0,changes);
  }
  private void style(Scene s){s.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());}
  private static void layout(Parent root){root.applyCss();root.layout();root.applyCss();root.layout();}
@@ -82,7 +91,7 @@ class SlimeGuiTest {
  private WritableImage original(String theme,int w,int h){var c=new Canvas(w,h);var g=c.getGraphicsContext2D();g.setFill(javafx.scene.paint.Color.web("#102839"));g.fillRect(0,0,w,h);var im=assets.image("/assets/backgrounds/"+theme+".png").orElseThrow();double scale=Math.max(w/im.getWidth(),h/im.getHeight()),iw=im.getWidth()*scale,ih=im.getHeight()*scale;g.setImageSmoothing(false);g.drawImage(im,Math.floor((w-iw)/2),Math.floor((h-ih)/2),iw,ih);return c.snapshot(null,null);}
  private static int differences(WritableImage a,WritableImage b){assertEquals(a.getWidth(),b.getWidth());int n=0;for(int y=0;y<a.getHeight();y++)for(int x=0;x<a.getWidth();x++)if(a.getPixelReader().getArgb(x,y)!=b.getPixelReader().getArgb(x,y))n++;return n;}
  private static void assertImages(WritableImage a,WritableImage b){assertEquals(0,differences(a,b));}
- private static void save(WritableImage image,String name)throws Exception{var out=new java.awt.image.BufferedImage((int)image.getWidth(),(int)image.getHeight(),java.awt.image.BufferedImage.TYPE_INT_ARGB);for(int y=0;y<image.getHeight();y++)for(int x=0;x<image.getWidth();x++)out.setRGB(x,y,image.getPixelReader().getArgb(x,y));var dir=Path.of("target/slime-captures");Files.createDirectories(dir);javax.imageio.ImageIO.write(out,"png",dir.resolve(name+".png").toFile());}
+ private static void save(WritableImage image,String name)throws Exception{var out=new java.awt.image.BufferedImage((int)image.getWidth(),(int)image.getHeight(),java.awt.image.BufferedImage.TYPE_INT_ARGB);for(int y=0;y<image.getHeight();y++)for(int x=0;x<image.getWidth();x++)out.setRGB(x,y,image.getPixelReader().getArgb(x,y));var dir=Path.of("target/scenery-captures");Files.createDirectories(dir);javax.imageio.ImageIO.write(out,"png",dir.resolve(name+".png").toFile());}
 }
 
 

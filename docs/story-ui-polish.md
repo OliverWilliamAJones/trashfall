@@ -1,5 +1,7 @@
 # Story and UI polish — 1.2.1
 
+Historical implementation record. Environmental corruption was removed in 1.2.3; see [current scenery](remove-corruption.md). Other approved behavior remains.
+
 Completed source revision on feature/story-polish, starting clean at 3ef851c. The checkpoint is feature/checkpoint-1-2-0. Final package revision, regression counts, launch limitations and ZIP checksum are recorded in `dist/story-polish-release-verification.txt` after the clean build.
 
 ## Changes

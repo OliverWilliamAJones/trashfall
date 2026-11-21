@@ -55,7 +55,7 @@ class StoryGuiTest {
                 screen.advancePresentation(1);screen.render();assertFalse(screen.isStoryActive());assertFalse(game.getProfile().story().pendingEnding());assertEquals(records,game.getHighScores().size());assertTrue(labels().stream().anyMatch(s->s.contains("City Streets cleared")));capture("learning-after-ending");
                 for(String theme:List.of("hospital","school","mall","beach","city"))for(int clean:new int[]{0,1,4}){
                     var canvas=new Canvas(1040,585);SceneScenery.paint(canvas.getGraphicsContext2D(),1040,585,theme,assets,clean);screen.setCenter(new javafx.scene.layout.StackPane(canvas));layout();capture("ground-"+theme+"-"+clean);
-                    assertEquals(10,SlimeLayout.world(theme).size());assertEquals(0,Corruption.visibility(4,3));
+                    assertEquals(16,SceneScenery.litter(theme).size());
                 }
                 return null;
             }finally{controller.stop();stage.close();}

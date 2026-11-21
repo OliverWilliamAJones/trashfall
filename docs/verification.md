@@ -196,3 +196,7 @@ See [implementation, focused checks, captures and limitations](story-and-audio.m
 ## 1.2.2 Creeping Slime, Recap and input
 
 [Current implementation/captions](creeping-slime.md) record sprite validation, tint/cleanup endpoints, root/crop checks, responsive cards, shared Escape and immediate input. All 287 protected baseline hashes match. Real profiles remain unopened; all test paths are disposable. Final clean package/ZIP identity and native smoke limitations are in generated dist/creeping-slime-release-verification.txt.
+
+## 1.2.3 original scenery
+
+See [removal record and preservation inventory](remove-corruption.md). Current screenshots and final test/build/ZIP evidence supersede environmental-corruption assertions in historical sections above. Recap, Escape and immediate story input remain covered.

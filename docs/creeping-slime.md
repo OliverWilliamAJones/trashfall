@@ -1,5 +1,7 @@
 # Creeping Slime, Recap and input — 1.2.2
 
+Historical implementation record. Environmental corruption was removed in 1.2.3; see [current scenery](remove-corruption.md). Other approved behavior remains.
+
 Started clean at 8e59eb4 (1.2.1). Branch: feature/creeping-slime; checkpoint: feature/checkpoint-1-2-1. Final source/build/ZIP identity and native smoke results are recorded after packaging in `dist/creeping-slime-release-verification.txt`.
 
 ## Visual changes
