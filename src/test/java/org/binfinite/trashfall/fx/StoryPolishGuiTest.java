@@ -74,7 +74,7 @@ class StoryPolishGuiTest {
         }
     }
     var cues=new ArrayList<String>();var audio=new org.binfinite.trashfall.audio.AudioService(){public void play(String id){cues.add(id);}public void stopAll(){}public void configure(org.binfinite.trashfall.audio.AudioPreferences value){}public void close(){}};
-    var ending=director.begin("ending",true,()->{});var finaleView=new StoryView(ending,assets,audio,Runnable::run);var finaleScene=new Scene(finaleView,884,661);finaleScene.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());stage.setScene(finaleScene);finaleView.applyCss();finaleView.layout();ending.skip();finaleView.advance(0);
+    var ending=director.begin("ending",true,()->{});var finaleView=new StoryView(ending,assets,audio,Runnable::run);var finaleScene=new Scene(finaleView,884,661);finaleScene.getStylesheets().add(getClass().getResource("/styles/game.css").toExternalForm());stage.setScene(finaleScene);finaleView.applyCss();finaleView.layout();ending.skip();finaleView.advance(0);assertEquals(0xff081b29,finaleView.snapshot(null,null).getPixelReader().getArgb(1,660),"Snapshot gaps stay navy, never white during the wipe");
     finaleView.advance(2.20);assertEquals(0,Collections.frequency(cues,"monster-defeat"));finaleView.advance(.02);assertEquals(1,Collections.frequency(cues,"monster-defeat"));finaleView.advance(0);finaleView.resize(1040,780);finaleView.layout();assertEquals(1,Collections.frequency(cues,"monster-defeat"));
     stage.setScene(scene);screen.resize(884,661);layout();
     game.showLevelSelection();screen.render();layout();screen.lookupAll(".environment-card").stream().filter(n->n.getAccessibleText().startsWith("Level 2 ·")).map(n->(Button)n).findFirst().orElseThrow().fire();layout();

@@ -64,7 +64,10 @@ final class StoryView extends StackPane {
             audio.stopAll();portrait.hideActor=true;portrait.draw();ordinary.applyCss();ordinary.layout();
             double size=portrait.size();var point=sceneToLocal(portrait.localToScene((portrait.getWidth()-size)/2,(portrait.getHeight()-size)/2));
             initialX=point.getX()/Math.max(1,getWidth());initialY=point.getY()/Math.max(1,getHeight());initialSize=size/Math.max(1,getHeight());
-            if(ordinary.getWidth()>0 && ordinary.getHeight()>0)departing=ordinary.snapshot(null,null);
+            if(ordinary.getWidth()>0 && ordinary.getHeight()>0){
+                var capture=new javafx.scene.SnapshotParameters();capture.setFill(Color.web("#081b29"));
+                departing=ordinary.snapshot(capture,null);
+            }
             ordinary.setVisible(false);ordinary.setManaged(false);finale.setVisible(true);defeat=true;
         }
         if(s.defeat()){
