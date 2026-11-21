@@ -222,6 +222,11 @@ public final class GameEngine {
         if(repository!=null)try {repository.save(profile);}catch(IOException | SecurityException failure){warn("Tutorial reminder could not be saved. It may appear again next launch.");}
         return true;
     }
+    /** Presentation-only discovery; these operations cannot award clears or points. */
+    void updateStory(StoryProgress story) {
+        var next=profile.withStory(story);if(next.equals(profile))return;profile=next;
+        if(repository!=null)try {repository.save(profile);}catch(IOException | SecurityException failure){warn("Story progress could not be saved. It remains available this session.");}
+    }
     public List<LevelConfig> getLevels() { return levels; }
     public void showLevelSelection() { if (state == GameState.READY) state = GameState.LEVEL_SELECTION; }
     public void showHelp() { if (state == GameState.READY) state = GameState.HELP; }

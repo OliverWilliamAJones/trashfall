@@ -1,0 +1,4 @@
+Original synthesized TrashFall sound effects
+Generated procedurally with build-audio.cjs, with AI assistance, 21 November 2026.
+To the extent any rights exist in these original sound files, they are dedicated to the public domain under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+No recorded speech or third-party music was sampled. Kenney alternatives have their own preserved CC0 license in sources/kenney-License.txt.
