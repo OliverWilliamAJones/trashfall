@@ -38,7 +38,11 @@ final class StoryView extends StackPane {
         words.setMinHeight(USE_PREF_SIZE);words.setMaxWidth(Double.MAX_VALUE);var bottom=new StackPane(box);bottom.setPadding(new Insets(12));ordinary.setBottom(bottom);ordinary.setCenter(portrait);
         finale.setManaged(false);finale.setMouseTransparent(true);finale.setVisible(false);getChildren().addAll(ordinary,finale);
         addEventFilter(MouseEvent.MOUSE_CLICKED,e->{
-            if(e.getButton()!=MouseButton.PRIMARY || !e.isStillSincePress() || e.getClickCount()!=1 || interactive(e.getTarget()))return;
+            // Button actions fire on release. Previous may become disabled before JavaFX
+            // repicks MOUSE_CLICKED, so protect its bounds as well as the target ancestry.
+            boolean onControl=previous.localToScene(previous.getBoundsInLocal()).contains(e.getSceneX(),e.getSceneY())
+                || skip.localToScene(skip.getBoundsInLocal()).contains(e.getSceneX(),e.getSceneY());
+            if(e.getButton()!=MouseButton.PRIMARY || !e.isStillSincePress() || e.getClickCount()!=1 || interactive(e.getTarget()) || onControl)return;
             e.consume();actions.accept(()->{session.next();refresh();});
         });
         audio.stopAll();audio.play("monster-enter");setFocusTraversable(true);refresh();

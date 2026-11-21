@@ -31,7 +31,12 @@ class StoryPolishGuiTest {
     screen.advancePresentation(.3);mouse(words,MouseButton.PRIMARY,2,true);assertEquals(1,screen.storySnapshot().orElseThrow().line());
     mouse(words,MouseButton.SECONDARY,1,true);mouse(words,MouseButton.PRIMARY,1,false);assertEquals(1,screen.storySnapshot().orElseThrow().line());
     mouse(screen.lookup("#story-view"),MouseButton.PRIMARY,1,true);assertEquals(2,screen.storySnapshot().orElseThrow().line());screen.advancePresentation(.3);previous.fire();assertEquals(1,screen.storySnapshot().orElseThrow().line());assertEquals(screen.storySnapshot().orElseThrow().fullText(),screen.storySnapshot().orElseThrow().text());
-    screen.advancePresentation(.3);screen.requestFocus();key(screen,KeyCode.ENTER,true);assertEquals(2,screen.storySnapshot().orElseThrow().line());screen.advancePresentation(.3);previous.requestFocus();key(previous,KeyCode.ENTER,true);assertEquals(1,screen.storySnapshot().orElseThrow().line());
+    screen.advancePresentation(.3);
+    // Real JavaFX repicks the click after Previous disables itself on the first line.
+    var prevPoint=previous.localToScene(previous.getWidth()/2,previous.getHeight()/2);var storyNode=screen.lookup("#story-view");var localPoint=storyNode.sceneToLocal(prevPoint);
+    storyNode.fireEvent(new MouseEvent(MouseEvent.MOUSE_CLICKED,localPoint.getX(),localPoint.getY(),prevPoint.getX(),prevPoint.getY(),MouseButton.PRIMARY,1,false,false,false,false,false,false,false,false,false,true,new PickResult(storyNode,localPoint.getX(),localPoint.getY())));
+    assertEquals(1,screen.storySnapshot().orElseThrow().line(),"Retargeted disabled-Previous click must not advance");
+    screen.requestFocus();key(screen,KeyCode.ENTER,true);assertEquals(2,screen.storySnapshot().orElseThrow().line());screen.advancePresentation(.3);previous.requestFocus();key(previous,KeyCode.ENTER,true);assertEquals(1,screen.storySnapshot().orElseThrow().line());
     screen.requestFocus();screen.advancePresentation(.3);key(screen,KeyCode.ENTER,true);assertEquals(2,screen.storySnapshot().orElseThrow().line());
     mouse(previous,MouseButton.PRIMARY,1,true);assertEquals(2,screen.storySnapshot().orElseThrow().line());screen.advancePresentation(.3);previous.requestFocus();key(previous,KeyCode.SPACE,false);assertEquals(2,screen.storySnapshot().orElseThrow().line());keyRelease(previous,KeyCode.SPACE);assertEquals(1,screen.storySnapshot().orElseThrow().line());
     screen.storySkip();screen.render();assertEquals(GameState.LEVEL_SELECTION,game.getState());assertTrue(game.getActiveItem().isEmpty());
