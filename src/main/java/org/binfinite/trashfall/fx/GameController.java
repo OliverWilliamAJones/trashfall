@@ -50,7 +50,12 @@ public final class GameController {
     private void pressed(KeyEvent event) {
         KeyCode key = event.getCode();
         if(screen.isStoryActive() && (CONTROLS.contains(key)||key==KeyCode.ENTER)) {
-            event.consume();if(keys.press(key) && focused){if(key==KeyCode.SPACE || key==KeyCode.ENTER)screen.storyNext();else if(key==KeyCode.ESCAPE)screen.storySkip();refresh();}return;
+            boolean fresh=keys.press(key);
+            if((key==KeyCode.SPACE || key==KeyCode.ENTER) && StoryView.interactive(screen.getScene().getFocusOwner()) && fresh){
+                if(key==KeyCode.ENTER && screen.getScene().getFocusOwner() instanceof javafx.scene.control.ButtonBase button){event.consume();button.fire();}
+                return;
+            }
+            event.consume();if(fresh && focused){if(key==KeyCode.SPACE || key==KeyCode.ENTER)perform(screen::storyNext);else if(key==KeyCode.ESCAPE)perform(screen::storySkip);refresh();}return;
         }
         if (!CONTROLS.contains(key)) return;
         boolean fresh = keys.press(key);

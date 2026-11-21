@@ -53,3 +53,7 @@ Distribute the whole folder and retain `runtime/legal` notices. `build-info.txt`
 Progress format 3 reads v1/v2 and adds discovery/pending-ending fields. Separate audio preferences survive progress and score resets. Developer files remain isolated. See [schema, lifecycle and limits](story-and-audio.md). For isolated GUI/package QA set all three system properties: `trashfall.progressFile`, `trashfall.scoresFile`, `trashfall.preferencesFile`. Developer mode prefixes each injected filename with `dev-`.
 
 Focused GUI suites are enabled individually: `trashfall.storyGuiTests`, `trashfall.soundSettingsGuiTests`, `trashfall.cleanupRenderingTests`, `trashfall.readabilityGuiTests`, `trashfall.effectVisualTests`. Use separate forks when running multiple JavaFX suites (`-DreuseForks=false`). A normal package build runs the full non-GUI regression; it does not enable these windows. The runtime includes `java.desktop` explicitly for standard Java sampled sound; no JavaFX media module is needed.
+
+## 1.2.1 presentation checks
+
+The new focused suite is `StoryPolishGuiTest`, enabled with `-Dtrashfall.storyPolishGuiTests=true`. Existing `StoryGuiTest` uses Previous and the4.6s finale. Separate JavaFX forks remain required when combining suites. All packaged smoke paths must override progress, scores and preferences; never run reset tests against real profiles. See [current implementation evidence](story-ui-polish.md).

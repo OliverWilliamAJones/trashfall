@@ -417,7 +417,7 @@ class GuiSmokeTest {
             tutorial.ifPresent(b->{assertTrue(game.getActiveItem().isEmpty());b.fire();screen.render();});
         }
     }
-    private void finishStory(){if(screen.isStoryActive()){assertTrue(game.getActiveItem().isEmpty());screen.storySkip();screen.advancePresentation(1.3);screen.render();}}
+    private void finishStory(){if(screen.isStoryActive()){assertTrue(game.getActiveItem().isEmpty());screen.storySkip();screen.advancePresentation(4.6);screen.render();}}
     private Button findButton(String text) {
         screen.applyCss();screen.layout();
         return screen.lookupAll(".button").stream().filter(node -> node instanceof Button b && b.getText().equals(text))
@@ -432,7 +432,7 @@ class GuiSmokeTest {
             var boardBounds = board.localToScene(board.getBoundsInLocal());
             var hudBounds = hud.localToScene(hud.getBoundsInLocal());
             assertTrue(hudBounds.getMinX() > boardBounds.getMaxX(), "HUD stays to the right");
-            assertEquals(screen.getWidth()<1000 || screen.getHeight()<720 ? 244 : 280, hudBounds.getWidth(), .1, "HUD stays readable at every size");
+            assertEquals(screen.getWidth()<1124 ? 180 : screen.getHeight()<784 ? 244 : 280, hudBounds.getWidth(), .1, "Permanent actor gutter uses the responsive sidebar width");
             assertTrue(hudBounds.getMaxY() <= screen.getHeight(), "HUD stays inside the window");
             assertTrue(boardBounds.getWidth() <= 890, "Wide windows add scenery, not oversized lanes");
             var floating=screen.lookup(".floating-item-name");
@@ -457,7 +457,7 @@ class GuiSmokeTest {
             for (Node node : screen.lookupAll(".gameplay-hud .label")) {
                 var label = (javafx.scene.control.Label) node;
                 var rendered = label.lookupAll(".text").stream().filter(n -> n.getParent()==label).map(n -> (javafx.scene.text.Text)n).findFirst().orElseThrow();
-                if (rendered != null) assertEquals(label.getText(), rendered.getText(), "HUD label must not truncate: " + label.getText());
+                if (rendered != null) assertEquals(label.getText(), rendered.getText(), "HUD label must not truncate: " + label.getText()+" width="+label.getWidth()+" font="+label.getFont().getSize()+" parent="+label.getParent().getLayoutBounds());
             }
         }
         for(Node node:screen.lookupAll(".environment-card .card-heading")) {

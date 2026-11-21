@@ -37,7 +37,7 @@ class StoryTest {
         var game=new GameEngine();var director=new StoryDirector(game);game.updateStory(new StoryProgress(true,false,Set.of()));
         var seen=new ArrayList<String>();var done=new AtomicInteger();var scene=StoryCatalog.scene("ending");
         var session=new StorySession(scene,scene.lines(),seen::add,done::incrementAndGet);
-        assertEquals(List.of("ending-1"),seen);session.skip();assertTrue(session.snapshot().defeat());session.update(.5);assertEquals(0,done.get());session.update(.8);session.update(100);session.next();assertEquals(1,done.get());assertEquals(List.of("ending-1"),seen);
+        assertEquals(List.of("ending-1"),seen);session.skip();assertTrue(session.snapshot().defeat());session.update(.5);assertEquals(0,done.get());session.update(4.1);session.update(100);session.next();assertEquals(1,done.get());assertEquals(List.of("ending-1"),seen);
         var profile=new ProgressProfile(4).complete(5);game.updateStory(StoryProgress.fresh());
         assertTrue(profile.story().pendingEnding());assertFalse(profile.withStory(profile.story().ending(false)).story().pendingEnding());
     }

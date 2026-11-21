@@ -274,14 +274,18 @@
 .scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-background-color: #b6e7df; }
 .scroll-bar:focused { -fx-border-color: #c8fff0; }
 .scroll-pane > .corner { -fx-background-color: #0a1c2b; }
-.scroll-pane:focused { -fx-border-color: #6ebcab; }
+/* Informational viewports retain static geometry; controls keep their own focus paint. */
+.scroll-pane, .scroll-pane:focused {
+ -fx-focus-color: transparent; -fx-faint-focus-color: transparent;
+ -fx-background-color: transparent; -fx-background-insets: 0; -fx-border-color: transparent; -fx-border-width: 0;
+}
 .safety-strip { -fx-background-color: #303b41; -fx-border-color: #c6a96f; -fx-border-width: 0 0 0 3; -fx-padding: 12; }
 .review-lesson .paragraph { -fx-font-size: 20px; -fx-line-spacing: 3; }
 .review-lesson .card-heading { -fx-font-size: 26px; }
 .menu-page .tab-pane { -fx-tab-min-height: 40px; }
 .menu-page .tab-pane > .tab-content-area { -fx-padding: 8 0 0 0; }
 .menu-page .environment-card .card-heading { -fx-pref-height: -1; -fx-max-height: infinity; }
-.story-words { -fx-font-size: 26px; -fx-line-spacing: 4; -fx-text-fill: #f2f3df; }
+.story-words { -fx-font-size: 34px; -fx-line-spacing: 4; -fx-text-fill: #f2f3df; }
 .story-view .card-heading { -fx-font-size: 28px; -fx-text-fill: #bcff32; }
 .story-view .learning-card { -fx-padding: 20; }
 .check-box { -fx-text-fill: #e8f2ec; -fx-font-family: "Jersey 20"; -fx-font-size: 20px; }
@@ -291,3 +295,28 @@
 .slider .thumb { -fx-background-color: #7fdab9; -fx-background-radius: 0; }
 .slider:focused .thumb { -fx-border-color: white; -fx-border-width: 2; }
 .slider .axis { -fx-tick-label-fill: #c4e0e8; -fx-tick-label-font-family: "Jersey 20"; -fx-tick-label-font-size: 16px; }
+
+.story-view:compact .story-words { -fx-font-size: 28px; }
+.story-view .story-position { -fx-font-size: 17px; -fx-text-alignment: right; }
+.settings-panel { -fx-padding: 22; }
+.settings-section { -fx-padding: 14; -fx-spacing: 10; -fx-background-color: #0c2030; }
+.settings-section .paragraph { -fx-font-size: 20px; }
+.settings-footer { -fx-padding: 10 0 0 0; }
+.gameplay-hud:narrow { -fx-padding: 8; }
+.gameplay-hud:narrow .label { -fx-font-size: 15px; }
+.gameplay-hud:narrow .hud-number { -fx-font-size: 26px; }
+.gameplay-hud:narrow .hud-setting { -fx-font-size: 21px; }
+.gameplay-hud:narrow .hud-pause { -fx-font-size: 14px; -fx-padding: 6; }
+
+/* Restore inherited focus tokens for actionable descendants of informational scrollers. */
+.scroll-pane .button, .scroll-pane .hyperlink, .scroll-pane .check-box,
+.scroll-pane .slider, .scroll-pane .scroll-bar, .scroll-pane .tab-pane, .scroll-pane .combo-box {
+ -fx-focus-color: #6ebcab; -fx-faint-focus-color: #6ebcab33;
+}
+.gameplay-hud:narrow .effect-row { -fx-padding: 4; -fx-spacing: 4; }
+.gameplay-hud:narrow .effect-name { -fx-font-size: 14px; }
+.scroll-pane { -fx-focus-traversable: true; }
+
+.gameplay-hud:narrow .effect-value { -fx-min-width: 26px; -fx-font-size: 14px; }
+
+.story-view { -fx-background-color: #081b29; }

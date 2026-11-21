@@ -48,3 +48,7 @@ The approved pack supplies original dialogue, AI-assisted character/corruption a
 ## Human playtest
 
 Use a disposable developer profile. Check first intro/partial Recap, story→tutorial→game, Retry and Continue; clear City to inspect cleanup→ending→defeat→cards; interrupt/reopen a pending ending. Check both cameos while paused and at narrow size, all five dirty/clean scenes, muted play, Test Sound/volume, and ordinary keyboard control after leaving every new screen. Try the full folder on school hardware before distribution.
+
+## Subsequent presentation revision
+
+Version1.2.1 supersedes the Next button, small cameos,1.3s defeat and floor-only influence described above. See [current story/UI rules](story-ui-polish.md); save schema/audio exports remain unchanged.

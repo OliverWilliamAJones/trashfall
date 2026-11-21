@@ -26,6 +26,7 @@ public final class GameScreen extends BorderPane {
     public java.util.Optional<org.binfinite.trashfall.engine.StorySession.Snapshot> storySnapshot(){return story==null?java.util.Optional.empty():java.util.Optional.of(story.snapshot());}
     public boolean isStoryActive(){return story!=null;}
     public void storyNext(){if(story!=null){story.next();if(storyView!=null)storyView.advance(0);}}
+    public void storyPrevious(){if(story!=null){story.previous();if(storyView!=null)storyView.advance(0);}}
     public void storySkip(){if(story!=null){story.skip();if(storyView!=null)storyView.advance(0);}}
     org.binfinite.trashfall.audio.AudioService audioService(){return audio;}
     public void stopAudio(){audio.stopAll();}
@@ -50,6 +51,7 @@ public final class GameScreen extends BorderPane {
     private BorderPane gameplay;
     private StackPane gameplayLayer;
     private StackPane gameplaySurface;
+    private CameoLayer cameo;
     private int viewAttempt = -1;
     private double visualCleanup;
     private CleanupPresentation presentation;
@@ -146,7 +148,7 @@ public final class GameScreen extends BorderPane {
         if (gameplay != null && (displayedState == GameState.RUNNING || displayedState == GameState.CHALLENGE || displayedState == GameState.FEEDBACK
                 || displayedState == GameState.PAUSED || displayedState == GameState.GAME_OVER)) {
             synchronizeScene();
-            hud.setCompact(getWidth()<1000 || getHeight()<720); hud.update(game);
+            hud.update(game);
             rewardToast.refresh(feedbackClock);
             controlHint.setVisible(feedbackClock.current()==null);
             var result = game.getLastResult().orElse(null);
@@ -265,9 +267,12 @@ public final class GameScreen extends BorderPane {
     private void showHelp() { setCenter(menus().help()); }
     private void showPlayfield() {
         gameplay = new BorderPane(); gameplay.getStyleClass().add("playfield");
-        gameplay.setPadding(new Insets(16)); gameplay.setMaxSize(1180, 940);
+        gameplay.setPadding(new Insets(6)); gameplay.setMaxSize(1400, 940);
         scenery = new Scenery(); scenery.setMouseTransparent(true);
-        gameplaySurface = new StackPane(scenery, gameplay);
+        cameo=new CameoLayer();
+        gameplaySurface = new StackPane(scenery, gameplay,cameo){
+            @Override protected void layoutChildren(){super.layoutChildren();gameplay.layout();cameo.draw();}
+        };
         gameplayLayer = new StackPane(gameplaySurface);
         gameplayLayer.getStyleClass().add("arcade-session");
         hud = new GameplayHud(button("Pause / Esc", game::pause, false), assets);
@@ -292,9 +297,19 @@ public final class GameScreen extends BorderPane {
         VBox noticeSlot=new VBox(rewardSlot,challengeStatus);noticeSlot.setMinHeight(80);noticeSlot.setPrefHeight(80);noticeSlot.setMaxHeight(80);
         VBox footer = new VBox(2, feedback, controls, noticeSlot);
         footer.getStyleClass().add("gameplay-footer"); footer.setAlignment(Pos.CENTER);
-        VBox left = new VBox(6, board, footer); left.setMinWidth(0);
+        Region actorHeadroom=new Region();actorHeadroom.setMinHeight(48);actorHeadroom.setPrefHeight(48);actorHeadroom.setMaxHeight(48);
+        VBox left = new VBox(6, actorHeadroom, board, footer); left.setMinWidth(0);
         HBox.setHgrow(left, Priority.ALWAYS);
-        HBox assembly = new HBox(14, left, hud); assembly.getStyleClass().add("gameplay-assembly");
+        Pane assembly=new Pane(left,hud){
+            @Override protected void layoutChildren(){
+                double w=getWidth(),h=getHeight();boolean narrow=w<1060;
+                hud.setCompact(narrow || h<720);hud.setNarrow(narrow);hud.applyCss();
+                double sidebar=hud.prefWidth(-1),gutter=Math.min(240,Math.max(0,w-500-sidebar-16));
+                double boardWidth=w-gutter-sidebar-16;
+                left.resizeRelocate(gutter,0,boardWidth,h);left.layout();
+                hud.resizeRelocate(w-sidebar,0,sidebar,Math.min(h,hud.prefHeight(sidebar)));hud.layout();
+            }
+        };assembly.getStyleClass().add("gameplay-assembly");
         gameplay.setCenter(assembly);
     }
     private void showReview() {
@@ -384,6 +399,30 @@ public final class GameScreen extends BorderPane {
         }
     }
 
+    /** Unclipped scenery-space sibling: only its drawing reads animation state. */
+    private final class CameoLayer extends Pane {
+        private final Canvas canvas=new Canvas();
+        CameoLayer(){canvas.setManaged(false);setMinSize(0,0);setMouseTransparent(true);setId("showman-overlay");getChildren().add(canvas);}
+        @Override protected void layoutChildren(){draw();}
+        void draw(){
+            double w=getWidth(),h=getHeight();if(w<=0 || h<=0)return;
+            canvas.setWidth(w);canvas.setHeight(h);var g=canvas.getGraphicsContext2D();g.clearRect(0,0,w,h);
+            if(board==null || board.getScene()==null)return;
+            var animation=game.getChallengeSnapshot().flatMap(ChallengeSnapshot::animation).orElse(null);if(animation==null)return;
+            var b=sceneToLocal(board.localToScene(board.getLayoutBounds()));
+            var rect=new javafx.geometry.Rectangle2D(b.getMinX(),b.getMinY(),b.getWidth(),b.getHeight());
+            double lineY=10+.4*Math.max(0,b.getHeight()-214-122);
+            var box=ShowmanCameo.placement(rect,w,h,animation.type(),lineY);
+            String frame=ShowmanFrames.challenge(animation.type(),animation.restoring(),animation.fraction());
+            assets.image(ShowmanFrames.path(frame)).ifPresent(im->{
+                g.save();g.setImageSmoothing(false);
+                if(animation.type()==ChallengeType.MUTATION){g.translate(box.getMinX()+box.getWidth(),box.getMinY());g.scale(-1,1);g.drawImage(im,0,0,box.getWidth(),box.getHeight());}
+                else g.drawImage(im,box.getMinX(),box.getMinY(),box.getWidth(),box.getHeight());
+                g.restore();
+            });
+        }
+    }
+
     /** Pixels are derived from normalized engine coordinates only in this visual component. */
     private final class Board extends Pane {
         private final Canvas canvas = new Canvas();
@@ -466,13 +505,7 @@ public final class GameScreen extends BorderPane {
             double binSize=challenge!=null && challenge.animation().filter(a->a.type()==ChallengeType.SHUFFLE).isPresent()
                 ?144-48*Math.sin(Math.PI*challenge.animation().orElseThrow().fraction()):144;
             for(int i=0;i<4;i++) if(binArt[i]!=null) AssetManager.fitSprite(binArt[i],laneWidth-18,binSize);
-            if(challenge!=null && challenge.animation().isPresent()) {
-                var animation=challenge.animation().orElseThrow();var occupied=new java.util.ArrayList<javafx.geometry.Rectangle2D>();
-                for(int i=0;i<4;i++)if(binArt[i]!=null){double bw=binArt[i].getFitWidth(),bh=binArt[i].getFitHeight();occupied.add(new javafx.geometry.Rectangle2D((i+.5)*laneWidth+binLabels[i].getTranslateX()-bw/2,height-214+144-bh+binLabels[i].getTranslateY(),bw,bh));}
-                var box=ShowmanCameo.placement(width,animation.type()==ChallengeType.MUTATION,occupied);
-                String frame=ShowmanFrames.challenge(animation.type(),animation.restoring(),animation.fraction());
-                assets.image(ShowmanFrames.path(frame)).ifPresent(im->{g.setImageSmoothing(false);g.drawImage(im,box.getMinX(),box.getMinY(),box.getWidth(),box.getHeight());});
-            }
+            if(cameo!=null)cameo.draw();
             itemView.setVisible(item!=null);
             double fallingHeight=Math.max(0,bins.getLayoutY());
             if (item == null) { itemView.showMutationCue(false); for(var label:binLabels)label.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("selected"),false); effects.draw(width,fallingHeight,null,null);return; }

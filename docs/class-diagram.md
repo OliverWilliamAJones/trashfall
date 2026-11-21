@@ -527,4 +527,9 @@ classDiagram
     AudioPreferencesRepository ..> AudioPreferences
     ShowmanCameo --> ShowmanFrames
     SceneScenery ..> Corruption
+    class StoryFinale {
+        +at(double seconds) Snapshot
+    }
+    StorySession ..> StoryFinale
+    StoryView ..> StoryFinale
 ```

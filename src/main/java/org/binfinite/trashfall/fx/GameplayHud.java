@@ -19,6 +19,9 @@ final class GameplayHud extends VBox {
     private final java.util.List<HBox> metrics = new java.util.ArrayList<>();
     private HBox top;
     private boolean compact = false;
+    private boolean narrow;
+    private final Button pauseButton;
+    private javafx.scene.Node pauseGraphic;
     private int shownHp = -1;
     private final AssetManager assets;
     private final Label score = text("", "hud-number");
@@ -34,7 +37,7 @@ final class GameplayHud extends VBox {
 
     GameplayHud(Button pause, AssetManager assets) {
         super(4);
-        this.assets=assets;
+        this.assets=assets;this.pauseButton=pause;
         getStyleClass().add("gameplay-hud");
         setMinWidth(244); setPrefWidth(244); setMaxWidth(244);
         setMaxHeight(USE_PREF_SIZE);
@@ -45,7 +48,7 @@ final class GameplayHud extends VBox {
         }
         VBox health = new VBox(2, indicators, hp);
         pause.setText("Pause"); pause.setAccessibleText("Pause / Escape");
-        pause.setGraphic(assets.icon("pause", "Ⅱ"));
+        pauseGraphic=assets.icon("pause", "Ⅱ");pause.setGraphic(pauseGraphic);
         pause.getStyleClass().add("hud-pause");
         Region gap = new Region(); HBox.setHgrow(gap, Priority.ALWAYS);
         top = new HBox(4, health, gap, pause); top.setAlignment(Pos.CENTER);
@@ -115,20 +118,27 @@ final class GameplayHud extends VBox {
     }
 
     void setCompact(boolean value) {
-        if(compact==value && getPrefWidth()==(value ? 244 : 280))return;
+        if(compact==value && getPrefWidth()==(narrow?180:value?244:280))return;
         compact=value;
         pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("compact"),value);
-        double width=value ? 244 : 280;setMinWidth(width);setPrefWidth(width);setMaxWidth(width);
+        double width=narrow?180:value?244:280;setMinWidth(width);setPrefWidth(width);setMaxWidth(width);
         setSpacing(value ? 4 : 6);
         double topHeight=value ? 44 : 50;top.setMinHeight(topHeight);top.setPrefHeight(topHeight);top.setMaxHeight(topHeight);
         for(HBox row:metrics){double h=value ? 38 : 46;row.setMinHeight(h);row.setPrefHeight(h);row.setMaxHeight(h);}
         for(HBox row:effectRows.values()){double h=value ? 36 : 44;row.setMinHeight(h);row.setPrefHeight(h);row.setMaxHeight(h);}
         double nextHeight=48;nextReward.setMinHeight(nextHeight);nextReward.setPrefHeight(nextHeight);nextReward.setMaxHeight(nextHeight);
     }
+    void setNarrow(boolean value){
+        if(narrow==value && getPrefWidth()==(value?180:compact?244:280))return;
+        narrow=value;pauseButton.setGraphic(value?null:pauseGraphic);pauseButton.setMinWidth(value?64:USE_COMPUTED_SIZE);pauseButton.setPrefWidth(value?64:USE_COMPUTED_SIZE);pauseButton.setMaxWidth(value?64:USE_COMPUTED_SIZE);pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("narrow"),value);
+        double width=value?180:compact?244:280;setMinWidth(width);setPrefWidth(width);setMaxWidth(width);
+        for(var row:effectRows.values())if(row.getChildren().getFirst() instanceof javafx.scene.image.ImageView icon){icon.setFitWidth(value?24:32);icon.setFitHeight(value?24:32);}
+        for(var heart:hearts){heart.setWidth(value?18:24);heart.setHeight(value?18:24);}shownHp=-1;
+    }
     private void paintHeart(javafx.scene.canvas.Canvas heart,boolean filled) {
         var g=heart.getGraphicsContext2D();g.clearRect(0,0,24,24);g.setImageSmoothing(false);
         assets.image("/assets/ui/arcade/heart-"+(filled?"full":"empty")+".png")
-            .ifPresent(image->g.drawImage(image,0,0,24,24));
+            .ifPresent(image->g.drawImage(image,0,0,heart.getWidth(),heart.getHeight()));
     }
 
     private static Label text(String value, String style) {

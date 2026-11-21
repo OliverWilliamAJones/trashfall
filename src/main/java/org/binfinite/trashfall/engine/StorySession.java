@@ -6,7 +6,7 @@ import java.util.function.Consumer;
 
 /** Focus-aware presentation time, not engine physics. No sleeps, callbacks or toolkit dependencies. */
 public final class StorySession {
-    public record Snapshot(String scene,String pose,String text,String fullText,int line,int count,boolean defeat,double defeatFraction,boolean complete) { }
+    public record Snapshot(String scene,String pose,String text,String fullText,int line,int count,boolean defeat,double defeatFraction,boolean complete, StoryFinale.Snapshot finale) { }
     private final StoryCatalog.Scene scene;
     private final List<StoryCatalog.Line> lines;
     private final Consumer<String> encounter;
@@ -20,7 +20,7 @@ public final class StorySession {
     public void update(double seconds){
         if(!Double.isFinite(seconds)||seconds<0)throw new IllegalArgumentException("Invalid story time");
         if(complete)return;clock+=seconds;
-        if(defeat){defeatTime+=seconds;if(defeatTime>=1.3-1e-10)finish();return;}
+        if(defeat){defeatTime+=seconds;if(defeatTime>=StoryFinale.DURATION-1e-10)finish();return;}
         var text=lines.get(line).text();credit+=seconds;
         while(visible<text.length()) {
             double wait=1.0/35+pause;if(credit<wait)break;credit-=wait;char c=text.charAt(visible++);
@@ -34,6 +34,10 @@ public final class StorySession {
         if(line+1==lines.size()){endScene();return;}
         line++;visible=0;credit=0;pause=0;encounter.accept(lines.get(line).id());
     }
+    public void previous(){
+        if(complete || defeat || line==0 || clock-lastPress<.18)return;
+        lastPress=clock;line--;visible=lines.get(line).text().length();credit=0;pause=0;
+    }
     public void skip(){if(!complete && !defeat)endScene();}
     private void endScene(){if(scene.id().equals("ending")){defeat=true;defeatTime=0;}else finish();}
     private void finish(){if(complete)return;complete=true;done.run();}
@@ -41,6 +45,6 @@ public final class StorySession {
         var current=lines.get(line);String pose=current.pose();
         // Only the welcoming face has a compatible blink. Four active seconds between blinks.
         if(pose.equals("story-welcome") && clock%4>=3.88)pose="story-blink";
-        return new Snapshot(scene.id(),pose,current.text().substring(0,visible),current.text(),line+1,lines.size(),defeat,Math.min(1,defeatTime/1.3),complete);
+        return new Snapshot(scene.id(),pose,current.text().substring(0,visible),current.text(),line+1,lines.size(),defeat,Math.min(1,defeatTime/StoryFinale.DURATION),complete,StoryFinale.at(defeatTime));
     }
 }

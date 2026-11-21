@@ -188,3 +188,7 @@ See [copy/font/layout decisions, focused checks and limitations](readability-pol
 ## Story and sound — 1.2.0
 
 See [implementation, focused checks, captures and limitations](story-and-audio.md). Existing story-aware GUI fixtures retain input/scoring/save checks. All protected artwork, lessons, challenge scheduler, power-up rules and FreshKeys are hash-checked against the pre-edit baseline. Real saves are hashed read-only, never reset/seeded. Final clean regression and packaged resource/audio/ZIP identity are recorded in generated `dist/story-release-verification.txt`, separate from the source commit so final build identity remains clean.
+
+## 1.2.1 story/UI polish
+
+[Current evidence and captures](story-ui-polish.md) record targeted tests, real-window renders, input/focus checks, actual opaque actor bounds and all cleanup stages. Final normal regression/package identity and any native interaction limitations are recorded in generated dist/story-polish-release-verification.txt. Real saves are not used for QA.

@@ -129,6 +129,6 @@ class AreaSettingsGuiTest {
         try{var folder=Path.of("target","area-settings-gui");Files.createDirectories(folder);javax.imageio.ImageIO.write(png,"png",folder.resolve(name+".png").toFile());}catch(Exception e){throw new AssertionError(e);}
     }
     private void fx(Runnable action) throws Exception {var task=new FutureTask<Void>(action,null);Platform.runLater(task);task.get(45,TimeUnit.SECONDS);}
-    private void finishStory(){if(screen.isStoryActive()){assertTrue(game.getActiveItem().isEmpty());screen.storySkip();screen.advancePresentation(1.3);screen.render();}}
+    private void finishStory(){if(screen.isStoryActive()){assertTrue(game.getActiveItem().isEmpty());screen.storySkip();screen.advancePresentation(4.6);screen.render();}}
 
 }
