@@ -1,0 +1,242 @@
+{
+  "title": "TrashFall correct-sort confetti",
+  "generatedWith": "Built-in image generation; grid export, hard-alpha and palette normalization with Sharp",
+  "palette": [
+    "#0d2638",
+    "#3fb99e",
+    "#66d5ff",
+    "#ff6574",
+    "#f2c65e",
+    "#f8f3d8"
+  ],
+  "durationSeconds": 0.48,
+  "binPulseSeconds": 0.16,
+  "particleCount": 14,
+  "maxSimultaneousBursts": 4,
+  "sprites": [
+    {
+      "id": "confetti-mint-diagonal",
+      "file": "sprites/confetti-mint-diagonal.png",
+      "kind": "particle",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 29,
+      "sha256": "7839e2b2d3e7e45ea0b3498d26a1fbfa463e99d423d643790c9ad558f22e083d"
+    },
+    {
+      "id": "confetti-coral-tab",
+      "file": "sprites/confetti-coral-tab.png",
+      "kind": "particle",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 31,
+      "sha256": "0b8a3223578215c4ebedcbe816c593ee678dcc1959b0247cb92c3c86238d934d"
+    },
+    {
+      "id": "confetti-cyan-tab",
+      "file": "sprites/confetti-cyan-tab.png",
+      "kind": "particle",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 23,
+      "sha256": "1cb154e50272f6c3cf71ac4e2a837108b7b5358b4064546fa9deb6db9668d8bd"
+    },
+    {
+      "id": "confetti-gold-diamond",
+      "file": "sprites/confetti-gold-diamond.png",
+      "kind": "particle",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 35,
+      "sha256": "aa6cce419596a230da01f766cf809f58cb0ac4e171f8e2a2dafd28248ccb4b9b"
+    },
+    {
+      "id": "confetti-coral-fold",
+      "file": "sprites/confetti-coral-fold.png",
+      "kind": "particle",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 36,
+      "sha256": "ead6fbb9166b391004b2ad7f8714611e135527731620e3383d91941c95645546"
+    },
+    {
+      "id": "confetti-cyan-zigzag",
+      "file": "sprites/confetti-cyan-zigzag.png",
+      "kind": "particle",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 32,
+      "sha256": "0700d83b0e3e0d58a1fbc29193751d8738d234d5e776b38c71b0a61c86555ca1"
+    },
+    {
+      "id": "confetti-mint-square",
+      "file": "sprites/confetti-mint-square.png",
+      "kind": "particle",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 43,
+      "sha256": "d91098642df5b38897ecb18b108d9cc45e4d99efd58418734e89bdb7e7f9c728"
+    },
+    {
+      "id": "confetti-gold-zigzag",
+      "file": "sprites/confetti-gold-zigzag.png",
+      "kind": "particle",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 29,
+      "sha256": "b485db5c914fee9078df2b6314b5a3a44d095254bca622082365c42153f5e47c"
+    },
+    {
+      "id": "confetti-cyan-diamond",
+      "file": "sprites/confetti-cyan-diamond.png",
+      "kind": "particle",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 34,
+      "sha256": "1d121dd7536a9b418899e74d9b87f593270e499daeee07150b036b24d8a34c4e"
+    },
+    {
+      "id": "confetti-gold-tab",
+      "file": "sprites/confetti-gold-tab.png",
+      "kind": "particle",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 34,
+      "sha256": "7c4bcfdbbb4a2b865377afa5b1dbba71b96615ec0d6fdfa5ee10000196e8edd1"
+    },
+    {
+      "id": "confetti-coral-zigzag",
+      "file": "sprites/confetti-coral-zigzag.png",
+      "kind": "particle",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 29,
+      "sha256": "7968d8587ac93d64c8007bf1f3c55032f09d37fb1ee63b490559b47ea6c8d986"
+    },
+    {
+      "id": "confetti-mint-bend",
+      "file": "sprites/confetti-mint-bend.png",
+      "kind": "particle",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 38,
+      "sha256": "89c8e8425f0a29f6f14daa0f7f3e8b9628f8cdc122dd3624661b8a347000d495"
+    },
+    {
+      "id": "sparkle-0",
+      "file": "sprites/sparkle-0.png",
+      "kind": "sparkle-frame",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 1,
+      "sha256": "b0add51a41eb82f377f5ba31d5757d50cea72733abca345bf26f7d0db80b8eb8"
+    },
+    {
+      "id": "sparkle-1",
+      "file": "sprites/sparkle-1.png",
+      "kind": "sparkle-frame",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 9,
+      "sha256": "708f06d431fc55e9caac0b0838884e4b180720a71954ac6fc8fc73b57289eaf1"
+    },
+    {
+      "id": "sparkle-2",
+      "file": "sprites/sparkle-2.png",
+      "kind": "sparkle-frame",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 29,
+      "sha256": "c0de33a309ff47e7692d1c06d67934a359065ef91eee0a41f9d44dcdb5e56ffe"
+    },
+    {
+      "id": "sparkle-3",
+      "file": "sprites/sparkle-3.png",
+      "kind": "sparkle-frame",
+      "width": 32,
+      "height": 32,
+      "logicalGrid": 16,
+      "anchor": [
+        16,
+        16
+      ],
+      "opaqueLogicalPixels": 7,
+      "sha256": "fb6483954c29e58c095d6e69a19f08aab8373805c7951181eae338ca7a3b7933"
+    }
+  ]
+}

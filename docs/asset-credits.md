@@ -65,3 +65,7 @@ The supplied approved pack contains AI-assisted original project character pixel
 ## Environmental artwork removal — 1.2.3
 
 The 24 AI-generated modular Creeping Slime sprites and four earlier ground patches are no longer runtime assets. Their prior provenance and validation remain in [historical 1.2.2 evidence](creeping-slime.md) and audits. All original backgrounds, litter, green Showman character art, other effects, fonts, audio and their credits remain unchanged.
+
+## Correct-sort effects — 1.2.6
+
+The approved TrashFall Correct Sort Confetti v1 pack supplies 16 AI-generated original project sprites: twelve confetti shapes and four sparkle stages. The pack records grid export, hard-alpha and palette normalization with Sharp. Runtime PNGs are copied unchanged, with hashes/dimensions/binary-alpha/logical-grid checks in [asset audit](audits/confetti-assets.json). Only these sprites ship: no source atlas, preview HTML, copied preview scenery/bins/font or authoring files. No new sound or external stock art. Existing licenses and protected artwork remain unchanged.

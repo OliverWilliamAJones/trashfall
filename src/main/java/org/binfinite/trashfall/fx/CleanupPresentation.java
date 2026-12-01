@@ -12,7 +12,7 @@ final class CleanupPresentation extends Pane {
     private final AssetManager assets;
     private final Runnable finished;
     private final boolean preview;
-    private javafx.scene.image.Image lastBoard;
+    private javafx.scene.image.Image lastBoard,settledBoard;
     private javafx.scene.image.WritableImage dirtyScene,cleanScene;
     private int sceneWidth,sceneHeight;
     private double elapsed,wipe,target;
@@ -21,7 +21,12 @@ final class CleanupPresentation extends Pane {
         this.level=level;this.assets=assets;this.finished=finished;this.preview=preview;
         getChildren().add(canvas);setMinHeight(200);
     }
-    void lastBoard(javafx.scene.image.Image image) {lastBoard=image;}
+    /** Same frozen-board frame used to attach the final success tail during handoff. */
+    javafx.geometry.Rectangle2D lastBoardFrame(){
+        double w=getWidth(),h=getHeight(),sw=Math.floor(Math.min(w-24,(h-50)*16/9)),sh=Math.floor(sw*9/16);
+        return new javafx.geometry.Rectangle2D(Math.floor((w-sw)/2),Math.floor((h-sh)/2),Math.max(0,sw),Math.max(0,sh));
+    }
+    void lastBoard(javafx.scene.image.Image image,javafx.scene.image.Image settled) {lastBoard=image;settledBoard=settled;}
     void review(boolean after) {review=true;target=after ? 1 : 0;draw();}
     void advance(double seconds) {
         if(done)return;
@@ -54,12 +59,14 @@ final class CleanupPresentation extends Pane {
         String text=preview ? level.setting()+" · Preview (no records)" : review ? "LEVEL "+level.number()+" · "+level.setting()+" · Before / After" : level.setting()+" cleared!";
         g.fillText(text,Math.max(8,x),Math.max(24,y-18));
         if(!review && lastBoard!=null && elapsed<1.1) {
+            // Two bounded snapshots let the final bin settle without a new timer or live gameplay.
+            var frame=elapsed<CorrectSortEffects.PULSE_SECONDS?lastBoard:settledBoard;
             // Hold final feedback, then remove square blocks of the frozen board/HUD.
             double removed=Math.clamp((elapsed-.35)/.65,0,1);
             for(int row=0;row<12;row++)for(int col=0;col<20;col++)
                 if(((col*7+row*3)%20)/20.0>=removed) {
-                    double sx=col*lastBoard.getWidth()/20, sy=row*lastBoard.getHeight()/12;
-                    g.drawImage(lastBoard,sx,sy,lastBoard.getWidth()/20,lastBoard.getHeight()/12,
+                    double sx=col*frame.getWidth()/20, sy=row*frame.getHeight()/12;
+                    g.drawImage(frame,sx,sy,frame.getWidth()/20,frame.getHeight()/12,
                         x+Math.floor(col*sw/20),y+Math.floor(row*sh/12),Math.min(Math.ceil(sw/20),sw-Math.floor(col*sw/20)),Math.min(Math.ceil(sh/12),sh-Math.floor(row*sh/12)));
                 }
         }

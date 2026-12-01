@@ -65,3 +65,7 @@ The new focused suite is `StoryPolishGuiTest`, enabled with `-Dtrashfall.storyPo
 ## 1.2.4 focused checks
 
 FinalBalanceTest uses simulated time, indexed replacement randomness and temporary score files. FinalBalanceGuiTest is enabled by `-Dtrashfall.finalBalanceGuiTests=true`; use `-DreuseForks=false` alongside GuiSmokeTest, ChallengeGuiTest and EffectVisualGuiTest. It checks six boards and ordinary bin borders across challenge/effect lifecycles. Normal clean verify is supplied once by final packaging. All packaged QA must inject progress, scores AND preferences. See [rules and captures](final-balance.md).
+
+## 1.2.6 correct-sort effects
+
+CorrectSortEffectsTest runs in the normal regression. CorrectSortGuiTest uses `-Dtrashfall.confettiGuiTests=true`; combine GUI suites with `-DreuseForks=false`. Tests use simulated presentation time and in-memory/injected profiles. Final full clean regression runs once in packaging. See [scope and captures](correct-sort-confetti.md).

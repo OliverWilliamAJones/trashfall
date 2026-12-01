@@ -1,6 +1,6 @@
 # TrashFall
 
-Version 1.2.5 · [Release notes](docs/output/release-notes-1.2.5.md) · [Infinite speed adjustment](docs/infinite-speed-1.2.5.md)
+Version 1.2.6 · [Release notes](docs/output/release-notes-1.2.6.md) · [Correct-sort feedback](docs/correct-sort-confetti.md)
 
 TrashFall is Team Binfinite’s Java OOP waste-sorting game. Move one falling item between four fixed columns and drop it into the correct bin. The JavaFX interface and console version share the same graphics-free engine.
 

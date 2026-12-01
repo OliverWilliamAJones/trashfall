@@ -163,3 +163,7 @@ SceneScenery draws the original background directly, followed by ordinary litter
 ## 1.2.4 mutation and bin cues
 
 GameEngine caches one sorted complete catalog-ID pool for Infinite mutation; one nextInt(pool.size()) chooses uniformly, including identity. Standard mutation still excludes identity within the level pool. The transformed snapshot remains authoritative for art, sorting and review. Shuffle no longer writes inline bin border styles: existing CSS selection/answer cues and the challenge HUD countdown remain; effect membership still comes from PowerUps snapshots. See [balance and verification](final-balance.md).
+
+## Correct-sort presentation — 1.2.6
+
+CorrectSortEffects is one mouse-transparent, unmanaged JavaFX Canvas. Its nested Clock stores at most four immutable burst records and compares SortResult references, independent of gameplay/sound/random streams. GameScreen supplies rendered category-to-bin-mouth anchors and protects item/name bounds. A separate sprite Scale composes with parent Shuffle motion without moving labels. The existing controller clock advances effects; stop/detach/navigation clears visuals. CleanupPresentation uses two bounded final-board snapshots for the 160ms terminal settle while the short confetti tail stays live. Engine/model/storage and proposal/class diagrams are unchanged. See [timing and verification](correct-sort-confetti.md).
