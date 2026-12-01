@@ -37,7 +37,7 @@ class CorrectSortGuiTest {
                     assertTrue(effects().isMouseTransparent());assertFalse(effects().isManaged());
                     checkAnchor(type,art);save("bin-"+type+"-normal");screen.advancePresentation(.12);screen.render();layout();save("fan-"+type);
                     for(int n=0;n<10;n++)screen.render();assertEquals(1,effects().clock.bursts().size());
-                    var frozen=effects().clock.bursts();game.pause();screen.render();screen.advancePresentation(100);assertEquals(frozen,effects().clock.bursts());game.resume();screen.render();
+                    var frozen=effects().clock.bursts();game.pause();screen.render();layout();assertUncovered(screen.lookup(".overlay-panel"));save("pause-panel-protected");screen.advancePresentation(100);assertEquals(frozen,effects().clock.bursts());game.resume();screen.render();
                     for(int w:new int[]{884,1870}){screen.resize(w,w==884?661:1000);layout();checkAnchor(type,art);save("bin-"+type+"-"+w);}
                     screen.advancePresentation(.28);screen.render();assertTrue(effects().clock.bursts().isEmpty());
                     sort(false,false);assertTrue(effects().clock.bursts().isEmpty());game.returnToMenu();screen.render();assertTrue(effects().clock.bursts().isEmpty());
@@ -75,6 +75,10 @@ class CorrectSortGuiTest {
     private void layout(){screen.applyCss();screen.layout();screen.applyCss();screen.layout();}
     private void checkAnchor(int type,ImageView art){layout();var bounds=screen.sceneToLocal(art.localToScene(art.getBoundsInLocal()));var a=effects().anchors().get(WasteType.values()[type]);assertEquals(bounds.getMinX(),a.getMinX()*screen.getWidth(),1);assertEquals(bounds.getWidth(),a.getWidth()*screen.getWidth(),1);assertEquals(bounds.getMinY()+bounds.getHeight()*.08,a.getMinY()*screen.getHeight(),1);}
     private void sort(boolean correct,boolean natural){var item=game.getActiveItem().orElseThrow();var type=catalog.create(item.id(),0,6).getCorrectBinType();int lane=game.getBins().stream().filter(b->b.type()==type).findFirst().orElseThrow().column();if(!correct)lane=(lane+1)%4;while(game.getActiveItem().orElseThrow().column()<lane)game.moveRight();while(game.getActiveItem().orElseThrow().column()>lane)game.moveLeft();if(natural)game.update(6);else game.hardDrop();screen.render();layout();}
+    private void assertUncovered(Node node){
+        assertNotNull(node);var area=screen.sceneToLocal(node.localToScene(node.getLayoutBounds()));var params=new SnapshotParameters();params.setFill(javafx.scene.paint.Color.TRANSPARENT);var image=effects().snapshot(params,null);
+        for(int y=Math.max(0,(int)area.getMinY());y<Math.min(image.getHeight(),area.getMaxY());y++)for(int x=Math.max(0,(int)area.getMinX());x<Math.min(image.getWidth(),area.getMaxX());x++)assertEquals(0,image.getPixelReader().getArgb(x,y)>>>24,"No confetti above Pause panel/controls");
+    }
     private void save(String name)throws Exception{
         var label=screen.lookup(".floating-item-name");
         if(label!=null && label.getScene()!=null){

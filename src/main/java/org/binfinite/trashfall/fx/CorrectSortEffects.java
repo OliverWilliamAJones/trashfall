@@ -58,13 +58,14 @@ final class CorrectSortEffects extends Canvas {
     Map<WasteType,Rectangle2D> anchors(){return Map.copyOf(anchors);}
     void clear(){clock.hide();anchors.clear();protectedAreas=List.of();exclusions=List.of();getGraphicsContext2D().clearRect(0,0,getWidth(),getHeight());}
     /** Root-normalized anchors follow the bin category through Shuffle and window resizing. */
-    void draw(double width,double height,Rectangle2D from,Rectangle2D to){
+    void draw(double width,double height,Rectangle2D from,Rectangle2D to,Rectangle2D modal){
         setWidth(width);setHeight(height);var g=getGraphicsContext2D();g.clearRect(0,0,width,height);g.setImageSmoothing(false);
         exclusions=protectedAreas.stream().map(a->{
             double x=a.getMinX()*width,y=a.getMinY()*height,w=a.getWidth()*width,h=a.getHeight()*height;
             if(from!=null && to!=null){x=to.getMinX()+(x-from.getMinX())*to.getWidth()/from.getWidth();y=to.getMinY()+(y-from.getMinY())*to.getHeight()/from.getHeight();w*=to.getWidth()/from.getWidth();h*=to.getHeight()/from.getHeight();}
             return new Rectangle2D(x-3,y-3,w+6,h+6);
         }).toList();
+        if(modal!=null)exclusions=java.util.stream.Stream.concat(exclusions.stream(),java.util.stream.Stream.of(modal)).toList();
         for(var b:clock.bursts()){
             var a=anchors.get(b.category());if(a==null)continue;
             double x=(a.getMinX()+a.getWidth()/2)*width,y=a.getMinY()*height,w=a.getWidth()*width,h=a.getHeight()*height,u=b.age()/DURATION;

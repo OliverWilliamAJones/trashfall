@@ -110,7 +110,12 @@ public final class GameScreen extends BorderPane {
             var frame=presentation.lastBoardFrame();var origin=sceneToLocal(presentation.localToScene(frame.getMinX(),frame.getMinY()));
             destination=new javafx.geometry.Rectangle2D(origin.getX(),origin.getY(),frame.getWidth(),frame.getHeight());
         }
-        correctSort.draw(getWidth(),getHeight(),terminalSource,destination);correctSort.toFront();
+        javafx.geometry.Rectangle2D modal=null;var panel=lookup(".overlay-panel");
+        boolean paused=game.getState()==GameState.PAUSED;
+        // The root layer must stay visually beneath the Pause controls, even on its first layout.
+        correctSort.setVisible(!paused || (panel!=null && panel.getLayoutBounds().getWidth()>0));correctSort.setOpacity(paused?.35:1);
+        if(paused && panel!=null){var b=sceneToLocal(panel.localToScene(panel.getLayoutBounds()));modal=new javafx.geometry.Rectangle2D(b.getMinX()-4,b.getMinY()-4,b.getWidth()+8,b.getHeight()+8);}
+        correctSort.draw(getWidth(),getHeight(),terminalSource,destination,modal);correctSort.toFront();
     }
     private void resizeHud() { if(hud!=null) hud.setCompact(getWidth()<1000 || getHeight()<720); }
     public void setActionHandler(Consumer<Runnable> actions) { this.actions = actions; }
