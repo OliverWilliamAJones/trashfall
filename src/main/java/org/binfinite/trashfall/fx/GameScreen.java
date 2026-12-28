@@ -34,6 +34,7 @@ public final class GameScreen extends BorderPane {
     static final double BOARD_BACKING_ALPHA=.75;
     private final GameEngine game;
     private final AssetManager assets;
+    private final CorrectSortEffects correctSort;
     private Consumer<Runnable> actions = Runnable::run;
     private GameState displayedState;
     private GameplayHud hud;
@@ -55,15 +56,17 @@ public final class GameScreen extends BorderPane {
     private int viewAttempt = -1;
     private double visualCleanup;
     private CleanupPresentation presentation;
+    private javafx.geometry.Rectangle2D terminalSource;
     private int celebratedAttempt = -1;
     private Node modalUnderlay;
     private SettingsPanel settings;
     private boolean hospitalExplained;
     /** Focus and engine pause freeze presentation clocks, including litter removal. */
     public void advancePresentation(double seconds) {
-        if(storyView!=null){storyView.advance(seconds);return;}
+        if(storyView!=null){correctSort.clear();storyView.advance(seconds);return;}
         synchronizeScene();
         observeFeedback();
+        correctSort.clock.advance(seconds,game.getState()!=GameState.PAUSED && CorrectSortEffects.visible(game.getState()));
         // A frame that began in the mistake transition must not spend its excess time here.
         feedbackClock.advance(seconds, game.getState()==GameState.RUNNING && displayedState==GameState.RUNNING);
         effectClock.advance(seconds, game.getState()==GameState.RUNNING && displayedState==GameState.RUNNING);
@@ -83,7 +86,7 @@ public final class GameScreen extends BorderPane {
     private String correctStatus(){return game.getMode()==GameMode.INFINITE ? Integer.toString(game.getProgress()) : game.getProgress()+" / "+game.getLevel().target();}
     public GameScreen(GameEngine game, AssetManager assets) { this(game,assets,org.binfinite.trashfall.audio.AudioService.silent(),null,org.binfinite.trashfall.audio.AudioPreferences.defaults()); }
     public GameScreen(GameEngine game,AssetManager assets,org.binfinite.trashfall.audio.AudioService audio,org.binfinite.trashfall.audio.AudioPreferencesRepository preferences,org.binfinite.trashfall.audio.AudioPreferences audioPreferences) {
-        this.game=game;this.assets=assets;this.audio=audio;this.preferences=preferences;this.audioPreferences=audioPreferences;this.stories=new org.binfinite.trashfall.engine.StoryDirector(game);audio.configure(audioPreferences);
+        this.game=game;this.assets=assets;correctSort=new CorrectSortEffects(assets);getChildren().add(correctSort);this.audio=audio;this.preferences=preferences;this.audioPreferences=audioPreferences;this.stories=new org.binfinite.trashfall.engine.StoryDirector(game);audio.configure(audioPreferences);
         var catalog = new org.binfinite.trashfall.engine.TrashCatalog();
         for(String id:catalog.ids()) {
             var item=catalog.create(id,0,6);
@@ -95,13 +98,29 @@ public final class GameScreen extends BorderPane {
         widthProperty().addListener(observable -> resizeHud());
         heightProperty().addListener(observable -> resizeHud());
         sceneProperty().addListener((observable,oldScene,newScene)->{
-            if(newScene==null) { feedbackClock.clear(); effectClock.clear(); if(rewardToast!=null)rewardToast.refresh(feedbackClock); }
+            if(newScene==null) { correctSort.clear();feedbackClock.clear(); effectClock.clear(); if(rewardToast!=null)rewardToast.refresh(feedbackClock); }
         });
+    }
+    public void disposeEffects(){correctSort.clear();if(board!=null)for(var pulse:board.pulses)if(pulse!=null){pulse.setX(1);pulse.setY(1);}}
+    @Override protected void layoutChildren(){super.layoutChildren();drawCorrectSort();}
+    private void drawCorrectSort(){
+        if(board!=null && board.getScene()!=null && getWidth()>0 && getHeight()>0)board.updateConfettiAnchors();
+        javafx.geometry.Rectangle2D destination=null;
+        if(terminalSource!=null && presentation!=null && presentation.getWidth()>0){
+            var frame=presentation.lastBoardFrame();var origin=sceneToLocal(presentation.localToScene(frame.getMinX(),frame.getMinY()));
+            destination=new javafx.geometry.Rectangle2D(origin.getX(),origin.getY(),frame.getWidth(),frame.getHeight());
+        }
+        javafx.geometry.Rectangle2D modal=null;var panel=lookup(".overlay-panel");
+        boolean paused=game.getState()==GameState.PAUSED;
+        // The root layer must stay visually beneath the Pause controls, even on its first layout.
+        correctSort.setVisible(!paused || (panel!=null && panel.getLayoutBounds().getWidth()>0));correctSort.setOpacity(paused?.35:1);
+        if(paused && panel!=null){var b=sceneToLocal(panel.localToScene(panel.getLayoutBounds()));modal=new javafx.geometry.Rectangle2D(b.getMinX()-4,b.getMinY()-4,b.getWidth()+8,b.getHeight()+8);}
+        correctSort.draw(getWidth(),getHeight(),terminalSource,destination,modal);correctSort.toFront();
     }
     private void resizeHud() { if(hud!=null) hud.setCompact(getWidth()<1000 || getHeight()<720); }
     public void setActionHandler(Consumer<Runnable> actions) { this.actions = actions; }
     public void render() {
-        if(story!=null)return;
+        if(story!=null){correctSort.clear();return;}
         observeFeedback();
         if (displayedState != game.getState()) {
             displayedState = game.getState();
@@ -124,6 +143,11 @@ public final class GameScreen extends BorderPane {
                         button("Review Mistakes", game::reviewMistakes, false)));
                 }
             } else {
+                terminalSource=null;
+                if(displayedState==GameState.LEVEL_COMPLETE && gameplaySurface!=null && gameplaySurface.getScene()!=null){
+                    var b=sceneToLocal(gameplaySurface.localToScene(gameplaySurface.getLayoutBounds()));
+                    terminalSource=new javafx.geometry.Rectangle2D(b.getMinX(),b.getMinY(),b.getWidth(),b.getHeight());
+                }
                 presentation=null;
                 setTop(null); setCenter(null); setBottom(null);
                 switch (displayedState) {
@@ -173,14 +197,16 @@ public final class GameScreen extends BorderPane {
             } else {challengeStatus.setText("");challengeStatus.setGraphic(null);challengeStatusIcon=null;}
             scenery.draw(); board.draw();
         }
+        drawCorrectSort();
     }
     private void observeFeedback() {
+        correctSort.clock.observe(game.getAttemptId(),game.getState(),game.getLastResult().orElse(null));
         feedbackClock.observe(game.getAttemptId(),game.getState(),game.getLastResult().orElse(null),game.getRewardNotice().orElse(null));
         effectClock.observe(game.getAttemptId(),game.getState(),game.getActiveEffects(),game.getLastResult().orElse(null),game.getDisplayItem().orElse(null));
     }
     private MenuViews menus(){return new MenuViews(game,assets,actions,this::requestStartLevel,()->requestStart(true,1),type->showChallengeGuide(type,null),this::requestContinue,audio);}
     private void showStory(String id,boolean replay,Runnable done) {
-        if(story!=null)return;navigationVersion++;audio.stopAll();
+        if(story!=null)return;correctSort.clear();navigationVersion++;audio.stopAll();
         var underlay=getCenter();
         story=stories.begin(id,replay,()->{story=null;storyView=null;navigationVersion++;audio.stopAll();setCenter(underlay);done.run();});
         storyView=new StoryView(story,assets,audio,actions);setCenter(storyView);requestFocus();
@@ -343,7 +369,12 @@ public final class GameScreen extends BorderPane {
             hud.update(game);
             feedback.setText("CORRECT — Level cleared!");
             visualCleanup=4;scenery.draw();board.draw();gameplay.applyCss();gameplay.layout();
-            presentation.lastBoard(gameplaySurface.snapshot(null,null));
+            // Capture only twice: pressed receiving sprite, then its neutral settled pose.
+            int category=game.getLastResult().orElseThrow().correctCategory().ordinal();
+            if(board.pulses[category]!=null){board.pulses[category].setX(1.02);board.pulses[category].setY(.96);}
+            var pressed=gameplaySurface.snapshot(null,null);
+            for(var pulse:board.pulses)if(pulse!=null){pulse.setX(1);pulse.setY(1);}
+            presentation.lastBoard(pressed,gameplaySurface.snapshot(null,null));
         }
         Button skip=button("Skip",done,true);
         VBox content=new VBox(12,presentation,skip);content.setAlignment(Pos.CENTER);
@@ -443,6 +474,7 @@ public final class GameScreen extends BorderPane {
         private final FallingItemView itemView = new FallingItemView(assets);
         private final PlayfieldEffects effects = new PlayfieldEffects(assets,effectClock);
         private final javafx.scene.image.ImageView[] binArt = new javafx.scene.image.ImageView[4];
+        private final javafx.scene.transform.Scale[] pulses=new javafx.scene.transform.Scale[4];
         Board() {
             setMinHeight(250); setMinWidth(500);
             getStyleClass().add("board");
@@ -459,7 +491,7 @@ public final class GameScreen extends BorderPane {
                 StackPane visual = new StackPane(); visual.setMinHeight(144);visual.setPrefHeight(144);visual.setMaxHeight(144);
                 visual.setAlignment(Pos.BOTTOM_CENTER);
                 assets.sprite("/assets/bins/"+art+".png",144,144).ifPresent(sprite -> {
-                    binArt[bin.column()]=sprite;visual.getChildren().add(sprite);
+                    binArt[bin.column()]=sprite;pulses[bin.column()]=new javafx.scene.transform.Scale();sprite.getTransforms().add(pulses[bin.column()]);visual.getChildren().add(sprite);
                 });
                 // Each approved bin already contains its own category symbol.
                 label.setGraphic(visual); label.setContentDisplay(ContentDisplay.TOP); label.setGraphicTextGap(0);
@@ -468,7 +500,19 @@ public final class GameScreen extends BorderPane {
             }
             getChildren().addAll(canvas, effects, bins, itemView);
         }
-        @Override protected void layoutChildren() { draw(); }
+        void updateConfettiAnchors(){
+            var protectedAreas=new java.util.ArrayList<javafx.geometry.Rectangle2D>();
+            if(itemView.isVisible())for(var b:java.util.List.of(itemView.objectBounds(),itemView.nameBounds())){
+                var r=GameScreen.this.sceneToLocal(localToScene(b));protectedAreas.add(new javafx.geometry.Rectangle2D(r.getMinX()/GameScreen.this.getWidth(),r.getMinY()/GameScreen.this.getHeight(),r.getWidth()/GameScreen.this.getWidth(),r.getHeight()/GameScreen.this.getHeight()));
+            }
+            correctSort.protect(protectedAreas);
+            for(int i=0;i<4;i++)if(binArt[i]!=null){
+                var bounds=GameScreen.this.sceneToLocal(binArt[i].localToScene(binArt[i].getBoundsInLocal()));
+                correctSort.anchor(WasteType.values()[i],new javafx.geometry.Rectangle2D(bounds.getMinX()/GameScreen.this.getWidth(),
+                    (bounds.getMinY()+bounds.getHeight()*.08)/GameScreen.this.getHeight(),bounds.getWidth()/GameScreen.this.getWidth(),bounds.getHeight()/GameScreen.this.getHeight()));
+            }
+        }
+        @Override protected void layoutChildren() { draw();bins.layout();drawCorrectSort(); }
         void draw() {
             double width = getWidth(), height = getHeight();
             if (width <= 0 || height <= 0) return;
@@ -514,7 +558,12 @@ public final class GameScreen extends BorderPane {
             }
             double binSize=challenge!=null && challenge.animation().filter(a->a.type()==ChallengeType.SHUFFLE).isPresent()
                 ?144-48*Math.sin(Math.PI*challenge.animation().orElseThrow().fraction()):144;
-            for(int i=0;i<4;i++) if(binArt[i]!=null) AssetManager.fitSprite(binArt[i],laneWidth-18,binSize);
+            for(int i=0;i<4;i++) if(binArt[i]!=null){
+                AssetManager.fitSprite(binArt[i],laneWidth-18,binSize);
+                var bounds=binArt[i].getLayoutBounds();double pulse=correctSort.clock.pulse(WasteType.values()[i]);
+                pulses[i].setPivotX(bounds.getMinX()+bounds.getWidth()/2);pulses[i].setPivotY(bounds.getMaxY());
+                pulses[i].setX(1+.02*pulse);pulses[i].setY(1-.04*pulse);
+            }
             if(cameo!=null)cameo.draw();
             itemView.setVisible(item!=null);
             double fallingHeight=Math.max(0,bins.getLayoutY());

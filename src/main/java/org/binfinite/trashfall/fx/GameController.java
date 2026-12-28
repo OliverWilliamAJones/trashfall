@@ -91,5 +91,5 @@ public final class GameController {
         screen.render();
     }
     public void start() { timer.start(); screen.render(); }
-    public void stop() { timer.stop(); }
+    public void stop() { timer.stop(); screen.disposeEffects(); }
 }

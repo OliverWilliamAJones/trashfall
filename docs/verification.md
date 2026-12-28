@@ -208,3 +208,7 @@ See [removal record and preservation inventory](remove-corruption.md). Current s
 ## 1.2.5 Infinite speed only
 
 [Current curve and preservation](infinite-speed-1.2.5.md) supersede only the 1.2.4 percentage-based speed rule. Explicit durations: 3.0 / 2.2 / 1.8 seconds at 0 / 40 / 55 correct. Focused tests use simulated time and isolated paths. Final package/ZIP and native-launch evidence are in dist/infinite-speed-release-verification.txt.
+
+## 1.2.6 correct-sort confetti
+
+See [current presentation record](correct-sort-confetti.md), approved sprite hashes and protected runtime inventory. Source checks cover exact-once feedback, physical category anchors, bounded bursts, lifecycle/timing, readable names and terminal handoff. Final clean package/ZIP identity and actual native smoke results are in dist/confetti-release-verification.txt. Real saves remain untouched.
